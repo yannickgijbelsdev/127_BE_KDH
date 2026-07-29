@@ -223,7 +223,7 @@ const LandingPage = () => {
         {/* 127 Logo Top Left */}
         <div className="absolute top-8 left-8 z-30">
           <img 
-            src="https://customer-assets.emergentagent.com/job_tool-metrics/artifacts/w5126i9x_127_2025_Official_Logo.png" 
+            src="/logo127.png" 
             alt="127 Logo" 
             className="h-12 w-auto brightness-110"
             draggable="false"

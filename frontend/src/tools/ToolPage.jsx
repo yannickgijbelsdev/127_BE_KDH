@@ -4,7 +4,7 @@ import { ArrowLeft } from 'lucide-react';
 import { getTool } from './registry';
 import { card } from './ui';
 
-const LOGO = 'https://customer-assets.emergentagent.com/job_tool-metrics/artifacts/w5126i9x_127_2025_Official_Logo.png';
+const LOGO = '/logo127.png';
 
 const ToolPage = () => {
   const { toolId } = useParams();

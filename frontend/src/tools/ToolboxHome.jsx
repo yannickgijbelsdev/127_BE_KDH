@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
 import { CATEGORIES, TOOLS } from './registry';
 
-const LOGO = 'https://customer-assets.emergentagent.com/job_tool-metrics/artifacts/w5126i9x_127_2025_Official_Logo.png';
+const LOGO = '/logo127.png';
 
 const ToolboxHome = () => (
   <div className="min-h-screen relative" style={{ backgroundColor: '#0b0f19' }}>
