@@ -64,14 +64,32 @@ export const Btn = ({ children, onClick, variant = 'primary', testid, type = 'bu
 
 export const CopyBtn = ({ text, testid }) => {
   const [done, setDone] = useState(false);
+  const copy = async () => {
+    const value = text || '';
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(value);
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = value; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        document.execCommand('copy'); document.body.removeChild(ta);
+      }
+    } catch (e) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = value; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        document.execCommand('copy'); document.body.removeChild(ta);
+      } catch (e2) {}
+    }
+    setDone(true);
+    setTimeout(() => setDone(false), 1500);
+  };
   return (
     <button
       data-testid={testid}
-      onClick={() => {
-        navigator.clipboard.writeText(text || '');
-        setDone(true);
-        setTimeout(() => setDone(false), 1500);
-      }}
+      onClick={copy}
       className="px-3 py-1.5 rounded-full text-xs text-white flex items-center gap-1.5 transition-all"
       style={sub}
     >

@@ -60,7 +60,7 @@ export const HashGenerator = () => {
       {Object.entries(res).map(([k, v]) => (
         <div key={k} className="rounded-xl p-3 flex items-center justify-between gap-3" style={sub}>
           <div className="min-w-0"><p className="text-xs text-white text-opacity-60">{k}</p><p className="text-sm text-[#cfe1ff] font-mono break-all" data-testid={`hash-${k}`}>{v}</p></div>
-          <CopyBtn text={v} />
+          <CopyBtn text={v} testid={`hash-${k}-copy`} />
         </div>
       ))}
     </div>
@@ -93,7 +93,7 @@ export const JwtGenerator = () => {
           </select>
         </Field>
       </div>
-      <div className="flex gap-3"><Btn onClick={gen} testid="jwt-generate">Generate JWT</Btn>{out && <CopyBtn text={out} />}</div>
+      <div className="flex gap-3"><Btn onClick={gen} testid="jwt-generate">Generate JWT</Btn>{out && <CopyBtn text={out} testid="jwt-output-copy" />}</div>
       <Field label="Token"><Output value={out} error={err} testid="jwt-output" /></Field>
     </div>
   );
@@ -105,9 +105,9 @@ export const UuidGenerator = () => {
   React.useEffect(() => { gen(); }, []);
   return (
     <div className="space-y-4">
-      <div className="flex gap-3"><Btn onClick={gen} testid="uuid-generate">Generate 5 UUIDs</Btn>{list.length > 0 && <CopyBtn text={list.join('\n')} />}</div>
+      <div className="flex gap-3"><Btn onClick={gen} testid="uuid-generate">Generate 5 UUIDs</Btn>{list.length > 0 && <CopyBtn text={list.join('\n')} testid="uuid-copy-all" />}</div>
       <div className="space-y-2">
-        {list.map((u, i) => <div key={i} className="rounded-xl p-3 text-sm text-[#cfe1ff] font-mono flex justify-between items-center" style={sub} data-testid={`uuid-${i}`}>{u}<CopyBtn text={u} /></div>)}
+        {list.map((u, i) => <div key={i} className="rounded-xl p-3 text-sm text-[#cfe1ff] font-mono flex justify-between items-center" style={sub} data-testid={`uuid-${i}`}>{u}<CopyBtn text={u} testid={`uuid-${i}-copy`} /></div>)}
       </div>
     </div>
   );
@@ -148,7 +148,7 @@ export const PasswordGeneratorTool = () => {
   React.useEffect(() => { gen(); /* eslint-disable-next-line */ }, [len, opts]);
   return (
     <div className="space-y-4">
-      <div className="rounded-xl p-4 flex items-center justify-between gap-3" style={sub}><span className="text-[#cfe1ff] font-mono break-all" data-testid="pw-output">{pw}</span><CopyBtn text={pw} /></div>
+      <div className="rounded-xl p-4 flex items-center justify-between gap-3" style={sub}><span className="text-[#cfe1ff] font-mono break-all" data-testid="pw-output">{pw}</span><CopyBtn text={pw} testid="pw-output-copy" /></div>
       <Field label={`Length: ${len}`}><input type="range" min="4" max="64" value={len} onChange={(e) => setLen(+e.target.value)} className="w-full" data-testid="pw-length" /></Field>
       <div className="flex flex-wrap gap-4 text-sm text-white">
         {['upper', 'lower', 'num', 'sym'].map((k) => (

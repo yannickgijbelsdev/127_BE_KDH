@@ -27,6 +27,13 @@ Stack: React (CRA) frontend + FastAPI + MongoDB. Admin area under /localhost.
 - JsonTools CSV parser uses naive split(',') — breaks on quoted commas.
 - Backend /api/pexels/* endpoints still exist but are no longer used by the frontend.
 
+## Phase 7 (2026-06) — Copy buttons, remove Screen Refresh Tester, hide build number
+- Added copy buttons everywhere: `Output` component now shows a Copy overlay when it has output; custom displays got copy buttons too (DeveloperTools: regex/timestamp/cron; NetworkTools: IP/subnet results; WebTools: MIME, User-Agent, WHOIS). SecurityTools already used the shared CopyBtn (now testid'd).
+- CopyBtn hardened: clipboard write wrapped in try/catch with textarea/execCommand fallback (no unhandled rejection in restricted contexts).
+- Removed the "Screen Refresh Tester" chip from the homepage (no route existed).
+- Removed the visible "Build x.y.z" text from all standalone tester pages (PixelTest, PrinterTest, WebcamAudioTest, PasswordGenerator).
+- Verified via testing_agent iteration_12: 100% — copy buttons toggle to "Copied", Screen Refresh Tester gone, no build numbers, tester pages still work.
+
 ## Credentials
 Admin: admin@127.be / Admin123! (see /app/memory/test_credentials.md)
 
