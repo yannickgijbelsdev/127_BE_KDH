@@ -29,3 +29,14 @@ Stack: React (CRA) frontend + FastAPI + MongoDB. Admin area under /localhost.
 
 ## Credentials
 Admin: admin@127.be / Admin123! (see /app/memory/test_credentials.md)
+
+## Phase 2 (2026-06) — Consent, favorites, policies & file tools
+- **Cookie consent** (`utils/consent.js`, `components/CookieBanner.jsx`): bottom banner, Accept/Decline. Decline stores nothing and wipes favorites cookie + IndexedDB. Decision kept in `cookie_consent` cookie.
+- **Favorites** (`utils/favorites.js`): starred tools in `fav_tools` cookie (only when consent accepted). ToolboxHome shows a Favorites section + per-card star toggle.
+- **Local file storage** (`utils/fileStore.js`): processed files kept in IndexedDB (`toolbox_files`) with 24h TTL; purged on app load (`purgeExpired`). "Recent files" panel with download/delete/clear-all in every file tool.
+- **Policy pages** (`pages/LegalPages.jsx`, routes /privacy, /terms): English Privacy Policy + Terms (entity "Koodh", contact info@koodh.com — editable). Linked from homepage + toolbox footers + cookie banner.
+- **New tools (8)** — category FILES: Image Converter, Image Compressor (Canvas), PDF Merge, PDF Compressor (pdf-lib). Category MEDIA: Audio Converter, Audio Compressor, Video Converter, Video Compressor (self-hosted ffmpeg.wasm at /public/ffmpeg, single-thread, no COOP/COEP). Shared UI: `tools/fileui.jsx` (FileToolShell drag&drop + progress + results + RecentFiles).
+- Deps added: pdf-lib, @ffmpeg/ffmpeg@0.12.15, @ffmpeg/util@0.12.2, @ffmpeg/core@0.12.10 (installed with --ignore-engines). ffmpeg-core.js/.wasm copied to /public/ffmpeg (core includes libx264/x265/vpx/mp3lame/aac/vorbis/opus/webp).
+- Verified via testing_agent iteration_8: 100%. Consent, favorites gating, policies, footers, Image/PDF/Audio tools functional (WAV→MP3 through ffmpeg.wasm confirmed loading from same origin), Recent files persistence + clear. Video UI renders; transcode not e2e-tested but codecs confirmed present.
+- Total tools now: 39.
+- Note: pre-existing non-blocking console error `/api/admin/needs-setup` fetch fails in preview.
