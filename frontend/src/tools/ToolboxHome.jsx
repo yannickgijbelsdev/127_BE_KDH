@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowUpRight, Star } from 'lucide-react';
 import { CATEGORIES, TOOLS } from './registry';
 import { getFavorites, toggleFavorite } from '../utils/favorites';
-import { hasConsent } from '../utils/consent';
+import { hasConsent, openCookieSettings } from '../utils/consent';
 
 const LOGO = '/logo127.png';
 
@@ -86,6 +86,8 @@ const ToolboxHome = () => {
           <Link to="/privacy" className="hover:text-opacity-80" data-testid="toolbox-privacy-link">Privacy Policy</Link>
           <span className="opacity-30">·</span>
           <Link to="/terms" className="hover:text-opacity-80" data-testid="toolbox-terms-link">Terms</Link>
+          <span className="opacity-30">·</span>
+          <button onClick={openCookieSettings} className="hover:text-opacity-80" data-testid="toolbox-cookie-settings">Cookie Settings</button>
           <span className="opacity-30">·</span>
           <a href="https://koodh.com" target="_blank" rel="noopener noreferrer" className="hover:text-opacity-80 inline-flex items-center gap-1">
             A product of <img src="/koodh-logo.png" alt="Koodh" className="h-3.5 w-auto" style={{ filter: 'brightness(0) invert(1)' }} draggable="false" /> Koodh

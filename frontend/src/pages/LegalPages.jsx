@@ -47,13 +47,13 @@ export const PrivacyPolicy = () => (
       </p>
     </Section>
     <Section title="Cookies & Local Storage">
-      <p>We use only strictly-necessary client-side storage, and only after you accept:</p>
+      <p>We use only strictly-necessary client-side storage, grouped into categories you control:</p>
       <ul className="list-disc pl-5 space-y-1">
-        <li><strong>Consent cookie</strong> — remembers your cookie choice.</li>
-        <li><strong>Favorites cookie</strong> — remembers which tools you starred.</li>
-        <li><strong>Local file storage (IndexedDB)</strong> — temporarily keeps files you process so you can re-download them. These are automatically deleted after 24 hours and can be cleared by you at any time.</li>
+        <li><strong>Strictly necessary</strong> — a single cookie that remembers your cookie choice. Always active.</li>
+        <li><strong>Developer Toolbox cookies</strong> — remembers which tools you starred (favorites cookie) and temporarily keeps files you process in local browser storage (IndexedDB) so you can re-download them. These files are automatically deleted after 24 hours and can be cleared by you at any time.</li>
+        <li><strong>Regular cookies</strong> — privacy-respecting, aggregated usage analytics that help us see which tools are popular. This never includes the content of your files or inputs.</li>
       </ul>
-      <p>If you decline, none of the above is stored and no preferences are kept.</p>
+      <p>You can change these choices anytime via the "Cookie Settings" link in the footer. If you decline a category, nothing in that category is stored.</p>
     </Section>
     <Section title="Analytics">
       <p>

@@ -6,6 +6,7 @@ import FloatingVideoTiles from './FloatingVideoTiles';
 import ChangelogModal from './ChangelogModal';
 import ToolSuggestionModal from './ToolSuggestionModal';
 import { logPageVisit, logAction, logButtonClick } from '../utils/analytics';
+import { openCookieSettings } from '../utils/consent';
 
 // Build version - Update this with each change
 const BUILD_VERSION = '1.8.3';
@@ -415,6 +416,8 @@ const LandingPage = () => {
             <Link to="/privacy" className="hover:text-opacity-80 transition-all" data-testid="footer-privacy-link">Privacy Policy</Link>
             <span className="opacity-30">·</span>
             <Link to="/terms" className="hover:text-opacity-80 transition-all" data-testid="footer-terms-link">Terms</Link>
+            <span className="opacity-30">·</span>
+            <button onClick={openCookieSettings} className="hover:text-opacity-80 transition-all" data-testid="footer-cookie-settings">Cookie Settings</button>
           </div>
           <a
             href="https://koodh.com"

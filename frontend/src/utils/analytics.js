@@ -1,4 +1,6 @@
 // Analytics tracking utility
+import { hasGeneralConsent } from './consent';
+
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 
 // Generate or get session ID
@@ -40,6 +42,8 @@ const getBrowserInfo = () => {
 
 // Log analytics event
 export const logEvent = async (toolId, toolName, eventType, eventData = {}) => {
+  // Only track when the user accepted "Regular" (analytics) cookies.
+  if (!hasGeneralConsent()) return;
   try {
     const sessionId = getSessionId();
     const { browserName, browserVersion } = getBrowserInfo();
