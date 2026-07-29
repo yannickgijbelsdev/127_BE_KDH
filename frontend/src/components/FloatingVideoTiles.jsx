@@ -16,12 +16,15 @@ const FloatingVideoTiles = () => {
   const containerRef = useRef(null);
   const [sources, setSources] = useState([]);
 
+  // Pinned code-on-screen clip for the top-right tile (TILES index 1)
+  const CODE_TILE = { src: '/videos/v6.mp4', poster: '/videos/v6.jpg' };
+
   useEffect(() => {
     let cancelled = false;
     (async () => {
       try {
         const res = await fetch('/videos/manifest.json');
-        const list = await res.json();
+        const list = (await res.json()).filter((v) => v.src !== CODE_TILE.src);
         // shuffle for a fresh mix each visit
         for (let i = list.length - 1; i > 0; i--) {
           const j = Math.floor(Math.random() * (i + 1));
@@ -78,7 +81,7 @@ const FloatingVideoTiles = () => {
       `}</style>
 
       {TILES.map((t, i) => {
-        const item = sources[i % sources.length];
+        const item = i === 1 ? CODE_TILE : sources[i % sources.length];
         return (
           <div
             key={i}

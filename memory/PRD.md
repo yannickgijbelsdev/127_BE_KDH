@@ -80,3 +80,9 @@ Admin: admin@127.be / Admin123! (see /app/memory/test_credentials.md)
 - Dead Pixel Detector: fullscreen overlay now rendered via React `createPortal(..., document.body)` so `position:fixed` escapes the transformed glass-card ancestor. Previously the colour only filled the card; now it covers the entire viewport. Attempts real Fullscreen API on launch, gracefully falls back to CSS overlay when blocked (e.g. iframe). Shows GPU renderer/vendor, resolution, DPR, colour depth before the test.
 - Printer Tester: removed the black header bar; the 127 logo is now inverted via an SVG feColorMatrix filter (dark on white paper) with dark title text and a thin divider line. Rebuilt the "Full comprehensive" layout with an `add(title, height, draw)` section stacker giving consistent spacing — fixed the overlap between line-resolution labels / text-sharpness / alignment sections.
 - Verified via screenshots (frontend-only change): dead-pixel overlay covers full viewport; printer preview clean with no overlaps, logo visible.
+
+## Phase 8 (2026-06) — Homepage: instant tools, full search, pinned code clip
+- LandingPage now sources tools from the local `tools/registry` (TOOLS) instead of a 4-item hardcoded list + `/api/tools` fetch. Result: all ~40 toolbox tools are searchable on the homepage and the tool chips render instantly (no backend wait / no delayed appearance).
+- Search matches name, description and category; results dropdown capped at 60vh with scroll.
+- Removed global "Loading..." blocker in App.js (admin-setup check no longer blocks public routes).
+- FloatingVideoTiles: top-right tile (index 1) is pinned to the code-on-screen clip v6.mp4, and v6 is excluded from the random pool to avoid duplicates.
