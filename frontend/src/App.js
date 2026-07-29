@@ -155,10 +155,10 @@ function AppContent() {
         <Route path="/tools/:toolId" element={<ToolPage />} />
         <Route path="/privacy" element={<PrivacyPolicy />} />
         <Route path="/terms" element={<Terms />} />
-        <Route path="/dpd" element={<PixelTest />} />
-        <Route path="/printer" element={<PrinterTest />} />
-        <Route path="/wea" element={<WebcamAudioTest />} />
-        <Route path="/password" element={<PasswordGenerator />} />
+        <Route path="/dpd" element={<Navigate to="/tools/dead-pixel" replace />} />
+        <Route path="/printer" element={<Navigate to="/tools/printer-test" replace />} />
+        <Route path="/wea" element={<Navigate to="/tools/webcam-audio" replace />} />
+        <Route path="/password" element={<Navigate to="/tools/password-generator" replace />} />
         
         {/* Admin Routes on /localhost */}
         <Route 

@@ -35,7 +35,7 @@ const LandingPage = () => {
       name: 'Dead Pixel Detector',
       description: 'Test your screen for dead pixels',
       icon: Monitor,
-      path: '/dpd',
+      path: '/tools/dead-pixel',
       keywords: ['pixel', 'scherm', 'test', 'dead', 'monitor', 'display', 'screen']
     },
     {
@@ -43,7 +43,7 @@ const LandingPage = () => {
       name: 'Printer Tester',
       description: 'Test your printer with different patterns',
       icon: Printer,
-      path: '/printer',
+      path: '/tools/printer-test',
       keywords: ['print', 'printer', 'test', 'papier', 'paper', 'kleur', 'color', 'pattern']
     },
     {
@@ -51,7 +51,7 @@ const LandingPage = () => {
       name: 'Webcam & Audio Tester',
       description: 'Test your webcam and microphone',
       icon: Video,
-      path: '/wea',
+      path: '/tools/webcam-audio',
       keywords: ['webcam', 'camera', 'audio', 'microfoon', 'microphone', 'test']
     },
     {
@@ -59,7 +59,7 @@ const LandingPage = () => {
       name: 'Password Generator',
       description: 'Generate secure passwords',
       icon: Lock,
-      path: '/password',
+      path: '/tools/password-generator',
       keywords: ['password', 'wachtwoord', 'generator', 'veilig', 'security', 'secure']
     },
   ];

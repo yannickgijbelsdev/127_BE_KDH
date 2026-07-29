@@ -8,10 +8,15 @@ import * as DS from './categories/DesignTools';
 import * as N from './categories/NetworkTools';
 import * as FL from './categories/FileTools';
 import * as M from './categories/MediaTools';
+import * as HW from './categories/HardwareTools';
 
-export const CATEGORIES = ['Files', 'Media', 'JSON', 'Security & Encoding', 'Text', 'Formatter', 'Developer', 'Web', 'Design', 'Network'];
+export const CATEGORIES = ['Testers', 'Files', 'Media', 'JSON', 'Security & Encoding', 'Text', 'Formatter', 'Developer', 'Web', 'Design', 'Network'];
 
 export const TOOLS = [
+  { id: 'dead-pixel', name: 'Dead Pixel Detector', description: 'Find dead or stuck pixels with fullscreen colour tests.', category: 'Testers', Component: HW.DeadPixelDetector },
+  { id: 'printer-test', name: 'Printer Tester', description: 'Print colour, alignment and nozzle test patterns.', category: 'Testers', Component: HW.PrinterTester },
+  { id: 'webcam-audio', name: 'Webcam & Audio Tester', description: 'Preview your webcam and check your microphone level.', category: 'Testers', Component: HW.WebcamAudioTester },
+
   { id: 'image-converter', name: 'Image Converter', description: 'Convert images between PNG, JPG and WEBP.', category: 'Files', Component: FL.ImageConverter },
   { id: 'image-compressor', name: 'Image Compressor', description: 'Shrink image file size with quality and resize options.', category: 'Files', Component: FL.ImageCompressor },
   { id: 'pdf-merge', name: 'PDF Merge', description: 'Combine multiple PDF files into one.', category: 'Files', Component: FL.PdfMerge },
