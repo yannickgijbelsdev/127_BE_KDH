@@ -9,6 +9,9 @@ import PasswordGenerator from './components/PasswordGenerator';
 import ToolboxHome from './tools/ToolboxHome';
 import ToolPage from './tools/ToolPage';
 import RouteSeo from './components/RouteSeo';
+import CookieBanner from './components/CookieBanner';
+import { PrivacyPolicy, Terms } from './pages/LegalPages';
+import { purgeExpired } from './utils/fileStore';
 import AdminLogin from './components/admin/AdminLogin';
 import AdminSetup from './components/admin/AdminSetup';
 import AdminDashboard from './components/admin/AdminDashboard';
@@ -44,6 +47,7 @@ function AppContent() {
     };
     
     checkSetup();
+    purgeExpired();
   }, []);
 
   // Check session on location change
@@ -144,10 +148,13 @@ function AppContent() {
       {showAdminNav && <AdminNavBar />}
       <ExitFeedback />
       <RouteSeo />
+      <CookieBanner />
       <Routes>
         <Route path="/" element={<LandingPage />} />
         <Route path="/tools" element={<ToolboxHome />} />
         <Route path="/tools/:toolId" element={<ToolPage />} />
+        <Route path="/privacy" element={<PrivacyPolicy />} />
+        <Route path="/terms" element={<Terms />} />
         <Route path="/dpd" element={<PixelTest />} />
         <Route path="/printer" element={<PrinterTest />} />
         <Route path="/wea" element={<WebcamAudioTest />} />

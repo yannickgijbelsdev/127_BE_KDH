@@ -32,6 +32,14 @@ const STATIC_SEO = {
     title: 'Password Generator | 127',
     description: 'Generate strong, random passwords instantly. Fully client-side — your passwords never leave your browser.',
   },
+  '/privacy': {
+    title: 'Privacy Policy | 127',
+    description: 'How 127 handles your privacy: all tools run locally in your browser and your files never leave your device.',
+  },
+  '/terms': {
+    title: 'Terms & Conditions | 127',
+    description: 'The terms and conditions for using 127, a product of Koodh.',
+  },
 };
 
 const setMeta = (attr, key, content) => {

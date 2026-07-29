@@ -410,7 +410,12 @@ const LandingPage = () => {
         </div>
 
         {/* Koodh footer */}
-        <footer className="absolute bottom-0 left-0 right-0 z-20 pb-6 flex items-center justify-center" data-testid="koodh-footer">
+        <footer className="absolute bottom-0 left-0 right-0 z-20 pb-6 flex flex-col items-center gap-2" data-testid="koodh-footer">
+          <div className="flex items-center gap-3 text-xs text-white text-opacity-40" style={{ fontFamily: 'Inter, sans-serif' }}>
+            <Link to="/privacy" className="hover:text-opacity-80 transition-all" data-testid="footer-privacy-link">Privacy Policy</Link>
+            <span className="opacity-30">·</span>
+            <Link to="/terms" className="hover:text-opacity-80 transition-all" data-testid="footer-terms-link">Terms</Link>
+          </div>
           <a
             href="https://koodh.com"
             target="_blank"

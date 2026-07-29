@@ -6,10 +6,22 @@ import * as D from './categories/DeveloperTools';
 import * as W from './categories/WebTools';
 import * as DS from './categories/DesignTools';
 import * as N from './categories/NetworkTools';
+import * as FL from './categories/FileTools';
+import * as M from './categories/MediaTools';
 
-export const CATEGORIES = ['JSON', 'Security & Encoding', 'Text', 'Formatter', 'Developer', 'Web', 'Design', 'Network'];
+export const CATEGORIES = ['Files', 'Media', 'JSON', 'Security & Encoding', 'Text', 'Formatter', 'Developer', 'Web', 'Design', 'Network'];
 
 export const TOOLS = [
+  { id: 'image-converter', name: 'Image Converter', description: 'Convert images between PNG, JPG and WEBP.', category: 'Files', Component: FL.ImageConverter },
+  { id: 'image-compressor', name: 'Image Compressor', description: 'Shrink image file size with quality and resize options.', category: 'Files', Component: FL.ImageCompressor },
+  { id: 'pdf-merge', name: 'PDF Merge', description: 'Combine multiple PDF files into one.', category: 'Files', Component: FL.PdfMerge },
+  { id: 'pdf-compress', name: 'PDF Compressor', description: 'Optimize and shrink PDF files in your browser.', category: 'Files', Component: FL.PdfCompress },
+
+  { id: 'audio-converter', name: 'Audio Converter', description: 'Convert audio between MP3, WAV, OGG, AAC, FLAC, M4A.', category: 'Media', Component: M.AudioConverter },
+  { id: 'audio-compressor', name: 'Audio Compressor', description: 'Reduce audio file size by choosing a lower bitrate.', category: 'Media', Component: M.AudioCompressor },
+  { id: 'video-converter', name: 'Video Converter', description: 'Convert video to MP4, WEBM, MKV or GIF.', category: 'Media', Component: M.VideoConverter },
+  { id: 'video-compressor', name: 'Video Compressor', description: 'Shrink video size with quality and resolution controls.', category: 'Media', Component: M.VideoCompressor },
+
   { id: 'json-yaml', name: 'JSON ↔ YAML Converter', description: 'Convert between JSON and YAML instantly, in your browser.', category: 'JSON', Component: J.JsonYaml },
   { id: 'json-xml', name: 'JSON ↔ XML Converter', description: 'Convert JSON to XML and back.', category: 'JSON', Component: J.JsonXml },
   { id: 'csv-json', name: 'CSV ↔ JSON Converter', description: 'Convert CSV data to JSON and back.', category: 'JSON', Component: J.CsvJson },
