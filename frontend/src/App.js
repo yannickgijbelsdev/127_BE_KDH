@@ -6,6 +6,9 @@ import PixelTest from './components/PixelTest';
 import PrinterTest from './components/PrinterTest';
 import WebcamAudioTest from './components/WebcamAudioTest';
 import PasswordGenerator from './components/PasswordGenerator';
+import ToolboxHome from './tools/ToolboxHome';
+import ToolPage from './tools/ToolPage';
+import RouteSeo from './components/RouteSeo';
 import AdminLogin from './components/admin/AdminLogin';
 import AdminSetup from './components/admin/AdminSetup';
 import AdminDashboard from './components/admin/AdminDashboard';
@@ -140,8 +143,11 @@ function AppContent() {
     <div className="App">
       {showAdminNav && <AdminNavBar />}
       <ExitFeedback />
+      <RouteSeo />
       <Routes>
         <Route path="/" element={<LandingPage />} />
+        <Route path="/tools" element={<ToolboxHome />} />
+        <Route path="/tools/:toolId" element={<ToolPage />} />
         <Route path="/dpd" element={<PixelTest />} />
         <Route path="/printer" element={<PrinterTest />} />
         <Route path="/wea" element={<WebcamAudioTest />} />

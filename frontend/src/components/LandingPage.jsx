@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { Search, Monitor, Printer, Activity, Video, Lock, Plus } from 'lucide-react';
+import { Search, Monitor, Printer, Activity, Video, Lock, Plus, LayoutGrid } from 'lucide-react';
 import FloatingFeedbackButton from './FloatingFeedbackButton';
 import FloatingVideoTiles from './FloatingVideoTiles';
 import ChangelogModal from './ChangelogModal';
@@ -407,6 +407,27 @@ const LandingPage = () => {
                     ))}
                   </div>
 
+                  {/* Developer Toolbox Button */}
+                  <Link to="/tools" onClick={() => logButtonClick('home', 'Landing Page', 'open_toolbox')}>
+                    <button
+                      data-testid="open-toolbox-button"
+                      className="w-full px-6 py-4 rounded-full font-medium text-sm transition-all flex items-center justify-center gap-2"
+                      style={{
+                        background: 'rgba(150, 180, 255, 0.25)',
+                        backdropFilter: 'blur(8px)',
+                        WebkitBackdropFilter: 'blur(8px)',
+                        border: '1px solid rgba(150, 180, 255, 0.15)',
+                        color: '#cfe1ff',
+                        fontFamily: 'Inter, sans-serif'
+                      }}
+                      onMouseEnter={(e) => { e.currentTarget.style.background = 'rgba(150, 180, 255, 0.35)'; }}
+                      onMouseLeave={(e) => { e.currentTarget.style.background = 'rgba(150, 180, 255, 0.25)'; }}
+                    >
+                      <LayoutGrid className="w-4 h-4" />
+                      {'Open Developer Toolbox'}
+                    </button>
+                  </Link>
+
                   {/* Tool Voorstellen Button */}
                   <button
                     onClick={() => {
@@ -415,19 +436,19 @@ const LandingPage = () => {
                     }}
                     className="w-full px-6 py-4 rounded-full font-medium text-sm transition-all flex items-center justify-center gap-2"
                     style={{
-                      background: 'rgba(150, 180, 255, 0.25)',
+                      background: 'rgba(255, 255, 255, 0.08)',
                       backdropFilter: 'blur(8px)',
                       WebkitBackdropFilter: 'blur(8px)',
-                      border: '1px solid rgba(150, 180, 255, 0.15)',
-                      color: '#cfe1ff',
+                      border: '1px solid rgba(255, 255, 255, 0.05)',
+                      color: '#fff',
                       fontFamily: 'Inter, sans-serif'
                     }}
                     onMouseEnter={(e) => {
-                      e.currentTarget.style.background = 'rgba(150, 180, 255, 0.35)';
+                      e.currentTarget.style.background = 'rgba(255, 255, 255, 0.15)';
                       e.currentTarget.style.boxShadow = '';
                     }}
                     onMouseLeave={(e) => {
-                      e.currentTarget.style.background = 'rgba(150, 180, 255, 0.25)';
+                      e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)';
                       e.currentTarget.style.boxShadow = '';
                     }}
                   >
@@ -440,6 +461,27 @@ const LandingPage = () => {
             </div>
           </div>
         </div>
+
+        {/* Koodh footer */}
+        <footer className="absolute bottom-0 left-0 right-0 z-20 pb-6 flex items-center justify-center" data-testid="koodh-footer">
+          <a
+            href="https://koodh.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-2 text-white text-opacity-40 hover:text-opacity-80 transition-all"
+            data-testid="koodh-footer-link"
+          >
+            <span className="text-xs" style={{ fontFamily: 'Inter, sans-serif' }}>A product of</span>
+            <img
+              src="/koodh-logo.png"
+              alt="Koodh"
+              className="h-4 w-auto"
+              style={{ filter: 'brightness(0) invert(1)' }}
+              draggable="false"
+            />
+            <span className="text-xs font-semibold tracking-wide" style={{ fontFamily: 'Inter, sans-serif' }}>Koodh</span>
+          </a>
+        </footer>
       </div>
 
       <FloatingFeedbackButton />

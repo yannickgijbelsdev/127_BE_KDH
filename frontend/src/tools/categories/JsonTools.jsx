@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import yaml from 'js-yaml';
+import * as yaml from 'js-yaml';
 import { Field, TextArea, Btn, Output, CopyBtn } from '../ui';
 
 const Wrap = ({ children }) => <div className="space-y-4">{children}</div>;
