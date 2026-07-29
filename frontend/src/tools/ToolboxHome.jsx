@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Star } from 'lucide-react';
+import { ArrowUpRight, Star, Search } from 'lucide-react';
 import { CATEGORIES, TOOLS } from './registry';
 import { getFavorites, toggleFavorite } from '../utils/favorites';
 import { hasConsent, openCookieSettings } from '../utils/consent';
@@ -32,6 +32,7 @@ const ToolCard = ({ t, fav, onStar }) => (
 
 const ToolboxHome = () => {
   const [favs, setFavs] = useState([]);
+  const [query, setQuery] = useState('');
 
   const refresh = useCallback(() => setFavs(getFavorites()), []);
   useEffect(() => {
@@ -47,6 +48,15 @@ const ToolboxHome = () => {
   const onStar = (id) => { toggleFavorite(id); refresh(); };
   const favTools = TOOLS.filter((t) => favs.includes(t.id));
 
+  const q = query.trim().toLowerCase();
+  const searching = q.length > 0;
+  const results = searching
+    ? TOOLS.filter((t) =>
+        t.name.toLowerCase().includes(q) ||
+        t.description.toLowerCase().includes(q) ||
+        t.category.toLowerCase().includes(q))
+    : [];
+
   return (
     <div className="min-h-screen relative" style={{ backgroundColor: '#0b0f19' }}>
       <div className="absolute top-4 left-4 sm:top-8 sm:left-8 z-30">
@@ -54,33 +64,64 @@ const ToolboxHome = () => {
       </div>
       <div className="max-w-5xl mx-auto px-6 pt-28 pb-16">
         <h1 className="text-4xl sm:text-5xl font-bold text-white mb-3" data-testid="toolbox-title">Developer toolbox</h1>
-        <p className="text-white text-opacity-60 mb-12 text-base">
+        <p className="text-white text-opacity-60 mb-8 text-base">
           {TOOLS.length} fast, privacy-first utilities that run entirely in your browser. Nothing you type or upload ever leaves your device.
         </p>
 
-        {favTools.length > 0 && (
-          <div className="mb-12" data-testid="favorites-section">
-            <h2 className="text-lg font-semibold text-[#f8c76a] mb-4 uppercase tracking-wide flex items-center gap-2">
-              <Star className="w-4 h-4 fill-[#f8c76a]" /> Favorites
-            </h2>
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {favTools.map((t) => <ToolCard key={t.id} t={t} fav onStar={onStar} />)}
-            </div>
-          </div>
-        )}
+        {/* Search */}
+        <div className="relative mb-12">
+          <Search className="w-5 h-5 text-white text-opacity-40 absolute left-5 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search tools by name, description or category..."
+            data-testid="toolbox-search"
+            className="w-full rounded-full pl-12 pr-5 py-4 text-sm text-white outline-none focus:ring-2 focus:ring-[#8ab4f8] placeholder-white placeholder-opacity-40"
+            style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)' }}
+          />
+        </div>
 
-        {CATEGORIES.map((cat) => {
-          const items = TOOLS.filter((t) => t.category === cat);
-          if (!items.length) return null;
-          return (
-            <div key={cat} className="mb-12">
-              <h2 className="text-lg font-semibold text-[#8ab4f8] mb-4 uppercase tracking-wide">{cat}</h2>
+        {searching ? (
+          <div data-testid="toolbox-search-results">
+            <h2 className="text-lg font-semibold text-[#8ab4f8] mb-4 uppercase tracking-wide">
+              {results.length} result{results.length === 1 ? '' : 's'}
+            </h2>
+            {results.length === 0 ? (
+              <p className="text-white text-opacity-50" data-testid="toolbox-no-results">No tools match "{query}".</p>
+            ) : (
               <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                {items.map((t) => <ToolCard key={t.id} t={t} fav={favs.includes(t.id)} onStar={onStar} />)}
+                {results.map((t) => <ToolCard key={t.id} t={t} fav={favs.includes(t.id)} onStar={onStar} />)}
               </div>
-            </div>
-          );
-        })}
+            )}
+          </div>
+        ) : (
+          <>
+            {favTools.length > 0 && (
+              <div className="mb-12" data-testid="favorites-section">
+                <h2 className="text-lg font-semibold text-[#f8c76a] mb-4 uppercase tracking-wide flex items-center gap-2">
+                  <Star className="w-4 h-4 fill-[#f8c76a]" /> Favorites
+                </h2>
+                <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {favTools.map((t) => <ToolCard key={t.id} t={t} fav onStar={onStar} />)}
+                </div>
+              </div>
+            )}
+
+            {CATEGORIES.map((cat) => {
+              const items = TOOLS.filter((t) => t.category === cat);
+              if (!items.length) return null;
+              return (
+                <div key={cat} className="mb-12">
+                  <h2 className="text-lg font-semibold text-[#8ab4f8] mb-4 uppercase tracking-wide">{cat}</h2>
+                  <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {items.map((t) => <ToolCard key={t.id} t={t} fav={favs.includes(t.id)} onStar={onStar} />)}
+                  </div>
+                </div>
+              );
+            })}
+          </>
+        )}
 
         <div className="pt-8 mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs text-white text-opacity-40" style={{ borderTop: '1px solid rgba(255,255,255,0.06)' }}>
           <Link to="/privacy" className="hover:text-opacity-80" data-testid="toolbox-privacy-link">Privacy Policy</Link>
