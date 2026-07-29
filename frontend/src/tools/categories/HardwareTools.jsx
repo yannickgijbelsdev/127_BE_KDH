@@ -32,17 +32,10 @@ const InfoRow = ({ k, v, testid }) => (
 export const DeadPixelDetector = () => {
   const [active, setActive] = useState(false);
   const [idx, setIdx] = useState(0);
-  const [showBar, setShowBar] = useState(true);
-  const hideTimer = useRef(null);
   const gpu = useRef(getGpuInfo());
 
-  const flash = useCallback(() => {
-    setShowBar(true);
-    if (hideTimer.current) clearTimeout(hideTimer.current);
-    hideTimer.current = setTimeout(() => setShowBar(false), 2000);
-  }, []);
-  const next = useCallback(() => { setIdx((i) => (i + 1) % COLORS.length); flash(); }, [flash]);
-  const prev = useCallback(() => { setIdx((i) => (i - 1 + COLORS.length) % COLORS.length); flash(); }, [flash]);
+  const next = useCallback(() => { setIdx((i) => (i + 1) % COLORS.length); }, []);
+  const prev = useCallback(() => { setIdx((i) => (i - 1 + COLORS.length) % COLORS.length); }, []);
   const exit = useCallback(() => { setActive(false); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); }, []);
 
   useEffect(() => {
@@ -62,7 +55,7 @@ export const DeadPixelDetector = () => {
     return () => document.removeEventListener('fullscreenchange', onFs);
   }, []);
 
-  const launch = (i) => { setIdx(i); setActive(true); flash(); document.documentElement.requestFullscreen().catch(() => {}); };
+  const launch = (i) => { setIdx(i); setActive(true); document.documentElement.requestFullscreen().catch(() => {}); };
 
   return (
     <div className="space-y-4">
@@ -88,18 +81,10 @@ export const DeadPixelDetector = () => {
       {active && createPortal(
         <div
           onClick={next}
-          onMouseMove={flash}
           data-testid="dpd-fullscreen"
           className="fixed inset-0 z-[9999]"
-          style={{ background: COLORS[idx].v, cursor: showBar ? 'default' : 'none' }}
-        >
-          {showBar && (
-            <div className="absolute top-4 left-1/2 -translate-x-1/2 flex items-center gap-3" onClick={(e) => e.stopPropagation()}>
-              <span className="px-3 py-1.5 rounded-full text-xs" style={{ background: 'rgba(0,0,0,0.55)', color: '#fff' }}>{COLORS[idx].name} · {idx + 1}/{COLORS.length} · click / → next · Esc exit</span>
-              <button onClick={exit} data-testid="dpd-exit" className="px-3 py-1.5 rounded-full text-xs" style={{ background: 'rgba(0,0,0,0.7)', color: '#fff' }}>Exit</button>
-            </div>
-          )}
-        </div>,
+          style={{ background: COLORS[idx].v }}
+        />,
         document.body
       )}
     </div>
