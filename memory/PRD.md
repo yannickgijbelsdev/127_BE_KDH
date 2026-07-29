@@ -34,6 +34,12 @@ Stack: React (CRA) frontend + FastAPI + MongoDB. Admin area under /localhost.
 - Removed the visible "Build x.y.z" text from all standalone tester pages (PixelTest, PrinterTest, WebcamAudioTest, PasswordGenerator).
 - Verified via testing_agent iteration_12: 100% — copy buttons toggle to "Copied", Screen Refresh Tester gone, no build numbers, tester pages still work.
 
+## Phase 8 (2026-06) — Testers moved into the Developer Toolbox
+- Rebuilt Dead Pixel Detector, Printer Tester and Webcam & Audio Tester as toolbox tools (`HardwareTools.jsx`) using the toolbox layout (glass card in ToolPage, 127 logo, Back to toolbox). New category "Testers" (first). Total tools = 42.
+- Dead Pixel: fullscreen colour overlay with click/arrow cycling + Esc/Exit. Printer: SVG test patterns (colour bars, CMYK, grayscale, alignment, text) + print-to-new-window. Webcam: getUserMedia preview + live mic level meter, with graceful permission-error handling.
+- Old routes /dpd, /printer, /wea, /password now <Navigate> into /tools/<id>; homepage chips repointed to /tools/<id>. Removed unused standalone imports from App.js (old PixelTest/PrinterTest/WebcamAudioTest/PasswordGenerator component files remain but unrouted).
+- Verified via testing_agent iteration_13: 100% — Testers category + 3 cards, toolbox layout, fullscreen/print/webcam flows, redirects, chip links.
+
 ## Credentials
 Admin: admin@127.be / Admin123! (see /app/memory/test_credentials.md)
 
