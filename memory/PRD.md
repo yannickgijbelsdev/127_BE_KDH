@@ -54,3 +54,7 @@ Admin: admin@127.be / Admin123! (see /app/memory/test_credentials.md)
 - Added a live search bar to the Developer Toolbox (`ToolboxHome.jsx`, data-testid=toolbox-search) filtering by name/description/category; shows toolbox-search-results / toolbox-no-results and hides categories while searching.
 - Translated the exit-intent feedback modal (`ExitFeedback.jsx`) fully to English (headings, labels, placeholders, buttons, alerts).
 - Verified via testing_agent iteration_10: 100% — search filtering + navigation, English modal copy, empty-rating alert.
+
+## Phase 5 (2026-06) — Enriched WHOIS
+- WHOIS Lookup (`WebTools.jsx`) now parses full RDAP into a structured display: Domain (name, DNSSEC, status), Dates (registered/updated/expires), Registrar (name, IANA ID, abuse email/phone), Name servers list, and Contacts (registrant/admin/tech/billing — shown when published, else "Redacted (GDPR)" / "No contact information published"). Graceful error banner on 404/unsupported TLD.
+- Verified via testing_agent iteration_11: 100% (google.com, github.com, invalid domain, DNS regression).
