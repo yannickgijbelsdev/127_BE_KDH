@@ -40,3 +40,11 @@ Admin: admin@127.be / Admin123! (see /app/memory/test_credentials.md)
 - Verified via testing_agent iteration_8: 100%. Consent, favorites gating, policies, footers, Image/PDF/Audio tools functional (WAV→MP3 through ffmpeg.wasm confirmed loading from same origin), Recent files persistence + clear. Video UI renders; transcode not e2e-tested but codecs confirmed present.
 - Total tools now: 39.
 - Note: pre-existing non-blocking console error `/api/admin/needs-setup` fetch fails in preview.
+
+## Phase 3 (2026-06) — Granular cookie consent
+- `utils/consent.js` upgraded to granular categories stored as JSON in `cookie_consent`: `{toolbox, general}`. Helpers: getPreferences, setPreferences, hasToolboxConsent, hasGeneralConsent, hasConsent (=toolbox), isDecided, openCookieSettings (dispatches `opencookiesettings`). Back-compat for old 'accepted'/'declined' values.
+- `CookieBanner.jsx`: Accept all / Customize / Decline all. Customize expands a preferences panel with toggles: Strictly necessary (always-on), **Developer Toolbox cookies** (favorites + local file storage), **Regular cookies** (analytics). Save preferences persists per-category. Re-openable via `opencookiesettings`.
+- Favorites + IndexedDB file storage gated on the Developer Toolbox category; analytics (`analytics.js` logEvent) gated on the Regular category.
+- "Cookie Settings" links added to homepage footer (footer-cookie-settings) and toolbox footer (toolbox-cookie-settings).
+- Privacy Policy updated to describe the three categories.
+- Verified via testing_agent iteration_9: 100% (8/8) — banner, customize panel, decline/accept, per-category gating (toolbox on/off independent of general), Cookie Settings re-open from both footers, policy pages.
