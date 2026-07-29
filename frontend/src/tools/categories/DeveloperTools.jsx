@@ -16,8 +16,9 @@ export const RegexTester = () => {
         <Field label="Flags"><Input value={flags} onChange={setFlags} testid="regex-flags" /></Field>
       </div>
       <Field label="Test string"><TextArea value={text} onChange={setText} testid="regex-text" /></Field>
-      <div className="rounded-xl p-4" style={sub}>
+      <div className="rounded-xl p-4 flex items-start justify-between gap-3" style={sub}>
         {error ? <p className="text-red-300 text-sm">{error}</p> : <p className="text-sm text-white" data-testid="regex-count">{matches.length} match(es): <span className="text-[#cfe1ff]">{matches.join(', ')}</span></p>}
+        {!error && matches.length > 0 && <CopyBtn text={matches.join('\n')} testid="regex-copy" />}
       </div>
     </div>
   );
@@ -31,9 +32,9 @@ export const UnixTimestamp = () => {
   return (
     <div className="space-y-4">
       <Field label="Unix timestamp (seconds)"><Input value={ts} onChange={setTs} testid="ts-input" /></Field>
-      <div className="rounded-xl p-4" style={sub}><p className="text-sm text-[#cfe1ff]" data-testid="ts-date">{fromTs}</p></div>
+      <div className="rounded-xl p-4 flex justify-between items-center gap-3" style={sub}><p className="text-sm text-[#cfe1ff]" data-testid="ts-date">{fromTs}</p><CopyBtn text={String(fromTs)} testid="ts-date-copy" /></div>
       <Field label="Date/time (ISO)"><Input value={dt} onChange={setDt} testid="date-input" /></Field>
-      <div className="rounded-xl p-4 flex justify-between items-center" style={sub}><p className="text-sm text-[#cfe1ff]" data-testid="date-ts">{toTs}</p><Btn variant="secondary" onClick={() => setTs(Math.floor(Date.now() / 1000).toString())}>Now</Btn></div>
+      <div className="rounded-xl p-4 flex justify-between items-center gap-3" style={sub}><p className="text-sm text-[#cfe1ff]" data-testid="date-ts">{toTs}</p><div className="flex gap-2"><CopyBtn text={String(toTs)} testid="date-ts-copy" /><Btn variant="secondary" onClick={() => setTs(Math.floor(Date.now() / 1000).toString())}>Now</Btn></div></div>
     </div>
   );
 };
@@ -51,7 +52,7 @@ export const CronGenerator = () => {
   return (
     <div className="space-y-4">
       <Field label="Cron expression"><Input value={expr} onChange={setExpr} testid="cron-input" /></Field>
-      <div className="rounded-xl p-4" style={sub}><p className="text-sm text-[#cfe1ff]" data-testid="cron-explain">{cronExplain(expr)}</p></div>
+      <div className="rounded-xl p-4 flex items-center justify-between gap-3" style={sub}><p className="text-sm text-[#cfe1ff]" data-testid="cron-explain">{cronExplain(expr)}</p><CopyBtn text={expr} testid="cron-copy" /></div>
       <div className="flex flex-wrap gap-2">{Object.entries(presets).map(([k, v]) => <button key={k} onClick={() => setExpr(v)} className="px-3 py-2 rounded-full text-xs text-white" style={sub}>{k}</button>)}</div>
     </div>
   );

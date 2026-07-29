@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { UAParser } from 'ua-parser-js';
-import { Field, Input, Btn, Output, sub } from '../ui';
+import { Field, Input, Btn, Output, sub, CopyBtn } from '../ui';
 
 const HTTP = { 200: 'OK', 201: 'Created', 204: 'No Content', 301: 'Moved Permanently', 302: 'Found', 304: 'Not Modified', 400: 'Bad Request', 401: 'Unauthorized', 403: 'Forbidden', 404: 'Not Found', 405: 'Method Not Allowed', 409: 'Conflict', 418: "I'm a teapot", 422: 'Unprocessable Entity', 429: 'Too Many Requests', 500: 'Internal Server Error', 502: 'Bad Gateway', 503: 'Service Unavailable', 504: 'Gateway Timeout' };
 export const HttpStatus = () => {
@@ -21,7 +21,7 @@ export const MimeType = () => {
   return (
     <div className="space-y-4">
       <Field label="File extension"><Input value={ext} onChange={setExt} placeholder="png, json, mp4..." testid="mime-input" /></Field>
-      <div className="rounded-xl p-4" style={sub}><p className="text-[#cfe1ff] font-mono" data-testid="mime-result">{clean ? (MIME[clean] || 'application/octet-stream') : '—'}</p></div>
+      <div className="rounded-xl p-4 flex items-center justify-between gap-3" style={sub}><p className="text-[#cfe1ff] font-mono" data-testid="mime-result">{clean ? (MIME[clean] || 'application/octet-stream') : '—'}</p>{clean && <CopyBtn text={MIME[clean] || 'application/octet-stream'} testid="mime-copy" />}</div>
       <div className="flex flex-wrap gap-2">{Object.keys(MIME).map((k) => <button key={k} onClick={() => setExt(k)} className="px-3 py-1.5 rounded-full text-xs text-white" style={sub}>.{k}</button>)}</div>
     </div>
   );
@@ -34,6 +34,7 @@ export const UserAgentParser = () => {
   return (
     <div className="space-y-4">
       <Field label="User-Agent string"><Input value={ua} onChange={setUa} testid="ua-input" /></Field>
+      <div className="flex justify-end"><CopyBtn text={Object.entries(rows).map(([k, v]) => `${k}: ${v}`).join('\n')} testid="ua-copy" /></div>
       <div className="grid grid-cols-2 gap-3">{Object.entries(rows).map(([k, v]) => <div key={k} className="rounded-xl p-3" style={sub}><p className="text-xs text-white text-opacity-60">{k}</p><p className="text-sm text-[#cfe1ff]" data-testid={`ua-${k}`}>{v}</p></div>)}</div>
     </div>
   );
@@ -180,6 +181,23 @@ export const WhoisLookup = () => {
 
       {data && (
         <div className="space-y-3" data-testid="whois-result">
+          <div className="flex justify-end">
+            <CopyBtn
+              testid="whois-copy"
+              text={[
+                `Domain: ${data.domain}`,
+                `DNSSEC: ${data.dnssec}`,
+                `Status: ${data.status.join(', ')}`,
+                ...Object.entries(data.dates).map(([k, v]) => `${k}: ${v ? new Date(v).toUTCString() : '—'}`),
+                `Registrar: ${data.registrar.name}`,
+                `IANA ID: ${data.registrar.ianaId || '—'}`,
+                `Abuse email: ${data.registrar.abuseEmail || '—'}`,
+                `Abuse phone: ${data.registrar.abusePhone || '—'}`,
+                `Name servers:`,
+                ...(data.nameservers.length ? data.nameservers.map((n) => `  ${n}`) : ['  —']),
+              ].join('\n')}
+            />
+          </div>
           <CardSection title="Domain" testid="whois-overview">
             <Kv k="Domain" v={data.domain} testid="whois-domain-name" />
             <Kv k="DNSSEC" v={data.dnssec} testid="whois-dnssec" />

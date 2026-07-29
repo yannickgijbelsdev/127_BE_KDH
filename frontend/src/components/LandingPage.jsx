@@ -47,14 +47,6 @@ const LandingPage = () => {
       keywords: ['print', 'printer', 'test', 'papier', 'paper', 'kleur', 'color', 'pattern']
     },
     {
-      id: 'sscreen',
-      name: 'Screen Refresh Tester',
-      description: 'Measure your screen refresh rate',
-      icon: Activity,
-      path: '/sscreen',
-      keywords: ['refresh', 'rate', 'fps', 'hz', 'scherm', 'screen', 'speed']
-    },
-    {
       id: 'wea',
       name: 'Webcam & Audio Tester',
       description: 'Test your webcam and microphone',

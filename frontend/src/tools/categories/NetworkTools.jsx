@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { Field, Input, Output, sub } from '../ui';
+import { Field, Input, Output, sub, CopyBtn } from '../ui';
 
 const ipToLong = (ip) => ip.split('.').reduce((a, o) => (a << 8) + (parseInt(o, 10) & 255), 0) >>> 0;
 const longToIp = (n) => [24, 16, 8, 0].map((s) => (n >>> s) & 255).join('.');
@@ -13,7 +13,10 @@ const calc = (ip, cidr) => {
 };
 
 const Res = ({ rows }) => (
-  <div className="grid grid-cols-2 gap-3">{Object.entries(rows).map(([k, v]) => <div key={k} className="rounded-xl p-3" style={sub}><p className="text-xs text-white text-opacity-60">{k}</p><p className="text-sm text-[#cfe1ff] font-mono" data-testid={`net-${k}`}>{String(v)}</p></div>)}</div>
+  <div className="space-y-3">
+    <div className="flex justify-end"><CopyBtn text={Object.entries(rows).map(([k, v]) => `${k}: ${v}`).join('\n')} testid="net-copy" /></div>
+    <div className="grid grid-cols-2 gap-3">{Object.entries(rows).map(([k, v]) => <div key={k} className="rounded-xl p-3" style={sub}><p className="text-xs text-white text-opacity-60">{k}</p><p className="text-sm text-[#cfe1ff] font-mono" data-testid={`net-${k}`}>{String(v)}</p></div>)}</div>
+  </div>
 );
 
 export const IpCalculator = () => {

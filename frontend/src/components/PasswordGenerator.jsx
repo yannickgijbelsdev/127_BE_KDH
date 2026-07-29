@@ -308,18 +308,6 @@ const PasswordGenerator = () => {
               </div>
               <Progress value={loadingProgress} className="h-3" />
               <p className="text-center text-lg text-white text-opacity-80">{Math.round(loadingProgress)}%</p>
-              <div className="text-center">
-                <button
-                  onClick={() => setShowChangelog(true)}
-                  className="text-xs cursor-pointer hover:opacity-100 transition-opacity"
-                  style={{
-                    color: '#8fa8ff',
-                    opacity: 0.8
-                  }}
-                >
-                  Build {BUILD_VERSION}
-                </button>
-              </div>
             </div>
           </div>
         </div>
@@ -398,16 +386,6 @@ const PasswordGenerator = () => {
           <div className="text-center mb-8">
             <h1 className="text-3xl font-bold text-white mb-2">Wachtwoord Generator</h1>
             <p className="text-white text-opacity-70">Maak veilige wachtwoorden en test de sterkte</p>
-            <button 
-              onClick={() => setShowChangelog(true)}
-              className="text-xs cursor-pointer hover:opacity-100 transition-opacity mt-2"
-              style={{
-                color: '#8fa8ff',
-                opacity: 0.8
-              }}
-            >
-              Build {BUILD_VERSION}
-            </button>
           </div>
 
           <div className="grid md:grid-cols-2 gap-6">

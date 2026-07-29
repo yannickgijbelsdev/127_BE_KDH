@@ -495,18 +495,6 @@ const WebcamAudioTest = () => {
               </div>
               <Progress value={loadingProgress} className="h-3" />
               <p className="text-center text-lg text-white text-opacity-80">{Math.round(loadingProgress)}%</p>
-              <div className="text-center">
-                <button
-                  onClick={() => setShowChangelog(true)}
-                  className="text-xs cursor-pointer hover:opacity-100 transition-opacity"
-                  style={{
-                    color: '#8fa8ff',
-                    opacity: 0.8
-                  }}
-                >
-                  Build {BUILD_VERSION}
-                </button>
-              </div>
             </div>
           </div>
         </div>
@@ -624,22 +612,6 @@ const WebcamAudioTest = () => {
                   Bekijk ook andere tools
                 </button>
               </Link>
-
-              <div className="text-center">
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setShowChangelog(true);
-                  }}
-                  className="text-xs cursor-pointer hover:opacity-100 transition-opacity"
-                  style={{
-                    color: '#8fa8ff',
-                    opacity: 0.8
-                  }}
-                >
-                  Build {BUILD_VERSION}
-                </button>
-              </div>
             </div>
           </div>
         </div>
@@ -757,12 +729,6 @@ const WebcamAudioTest = () => {
               <div>
                 <h1 className="text-2xl font-bold text-[#e8eaed]">Webcam & Audio Test</h1>
                 <p className="text-sm text-[#9aa0a6]">Test uw camera en microfoon</p>
-                <button 
-                  onClick={() => setShowChangelog(true)}
-                  className="text-xs text-[#8ab4f8] hover:text-[#aac8f9] cursor-pointer underline"
-                >
-                  Build {BUILD_VERSION}
-                </button>
               </div>
             </div>
             <Link to="/">

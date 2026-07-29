@@ -72,25 +72,32 @@ export const CopyBtn = ({ text, testid }) => {
         setDone(true);
         setTimeout(() => setDone(false), 1500);
       }}
-      className="px-4 py-2 rounded-full text-sm text-white flex items-center gap-2 transition-all"
+      className="px-3 py-1.5 rounded-full text-xs text-white flex items-center gap-1.5 transition-all"
       style={sub}
     >
-      {done ? <Check className="w-4 h-4 text-green-400" /> : <Copy className="w-4 h-4" />}
+      {done ? <Check className="w-3.5 h-3.5 text-green-400" /> : <Copy className="w-3.5 h-3.5" />}
       {done ? 'Copied' : 'Copy'}
     </button>
   );
 };
 
 export const Output = ({ value, testid, error }) => (
-  <pre
-    data-testid={testid}
-    className={`w-full rounded-xl p-4 text-sm font-mono overflow-auto whitespace-pre-wrap break-words ${
-      error ? 'text-red-300' : 'text-[#cfe1ff]'
-    }`}
-    style={{ ...sub, minHeight: '120px', maxHeight: '440px' }}
-  >
-    {value}
-  </pre>
+  <div className="relative">
+    {value && !error && (
+      <div className="absolute top-2 right-2 z-10">
+        <CopyBtn text={value} testid={testid ? `${testid}-copy` : undefined} />
+      </div>
+    )}
+    <pre
+      data-testid={testid}
+      className={`w-full rounded-xl p-4 text-sm font-mono overflow-auto whitespace-pre-wrap break-words ${
+        error ? 'text-red-300' : 'text-[#cfe1ff]'
+      }`}
+      style={{ ...sub, minHeight: '120px', maxHeight: '440px' }}
+    >
+      {value}
+    </pre>
+  </div>
 );
 
 export const Field = ({ label, children }) => (
