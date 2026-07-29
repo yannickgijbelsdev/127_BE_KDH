@@ -43,12 +43,25 @@ export const DnsLookup = () => {
   const [domain, setDomain] = useState('example.com');
   const [type, setType] = useState('A');
   const [out, setOut] = useState(''); const [err, setErr] = useState(false); const [loading, setLoading] = useState(false);
+  const ALL_TYPES = ['A', 'AAAA', 'MX', 'TXT', 'NS', 'CNAME', 'SOA', 'SRV', 'CAA'];
+  const queryType = async (t) => {
+    const res = await fetch(`https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(domain)}&type=${t}`, { headers: { Accept: 'application/dns-json' } });
+    const d = await res.json();
+    return (d.Answer || []).map((a) => `${a.name}  ${t}  ${a.data}  (TTL ${a.TTL})`);
+  };
   const run = async () => {
     setLoading(true);
     try {
-      const res = await fetch(`https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(domain)}&type=${type}`, { headers: { Accept: 'application/dns-json' } });
-      const d = await res.json();
-      setOut((d.Answer || []).map((a) => `${a.name}  ${type}  ${a.data}  (TTL ${a.TTL})`).join('\n') || 'No records found'); setErr(false);
+      if (type === 'ALL') {
+        const results = await Promise.all(ALL_TYPES.map(async (t) => {
+          try { return { t, lines: await queryType(t) }; } catch { return { t, lines: [] }; }
+        }));
+        const blocks = results.filter((r) => r.lines.length).map((r) => `── ${r.t} ──\n${r.lines.join('\n')}`);
+        setOut(blocks.join('\n\n') || 'No records found'); setErr(false);
+      } else {
+        const lines = await queryType(type);
+        setOut(lines.join('\n') || 'No records found'); setErr(false);
+      }
     } catch (e) { setOut(e.message); setErr(true); }
     setLoading(false);
   };
@@ -56,9 +69,9 @@ export const DnsLookup = () => {
     <div className="space-y-4">
       <div className="grid grid-cols-3 gap-3">
         <div className="col-span-2"><Field label="Domain"><Input value={domain} onChange={setDomain} testid="dns-domain" /></Field></div>
-        <Field label="Type"><select value={type} onChange={(e) => setType(e.target.value)} data-testid="dns-type" className="w-full rounded-full px-5 py-3 text-sm text-white outline-none" style={sub}>{['A', 'AAAA', 'MX', 'TXT', 'NS', 'CNAME'].map((t) => <option key={t} className="bg-[#11151f]">{t}</option>)}</select></Field>
+        <Field label="Type"><select value={type} onChange={(e) => setType(e.target.value)} data-testid="dns-type" className="w-full rounded-full px-5 py-3 text-sm text-white outline-none" style={sub}>{['ALL', ...ALL_TYPES].map((t) => <option key={t} className="bg-[#11151f]">{t}</option>)}</select></Field>
       </div>
-      <Btn onClick={run} testid="dns-run">{loading ? 'Looking up...' : 'Lookup'}</Btn>
+      <Btn onClick={run} testid="dns-run">{loading ? 'Looking up...' : (type === 'ALL' ? 'Show all records' : 'Lookup')}</Btn>
       <Field label="Records"><Output value={out} error={err} testid="dns-output" /></Field>
     </div>
   );

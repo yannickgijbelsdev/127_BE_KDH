@@ -65,7 +65,7 @@ const ToolboxHome = () => {
       <div className="max-w-5xl mx-auto px-6 pt-28 pb-16">
         <h1 className="text-4xl sm:text-5xl font-bold text-white mb-3" data-testid="toolbox-title">Developer toolbox</h1>
         <p className="text-white text-opacity-60 mb-8 text-base">
-          {TOOLS.length} fast, privacy-first utilities that run entirely in your browser. Nothing you type or upload ever leaves your device.
+          {TOOLS.length} fast, privacy-first utilities that run entirely in your browser.
         </p>
 
         {/* Search */}

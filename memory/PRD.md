@@ -58,3 +58,7 @@ Admin: admin@127.be / Admin123! (see /app/memory/test_credentials.md)
 ## Phase 5 (2026-06) — Enriched WHOIS
 - WHOIS Lookup (`WebTools.jsx`) now parses full RDAP into a structured display: Domain (name, DNSSEC, status), Dates (registered/updated/expires), Registrar (name, IANA ID, abuse email/phone), Name servers list, and Contacts (registrant/admin/tech/billing — shown when published, else "Redacted (GDPR)" / "No contact information published"). Graceful error banner on 404/unsupported TLD.
 - Verified via testing_agent iteration_11: 100% (google.com, github.com, invalid domain, DNS regression).
+
+## Phase 6 (2026-06) — Copy tweaks + DNS "ALL"
+- Removed the sentence "Nothing you type or upload ever leaves your device." from the Developer Toolbox subtitle.
+- DNS Lookup (`WebTools.jsx`) now has an "ALL" type option that queries A/AAAA/MX/TXT/NS/CNAME/SOA/SRV/CAA in parallel and shows all found records grouped by type. Validated: DoH returns answers across types; compiles clean.
