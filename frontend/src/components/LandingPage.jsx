@@ -1,124 +1,71 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { Search, Monitor, Printer, Activity, Video, Lock, Plus, LayoutGrid } from 'lucide-react';
+import { Search, Plus, LayoutGrid, Monitor, FileText, Film, Braces, Lock, Type, Code, Terminal, Globe, Palette, Network } from 'lucide-react';
 import FloatingFeedbackButton from './FloatingFeedbackButton';
 import FloatingVideoTiles from './FloatingVideoTiles';
 import ChangelogModal from './ChangelogModal';
 import ToolSuggestionModal from './ToolSuggestionModal';
 import { logPageVisit, logAction, logButtonClick } from '../utils/analytics';
 import { openCookieSettings } from '../utils/consent';
+import { TOOLS } from '../tools/registry';
 
 // Build version - Update this with each change
 const BUILD_VERSION = '1.8.3';
+
+// Category → icon mapping for tool listings
+const CATEGORY_ICONS = {
+  'Testers': Monitor,
+  'Files': FileText,
+  'Media': Film,
+  'JSON': Braces,
+  'Security & Encoding': Lock,
+  'Text': Type,
+  'Formatter': Code,
+  'Developer': Terminal,
+  'Web': Globe,
+  'Design': Palette,
+  'Network': Network,
+};
 
 const LandingPage = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [showChangelog, setShowChangelog] = useState(false);
   const [showToolSuggestion, setShowToolSuggestion] = useState(false);
   const [showResults, setShowResults] = useState(false);
-  const [enabledToolIds, setEnabledToolIds] = useState([]);
-  const [loadingTools, setLoadingTools] = useState(true);
 
-  // Icon mapping for tools
-  const iconMap = {
-    'dpd': Monitor,
-    'printer': Printer,
-    'sscreen': Activity,
-    'wea': Video,
-    'password': Lock
-  };
-
-  // All available tools metadata with translations
-  const allToolsMetadata = [
-    {
-      id: 'dpd',
-      name: 'Dead Pixel Detector',
-      description: 'Test your screen for dead pixels',
-      icon: Monitor,
-      path: '/tools/dead-pixel',
-      keywords: ['pixel', 'scherm', 'test', 'dead', 'monitor', 'display', 'screen']
-    },
-    {
-      id: 'printer',
-      name: 'Printer Tester',
-      description: 'Test your printer with different patterns',
-      icon: Printer,
-      path: '/tools/printer-test',
-      keywords: ['print', 'printer', 'test', 'papier', 'paper', 'kleur', 'color', 'pattern']
-    },
-    {
-      id: 'wea',
-      name: 'Webcam & Audio Tester',
-      description: 'Test your webcam and microphone',
-      icon: Video,
-      path: '/tools/webcam-audio',
-      keywords: ['webcam', 'camera', 'audio', 'microfoon', 'microphone', 'test']
-    },
-    {
-      id: 'password',
-      name: 'Password Generator',
-      description: 'Generate secure passwords',
-      icon: Lock,
-      path: '/tools/password-generator',
-      keywords: ['password', 'wachtwoord', 'generator', 'veilig', 'security', 'secure']
-    },
-  ];
-
-  // Fetch enabled tools from backend
-  useEffect(() => {
-    const fetchEnabledTools = async () => {
-      try {
-        const response = await fetch(`${process.env.REACT_APP_BACKEND_URL}/api/tools`);
-        if (response.ok) {
-          const enabledTools = await response.json();
-          setEnabledToolIds(enabledTools.map(t => t.id));
-        } else {
-          // If backend fails, show all tools
-          setEnabledToolIds(allToolsMetadata.map(t => t.id));
-        }
-      } catch (error) {
-        console.error('Error fetching enabled tools:', error);
-        // If backend fails, show all tools
-        setEnabledToolIds(allToolsMetadata.map(t => t.id));
-      } finally {
-        setLoadingTools(false);
-      }
-    };
-
-    fetchEnabledTools();
-  }, []);
-
-  // Filter tools based on enabled status
-  const allTools = allToolsMetadata.filter(tool => enabledToolIds.includes(tool.id));
+  // All toolbox tools, available instantly from the local registry (no backend wait)
+  const allTools = useMemo(() => TOOLS.map((t) => ({
+    id: t.id,
+    name: t.name,
+    description: t.description,
+    category: t.category,
+    path: `/tools/${t.id}`,
+    icon: CATEGORY_ICONS[t.category] || LayoutGrid,
+  })), []);
 
   // Randomly select 3 tools to display - changes on each page load
   const displayedTools = useMemo(() => {
-    if (allTools.length === 0) return [];
     const shuffled = [...allTools].sort(() => Math.random() - 0.5);
-    return shuffled.slice(0, Math.min(3, allTools.length));
-  }, [allTools.length]);
+    return shuffled.slice(0, 3);
+  }, [allTools]);
 
   // Log page visit
   useEffect(() => {
-    if (!loadingTools) {
-      logPageVisit('home', 'Landing Page');
-      
-      // Log which tools are displayed
-      logAction('home', 'Landing Page', 'tools_displayed', {
-        tool_ids: displayedTools.map(t => t.id),
-        tool_names: displayedTools.map(t => t.name),
-        enabled_tools_count: allTools.length
-      });
-    }
-  }, [loadingTools, displayedTools.length]);
+    logPageVisit('home', 'Landing Page');
+    logAction('home', 'Landing Page', 'tools_displayed', {
+      tool_ids: displayedTools.map(t => t.id),
+      tool_names: displayedTools.map(t => t.name),
+      enabled_tools_count: allTools.length
+    });
+  }, [displayedTools, allTools.length]);
 
-  // Filter tools based on search query
+  // Filter tools based on search query (name, description, category)
   const filteredTools = allTools.filter(tool => {
-    const searchLower = searchQuery.toLowerCase();
+    const q = searchQuery.toLowerCase();
     return (
-      tool.name.toLowerCase().includes(searchLower) ||
-      tool.description.toLowerCase().includes(searchLower) ||
-      tool.keywords.some(keyword => keyword.includes(searchLower))
+      tool.name.toLowerCase().includes(q) ||
+      tool.description.toLowerCase().includes(q) ||
+      tool.category.toLowerCase().includes(q)
     );
   });
 
@@ -207,12 +154,13 @@ const LandingPage = () => {
                 {/* Search Results Dropdown */}
                 {showResults && (
                   <div 
-                    className="absolute w-full mt-3 rounded-2xl overflow-hidden animate-fade-in z-20"
+                    className="absolute w-full mt-3 rounded-2xl overflow-y-auto animate-fade-in z-20"
                     style={{
                       background: 'rgba(0, 0, 0, 0.6)',
                       backdropFilter: 'blur(16px)',
                       WebkitBackdropFilter: 'blur(16px)',
-                      border: '1px solid rgba(255, 255, 255, 0.1)'
+                      border: '1px solid rgba(255, 255, 255, 0.1)',
+                      maxHeight: '60vh'
                     }}
                   >
                     {filteredTools.length > 0 ? (
