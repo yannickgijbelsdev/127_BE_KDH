@@ -75,3 +75,8 @@ Admin: admin@127.be / Admin123! (see /app/memory/test_credentials.md)
 ## Phase 6 (2026-06) — Copy tweaks + DNS "ALL"
 - Removed the sentence "Nothing you type or upload ever leaves your device." from the Developer Toolbox subtitle.
 - DNS Lookup (`WebTools.jsx`) now has an "ALL" type option that queries A/AAAA/MX/TXT/NS/CNAME/SOA/SRV/CAA in parallel and shows all found records grouped by type. Validated: DoH returns answers across types; compiles clean.
+
+## Phase 7 (2026-06) — Hardware Testers polish
+- Dead Pixel Detector: fullscreen overlay now rendered via React `createPortal(..., document.body)` so `position:fixed` escapes the transformed glass-card ancestor. Previously the colour only filled the card; now it covers the entire viewport. Attempts real Fullscreen API on launch, gracefully falls back to CSS overlay when blocked (e.g. iframe). Shows GPU renderer/vendor, resolution, DPR, colour depth before the test.
+- Printer Tester: removed the black header bar; the 127 logo is now inverted via an SVG feColorMatrix filter (dark on white paper) with dark title text and a thin divider line. Rebuilt the "Full comprehensive" layout with an `add(title, height, draw)` section stacker giving consistent spacing — fixed the overlap between line-resolution labels / text-sharpness / alignment sections.
+- Verified via screenshots (frontend-only change): dead-pixel overlay covers full viewport; printer preview clean with no overlaps, logo visible.

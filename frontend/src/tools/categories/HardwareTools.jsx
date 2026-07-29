@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import { Btn, sub } from '../ui';
 
 /* ================= Dead Pixel Detector ================= */
@@ -84,12 +85,12 @@ export const DeadPixelDetector = () => {
       </div>
       <Btn onClick={() => launch(0)} testid="dpd-start">Start fullscreen test</Btn>
 
-      {active && (
+      {active && createPortal(
         <div
           onClick={next}
           onMouseMove={flash}
           data-testid="dpd-fullscreen"
-          className="fixed inset-0 z-[100]"
+          className="fixed inset-0 z-[9999]"
           style={{ background: COLORS[idx].v, cursor: showBar ? 'default' : 'none' }}
         >
           {showBar && (
@@ -98,7 +99,8 @@ export const DeadPixelDetector = () => {
               <button onClick={exit} data-testid="dpd-exit" className="px-3 py-1.5 rounded-full text-xs" style={{ background: 'rgba(0,0,0,0.7)', color: '#fff' }}>Exit</button>
             </div>
           )}
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );
@@ -141,11 +143,12 @@ const textSvg = (x, y, sizes) => sizes.map((s, i) => `<text x="${x}" y="${y + 26
 const label = (x, y, t) => `<text x="${x}" y="${y}" font-family="Arial" font-size="14" font-weight="bold" fill="#333">${t}</text>`;
 
 const header = (title) => `
-  <rect x="0" y="0" width="${W}" height="${HEAD}" fill="#0b0f19"/>
-  <image href="${window.location.origin}/logo127.png" x="${PAD}" y="26" height="44"/>
-  <text x="${PAD + 96}" y="46" fill="#ffffff" font-family="Arial" font-size="22" font-weight="bold">127 Printer Test</text>
-  <text x="${PAD + 96}" y="72" fill="#8ab4f8" font-family="Arial" font-size="14">${title} · ${new Date().toLocaleDateString()}</text>
-  <text x="${W - PAD}" y="58" text-anchor="end" fill="#9aa0a6" font-family="Arial" font-size="13">127.be — privacy-first tools</text>`;
+  <defs><filter id="invlogo" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="-1 0 0 0 1  0 -1 0 0 1  0 0 -1 0 1  0 0 0 1 0"/></filter></defs>
+  <image href="${window.location.origin}/logo127.png" x="${PAD}" y="4" width="96" height="96" filter="url(#invlogo)" preserveAspectRatio="xMidYMid meet"/>
+  <text x="${PAD + 108}" y="44" fill="#111111" font-family="Arial" font-size="22" font-weight="bold">127 Printer Test</text>
+  <text x="${PAD + 108}" y="68" fill="#666666" font-family="Arial" font-size="13">${title} · ${new Date().toLocaleDateString()}</text>
+  <text x="${W - PAD}" y="44" text-anchor="end" fill="#999999" font-family="Arial" font-size="12">127.be — privacy-first tools</text>
+  <line x1="${PAD}" y1="${HEAD}" x2="${W - PAD}" y2="${HEAD}" stroke="#dddddd" stroke-width="1"/>`;
 
 const footer = () => `<text x="${W / 2}" y="${H - 12}" text-anchor="middle" fill="#999" font-family="Arial" font-size="11">Inspect this printout for banding, missing colours, misalignment and clogged nozzles — 127 Printer Test</text>`;
 
@@ -172,13 +175,21 @@ const pageBody = (type) => {
   // full comprehensive
   let y = top;
   let s = '';
-  s += label(cx, y, 'Colour bars') + barsSvg(cx, y + 8, cw, 55); y += 80;
-  s += label(cx, y, 'Grayscale ramp') + graySvg(cx, y + 8, cw, 40); y += 66;
-  s += label(cx, y, 'CMYK') + cmykSvg(cx, y + 8, cw, 55); y += 80;
-  s += label(cx, y, 'RGB gradient') + gradSvg(cx, y + 8, cw, 45); y += 70;
-  s += label(cx, y, 'Line resolution (px)') + hairSvg(cx, y + 24, cw, 130); y += 160;
-  s += label(cx, y, 'Text sharpness') + textSvg(cx, y + 4, [5, 7, 9, 12]); y += 130;
-  s += label(cx, y, 'Alignment & registration') + regSvg(cx, y + 8, cw, H - y - 70);
+  const add = (title, ch, draw) => {
+    s += label(cx, y, title);
+    y += 22;
+    s += draw(cx, y, cw, ch);
+    y += ch + 24;
+  };
+  add('Colour bars (RGB / CMY + black & white)', 56, barsSvg);
+  add('Grayscale ramp (16 steps)', 42, graySvg);
+  add('CMYK blocks', 56, cmykSvg);
+  add('RGB gradient — check for banding', 46, gradSvg);
+  add('Line resolution (widths in px)', 150, hairSvg);
+  add('Text sharpness', 120, (x, yy, w) => textSvg(x, yy, [5, 7, 9, 12]));
+  s += label(cx, y, 'Alignment & registration');
+  y += 22;
+  s += regSvg(cx, y, cw, H - y - 40);
   return s;
 };
 
