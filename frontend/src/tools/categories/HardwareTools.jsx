@@ -1,18 +1,47 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Btn, sub } from '../ui';
 
-/* ---------------- Dead Pixel Detector ---------------- */
+/* ================= Dead Pixel Detector ================= */
 const COLORS = [
   { name: 'White', v: '#ffffff' }, { name: 'Black', v: '#000000' }, { name: 'Red', v: '#ff0000' },
   { name: 'Green', v: '#00ff00' }, { name: 'Blue', v: '#0000ff' }, { name: 'Cyan', v: '#00ffff' },
   { name: 'Magenta', v: '#ff00ff' }, { name: 'Yellow', v: '#ffff00' }, { name: 'Gray', v: '#808080' },
 ];
 
+const getGpuInfo = () => {
+  try {
+    const canvas = document.createElement('canvas');
+    const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+    if (!gl) return { renderer: 'Unavailable', vendor: 'Unavailable' };
+    const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+    return {
+      renderer: dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER),
+      vendor: dbg ? gl.getParameter(dbg.UNMASKED_VENDOR_WEBGL) : gl.getParameter(gl.VENDOR),
+    };
+  } catch (e) { return { renderer: 'Unavailable', vendor: 'Unavailable' }; }
+};
+
+const InfoRow = ({ k, v, testid }) => (
+  <div className="flex justify-between gap-4 py-1" style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
+    <span className="text-white text-opacity-50 text-sm">{k}</span>
+    <span className="text-[#cfe1ff] text-sm text-right break-all" data-testid={testid}>{v}</span>
+  </div>
+);
+
 export const DeadPixelDetector = () => {
   const [active, setActive] = useState(false);
   const [idx, setIdx] = useState(0);
-  const next = useCallback(() => setIdx((i) => (i + 1) % COLORS.length), []);
-  const prev = useCallback(() => setIdx((i) => (i - 1 + COLORS.length) % COLORS.length), []);
+  const [showBar, setShowBar] = useState(true);
+  const hideTimer = useRef(null);
+  const gpu = useRef(getGpuInfo());
+
+  const flash = useCallback(() => {
+    setShowBar(true);
+    if (hideTimer.current) clearTimeout(hideTimer.current);
+    hideTimer.current = setTimeout(() => setShowBar(false), 2000);
+  }, []);
+  const next = useCallback(() => { setIdx((i) => (i + 1) % COLORS.length); flash(); }, [flash]);
+  const prev = useCallback(() => { setIdx((i) => (i - 1 + COLORS.length) % COLORS.length); flash(); }, [flash]);
   const exit = useCallback(() => { setActive(false); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); }, []);
 
   useEffect(() => {
@@ -26,11 +55,27 @@ export const DeadPixelDetector = () => {
     return () => window.removeEventListener('keydown', onKey);
   }, [active, next, prev, exit]);
 
-  const launch = (i) => { setIdx(i); setActive(true); document.documentElement.requestFullscreen().catch(() => {}); };
+  useEffect(() => {
+    const onFs = () => { if (!document.fullscreenElement) setActive(false); };
+    document.addEventListener('fullscreenchange', onFs);
+    return () => document.removeEventListener('fullscreenchange', onFs);
+  }, []);
+
+  const launch = (i) => { setIdx(i); setActive(true); flash(); document.documentElement.requestFullscreen().catch(() => {}); };
 
   return (
     <div className="space-y-4">
-      <p className="text-white text-opacity-70 text-sm">Cycle through full-screen solid colors and look closely for pixels that stay dark (dead) or a fixed color (stuck). Click or press → to change color, Esc to exit.</p>
+      <p className="text-white text-opacity-70 text-sm">Cycle through full-screen solid colours and look closely for pixels that stay dark (dead) or a fixed colour (stuck). Click or press → to change colour, Esc to exit.</p>
+
+      <div className="rounded-xl p-4" style={sub} data-testid="dpd-gpu-info">
+        <p className="text-white text-opacity-50 text-xs uppercase tracking-wide mb-2 font-semibold">System / GPU info</p>
+        <InfoRow k="GPU renderer" v={gpu.current.renderer} testid="dpd-gpu-renderer" />
+        <InfoRow k="GPU vendor" v={gpu.current.vendor} testid="dpd-gpu-vendor" />
+        <InfoRow k="Screen resolution" v={`${window.screen.width} × ${window.screen.height}`} testid="dpd-screen-res" />
+        <InfoRow k="Device pixel ratio" v={String(window.devicePixelRatio)} testid="dpd-dpr" />
+        <InfoRow k="Colour depth" v={`${window.screen.colorDepth}-bit`} testid="dpd-color-depth" />
+      </div>
+
       <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
         {COLORS.map((c, i) => (
           <button key={c.name} onClick={() => launch(i)} data-testid={`dpd-color-${c.name.toLowerCase()}`} title={c.name}
@@ -40,67 +85,127 @@ export const DeadPixelDetector = () => {
       <Btn onClick={() => launch(0)} testid="dpd-start">Start fullscreen test</Btn>
 
       {active && (
-        <div onClick={next} data-testid="dpd-fullscreen" className="fixed inset-0 z-[100] cursor-pointer" style={{ background: COLORS[idx].v }}>
-          <div className="absolute top-4 left-1/2 -translate-x-1/2 flex items-center gap-3" onClick={(e) => e.stopPropagation()}>
-            <span className="px-3 py-1.5 rounded-full text-xs" style={{ background: 'rgba(0,0,0,0.55)', color: '#fff' }}>{COLORS[idx].name} · {idx + 1}/{COLORS.length} · click / → next · Esc exit</span>
-            <button onClick={exit} data-testid="dpd-exit" className="px-3 py-1.5 rounded-full text-xs" style={{ background: 'rgba(0,0,0,0.7)', color: '#fff' }}>Exit</button>
-          </div>
+        <div
+          onClick={next}
+          onMouseMove={flash}
+          data-testid="dpd-fullscreen"
+          className="fixed inset-0 z-[100]"
+          style={{ background: COLORS[idx].v, cursor: showBar ? 'default' : 'none' }}
+        >
+          {showBar && (
+            <div className="absolute top-4 left-1/2 -translate-x-1/2 flex items-center gap-3" onClick={(e) => e.stopPropagation()}>
+              <span className="px-3 py-1.5 rounded-full text-xs" style={{ background: 'rgba(0,0,0,0.55)', color: '#fff' }}>{COLORS[idx].name} · {idx + 1}/{COLORS.length} · click / → next · Esc exit</span>
+              <button onClick={exit} data-testid="dpd-exit" className="px-3 py-1.5 rounded-full text-xs" style={{ background: 'rgba(0,0,0,0.7)', color: '#fff' }}>Exit</button>
+            </div>
+          )}
         </div>
       )}
     </div>
   );
 };
 
-/* ---------------- Printer Tester ---------------- */
-const PATTERNS = { 'color-bars': 'Color bars (RGB/CMY)', cmyk: 'CMYK blocks', grayscale: 'Grayscale steps', alignment: 'Alignment grid', text: 'Text sharpness' };
+/* ================= Printer Tester ================= */
+const W = 800, H = 1131, HEAD = 96, PAD = 24;
 
-const patternSvg = (type) => {
-  const W = 800, H = 1131; // A4 ratio
-  if (type === 'color-bars') {
-    const cols = ['#ff0000', '#00ff00', '#0000ff', '#00ffff', '#ff00ff', '#ffff00', '#000000'];
-    const bw = W / cols.length;
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}">${cols.map((c, i) => `<rect x="${i * bw}" y="0" width="${bw}" height="${H}" fill="${c}"/>`).join('')}</svg>`;
-  }
-  if (type === 'cmyk') {
-    const c = [['#00ffff', 0, 0], ['#ff00ff', W / 2, 0], ['#ffff00', 0, H / 2], ['#000000', W / 2, H / 2]];
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}">${c.map(([col, x, y]) => `<rect x="${x}" y="${y}" width="${W / 2}" height="${H / 2}" fill="${col}"/>`).join('')}</svg>`;
-  }
-  if (type === 'grayscale') {
-    const steps = 11; const bh = H / steps;
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}">${Array.from({ length: steps }, (_, i) => { const g = Math.round((i / (steps - 1)) * 255); return `<rect x="0" y="${i * bh}" width="${W}" height="${bh}" fill="rgb(${g},${g},${g})"/>`; }).join('')}</svg>`;
-  }
-  if (type === 'alignment') {
-    let lines = ''; for (let x = 0; x <= W; x += 40) lines += `<line x1="${x}" y1="0" x2="${x}" y2="${H}" stroke="#000" stroke-width="1"/>`;
-    for (let y = 0; y <= H; y += 40) lines += `<line x1="0" y1="${y}" x2="${W}" y2="${y}" stroke="#000" stroke-width="1"/>`;
-    lines += `<line x1="${W / 2}" y1="0" x2="${W / 2}" y2="${H}" stroke="#f00" stroke-width="2"/><line x1="0" y1="${H / 2}" x2="${W}" y2="${H / 2}" stroke="#f00" stroke-width="2"/>`;
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" fill="#fff"/>${lines}</svg>`;
-  }
-  const sizes = [8, 10, 12, 16, 20, 28, 40];
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" fill="#fff"/>${sizes.map((s, i) => `<text x="30" y="${80 + i * 70}" font-family="Arial" font-size="${s * 2}" fill="#000">${s}pt — The quick brown fox jumps 1234567890</text>`).join('')}</svg>`;
+const barsSvg = (x, y, w, h) => {
+  const cols = ['#ff0000', '#00ff00', '#0000ff', '#00ffff', '#ff00ff', '#ffff00', '#000000', '#ffffff'];
+  const bw = w / cols.length;
+  return cols.map((c, i) => `<rect x="${x + i * bw}" y="${y}" width="${bw}" height="${h}" fill="${c}" stroke="#e5e5e5" stroke-width="0.5"/>`).join('');
+};
+const graySvg = (x, y, w, h, steps = 16) => {
+  const bw = w / steps;
+  return Array.from({ length: steps }, (_, i) => { const g = Math.round((i / (steps - 1)) * 255); return `<rect x="${x + i * bw}" y="${y}" width="${bw}" height="${h}" fill="rgb(${g},${g},${g})"/>`; }).join('');
+};
+const cmykSvg = (x, y, w, h) => {
+  const cs = ['#00ffff', '#ff00ff', '#ffff00', '#000000']; const bw = w / 4;
+  return cs.map((c, i) => `<rect x="${x + i * bw}" y="${y}" width="${bw}" height="${h}" fill="${c}"/>`).join('');
+};
+const gradSvg = (x, y, w, h) => `
+  <defs><linearGradient id="grad" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#000"/><stop offset="0.16" stop-color="#f00"/><stop offset="0.33" stop-color="#ff0"/><stop offset="0.5" stop-color="#0f0"/><stop offset="0.66" stop-color="#0ff"/><stop offset="0.83" stop-color="#00f"/><stop offset="1" stop-color="#f0f"/>
+  </linearGradient></defs>
+  <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#grad)"/>`;
+const hairSvg = (x, y, w, h) => {
+  let s = ''; let cx = x + 8; const widths = [0.25, 0.5, 0.75, 1, 1.5, 2, 3];
+  widths.forEach((wd) => { for (let k = 0; k < 4; k++) { s += `<line x1="${cx}" y1="${y}" x2="${cx}" y2="${y + h - 16}" stroke="#000" stroke-width="${wd}"/>`; cx += Math.max(3, wd * 3); } s += `<text x="${cx - 6}" y="${y + h}" font-size="10" fill="#000" text-anchor="middle">${wd}</text>`; cx += 46; });
+  return s;
+};
+const regSvg = (x, y, w, h) => {
+  const mark = (cx, cy) => `<g stroke="#000" stroke-width="1" fill="none"><line x1="${cx - 12}" y1="${cy}" x2="${cx + 12}" y2="${cy}"/><line x1="${cx}" y1="${cy - 12}" x2="${cx}" y2="${cy + 12}"/><circle cx="${cx}" cy="${cy}" r="8"/></g>`;
+  let grid = ''; for (let gx = x; gx <= x + w; gx += 32) grid += `<line x1="${gx}" y1="${y}" x2="${gx}" y2="${y + h}" stroke="#dddddd" stroke-width="0.5"/>`;
+  for (let gy = y; gy <= y + h; gy += 32) grid += `<line x1="${x}" y1="${gy}" x2="${x + w}" y2="${gy}" stroke="#dddddd" stroke-width="0.5"/>`;
+  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fff"/>${grid}<line x1="${x + w / 2}" y1="${y}" x2="${x + w / 2}" y2="${y + h}" stroke="#f00" stroke-width="1.5"/><line x1="${x}" y1="${y + h / 2}" x2="${x + w}" y2="${y + h / 2}" stroke="#f00" stroke-width="1.5"/>${mark(x + 16, y + 16)}${mark(x + w - 16, y + 16)}${mark(x + 16, y + h - 16)}${mark(x + w - 16, y + h - 16)}${mark(x + w / 2, y + h / 2)}`;
+};
+const textSvg = (x, y, sizes) => sizes.map((s, i) => `<text x="${x}" y="${y + 26 + i * (s * 2 + 8)}" font-family="Arial" font-size="${s * 2}" fill="#000">${s}pt AaBbCcDdEe 0123456789 — The quick brown fox</text>`).join('');
+
+const label = (x, y, t) => `<text x="${x}" y="${y}" font-family="Arial" font-size="14" font-weight="bold" fill="#333">${t}</text>`;
+
+const header = (title) => `
+  <rect x="0" y="0" width="${W}" height="${HEAD}" fill="#0b0f19"/>
+  <image href="${window.location.origin}/logo127.png" x="${PAD}" y="26" height="44"/>
+  <text x="${PAD + 96}" y="46" fill="#ffffff" font-family="Arial" font-size="22" font-weight="bold">127 Printer Test</text>
+  <text x="${PAD + 96}" y="72" fill="#8ab4f8" font-family="Arial" font-size="14">${title} · ${new Date().toLocaleDateString()}</text>
+  <text x="${W - PAD}" y="58" text-anchor="end" fill="#9aa0a6" font-family="Arial" font-size="13">127.be — privacy-first tools</text>`;
+
+const footer = () => `<text x="${W / 2}" y="${H - 12}" text-anchor="middle" fill="#999" font-family="Arial" font-size="11">Inspect this printout for banding, missing colours, misalignment and clogged nozzles — 127 Printer Test</text>`;
+
+const PATTERNS = {
+  full: 'Full comprehensive test',
+  'color-bars': 'Colour bars (RGB/CMY)',
+  cmyk: 'CMYK blocks',
+  grayscale: 'Grayscale ramp',
+  gradient: 'RGB gradient',
+  alignment: 'Alignment & registration',
+  resolution: 'Line resolution',
+  text: 'Text sharpness',
 };
 
+const pageBody = (type) => {
+  const cx = PAD, cw = W - PAD * 2, top = HEAD + 20;
+  if (type === 'color-bars') return `${label(cx, top, 'Colour bars')}${barsSvg(cx, top + 12, cw, H - top - 70)}`;
+  if (type === 'cmyk') return `${label(cx, top, 'CMYK blocks')}${cmykSvg(cx, top + 12, cw, H - top - 70)}`;
+  if (type === 'grayscale') return `${label(cx, top, 'Grayscale ramp (16 steps)')}${graySvg(cx, top + 12, cw, H - top - 70)}`;
+  if (type === 'gradient') return `${label(cx, top, 'RGB gradient — check for banding')}${gradSvg(cx, top + 12, cw, H - top - 70)}`;
+  if (type === 'alignment') return `${label(cx, top, 'Alignment & registration')}${regSvg(cx, top + 12, cw, H - top - 70)}`;
+  if (type === 'resolution') return `${label(cx, top, 'Line resolution (widths in px)')}<rect x="${cx}" y="${top + 12}" width="${cw}" height="${H - top - 70}" fill="#fff"/>${hairSvg(cx, top + 40, cw, 220)}${textSvg(cx, top + 300, [6, 8, 10])}`;
+  if (type === 'text') return `${label(cx, top, 'Text sharpness')}<rect x="${cx}" y="${top + 12}" width="${cw}" height="${H - top - 70}" fill="#fff"/>${textSvg(cx, top + 40, [5, 6, 8, 10, 12, 16, 20])}`;
+  // full comprehensive
+  let y = top;
+  let s = '';
+  s += label(cx, y, 'Colour bars') + barsSvg(cx, y + 8, cw, 55); y += 80;
+  s += label(cx, y, 'Grayscale ramp') + graySvg(cx, y + 8, cw, 40); y += 66;
+  s += label(cx, y, 'CMYK') + cmykSvg(cx, y + 8, cw, 55); y += 80;
+  s += label(cx, y, 'RGB gradient') + gradSvg(cx, y + 8, cw, 45); y += 70;
+  s += label(cx, y, 'Line resolution (px)') + hairSvg(cx, y + 24, cw, 130); y += 160;
+  s += label(cx, y, 'Text sharpness') + textSvg(cx, y + 4, [5, 7, 9, 12]); y += 130;
+  s += label(cx, y, 'Alignment & registration') + regSvg(cx, y + 8, cw, H - y - 70);
+  return s;
+};
+
+const pageSvg = (type) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" fill="#ffffff"/>${header(PATTERNS[type])}${pageBody(type)}${footer()}</svg>`;
+
 export const PrinterTester = () => {
-  const [type, setType] = useState('color-bars');
-  const svg = patternSvg(type);
+  const [type, setType] = useState('full');
+  const svg = pageSvg(type);
   const print = () => {
     const w = window.open('', '_blank');
     if (!w) { alert('Please allow pop-ups to print the test page.'); return; }
-    w.document.write(`<html><head><title>127 Printer Test</title><style>@page{margin:8mm}html,body{margin:0;padding:0}svg{width:100%;height:auto;display:block}</style></head><body>${svg}<script>window.onload=function(){setTimeout(function(){window.print();},250);}<\/script></body></html>`);
+    w.document.write(`<html><head><title>127 Printer Test</title><style>@page{margin:6mm}html,body{margin:0;padding:0}svg{width:100%;height:auto;display:block}</style></head><body>${svg}<script>window.onload=function(){setTimeout(function(){window.print();},300);}<\/script></body></html>`);
     w.document.close();
   };
   return (
     <div className="space-y-4">
-      <p className="text-white text-opacity-70 text-sm">Pick a test pattern and print it to check colours, alignment, nozzles and text sharpness.</p>
+      <p className="text-white text-opacity-70 text-sm">Advanced printer test with the 127 logo, colour bars, CMYK, grayscale, gradients, line-resolution, text sharpness and registration marks. Print it to check colours, alignment and clogged nozzles.</p>
       <select value={type} onChange={(e) => setType(e.target.value)} data-testid="printer-pattern" className="w-full rounded-full px-5 py-3 text-sm text-white outline-none" style={sub}>
         {Object.entries(PATTERNS).map(([v, l]) => <option key={v} value={v} className="bg-[#11151f]">{l}</option>)}
       </select>
-      <div className="rounded-xl overflow-hidden bg-white mx-auto" data-testid="printer-preview" style={{ aspectRatio: '210 / 297', maxWidth: 360 }} dangerouslySetInnerHTML={{ __html: svg }} />
+      <div className="rounded-xl overflow-hidden bg-white mx-auto" data-testid="printer-preview" style={{ aspectRatio: '210 / 297', maxWidth: 380 }} dangerouslySetInnerHTML={{ __html: svg }} />
       <Btn onClick={print} testid="printer-print">Print test page</Btn>
     </div>
   );
 };
 
-/* ---------------- Webcam & Audio Tester ---------------- */
+/* ================= Webcam & Audio Tester ================= */
 export const WebcamAudioTester = () => {
   const videoRef = useRef(null);
   const streamRef = useRef(null);
@@ -145,7 +250,7 @@ export const WebcamAudioTester = () => {
       </div>
       <div>
         <p className="text-white text-opacity-60 text-sm mb-2">Microphone level</p>
-        <div className="w-full h-3 rounded-full overflow-hidden" style={sub}>
+        <div className="w-full h-3 rounded-full overflow-hidden" data-testid="wea-mic-bar" style={sub}>
           <div data-testid="wea-mic-level" style={{ width: `${level}%`, height: '100%', background: '#8ab4f8', transition: 'width .1s' }} />
         </div>
       </div>
