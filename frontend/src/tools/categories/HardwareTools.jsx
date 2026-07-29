@@ -132,7 +132,6 @@ const header = (title) => `
   <image href="${window.location.origin}/logo127.png" x="${PAD}" y="4" width="96" height="96" filter="url(#invlogo)" preserveAspectRatio="xMidYMid meet"/>
   <text x="${PAD + 108}" y="44" fill="#111111" font-family="Arial" font-size="22" font-weight="bold">127 Printer Test</text>
   <text x="${PAD + 108}" y="68" fill="#666666" font-family="Arial" font-size="13">${title} · ${new Date().toLocaleDateString()}</text>
-  <text x="${W - PAD}" y="44" text-anchor="end" fill="#999999" font-family="Arial" font-size="12">127.be — privacy-first tools</text>
   <line x1="${PAD}" y1="${HEAD}" x2="${W - PAD}" y2="${HEAD}" stroke="#dddddd" stroke-width="1"/>`;
 
 const footer = () => `<text x="${W / 2}" y="${H - 12}" text-anchor="middle" fill="#999" font-family="Arial" font-size="11">Inspect this printout for banding, missing colours, misalignment and clogged nozzles — 127 Printer Test</text>`;
@@ -186,7 +185,7 @@ export const PrinterTester = () => {
   const print = () => {
     const w = window.open('', '_blank');
     if (!w) { alert('Please allow pop-ups to print the test page.'); return; }
-    w.document.write(`<html><head><title>127 Printer Test</title><style>@page{margin:6mm}html,body{margin:0;padding:0}svg{width:100%;height:auto;display:block}</style></head><body>${svg}<script>window.onload=function(){setTimeout(function(){window.print();},300);}<\/script></body></html>`);
+    w.document.write(`<html><head><title>127 Printer Test</title><style>@page{margin:0}html,body{margin:0;padding:0}body{padding:6mm}svg{width:100%;height:auto;display:block}</style></head><body>${svg}<script>window.onload=function(){setTimeout(function(){window.print();},300);}<\/script></body></html>`);
     w.document.close();
   };
   return (
