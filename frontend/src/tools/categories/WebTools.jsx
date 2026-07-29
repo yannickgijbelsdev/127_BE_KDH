@@ -64,25 +64,153 @@ export const DnsLookup = () => {
   );
 };
 
+const vcardMap = (entity) => {
+  const map = {};
+  const arr = (entity && entity.vcardArray && entity.vcardArray[1]) || [];
+  for (const item of arr) {
+    if (!Array.isArray(item)) continue;
+    const key = item[0];
+    const value = item[3];
+    if (key === 'adr') {
+      const label = item[1] && item[1].label;
+      if (label) map.adr = label;
+      else if (Array.isArray(value)) map.adr = value.filter(Boolean).join(', ');
+    } else if (key === 'tel' && typeof value === 'string') {
+      map.tel = value.replace(/^tel:/, '');
+    } else if (typeof value === 'string') {
+      map[key] = value;
+    }
+  }
+  return map;
+};
+
+const findEntity = (entities, role) => (entities || []).find((e) => e && Array.isArray(e.roles) && e.roles.includes(role));
+
+const parseRdap = (d, domain) => {
+  const eventDate = (action) => {
+    const e = (d.events || []).find((x) => x.eventAction === action);
+    return e ? e.eventDate : '';
+  };
+  const registrarEnt = findEntity(d.entities, 'registrar');
+  const rv = vcardMap(registrarEnt);
+  const abuseEnt = registrarEnt && findEntity(registrarEnt.entities, 'abuse');
+  const av = vcardMap(abuseEnt);
+  const ianaId = registrarEnt && (registrarEnt.publicIds || []).find((p) => (p.type || '').toLowerCase().includes('iana'));
+
+  const contactRoles = ['registrant', 'administrative', 'technical', 'billing'];
+  const contacts = contactRoles.map((role) => {
+    const ent = findEntity(d.entities, role);
+    if (!ent) return null;
+    const v = vcardMap(ent);
+    if (!v.fn && !v.org && !v.email && !v.tel && !v.adr) return { role, redacted: true };
+    return { role, name: v.fn || '', org: v.org || '', email: v.email || '', phone: v.tel || '', address: v.adr || '' };
+  }).filter(Boolean);
+
+  return {
+    domain: d.ldhName || domain,
+    status: d.status || [],
+    dnssec: d.secureDNS && (d.secureDNS.delegationSigned || (d.secureDNS.dsData && d.secureDNS.dsData.length)) ? 'Signed (DNSSEC enabled)' : 'Unsigned',
+    dates: {
+      Registered: eventDate('registration'),
+      Updated: eventDate('last changed'),
+      Expires: eventDate('expiration'),
+    },
+    registrar: {
+      name: rv.fn || rv.org || (registrarEnt ? registrarEnt.handle : '') || '—',
+      ianaId: ianaId ? ianaId.identifier : '',
+      abuseEmail: av.email || '',
+      abusePhone: av.tel || '',
+    },
+    nameservers: (d.nameservers || []).map((n) => (n.ldhName || '').toLowerCase()).filter(Boolean),
+    contacts,
+  };
+};
+
+const roleLabels = { registrant: 'Registrant', administrative: 'Administrative', technical: 'Technical', billing: 'Billing' };
+
 export const WhoisLookup = () => {
   const [domain, setDomain] = useState('example.com');
-  const [out, setOut] = useState(''); const [err, setErr] = useState(false); const [loading, setLoading] = useState(false);
+  const [data, setData] = useState(null);
+  const [err, setErr] = useState('');
+  const [loading, setLoading] = useState(false);
+
   const run = async () => {
-    setLoading(true);
+    setLoading(true); setErr(''); setData(null);
     try {
-      const res = await fetch(`https://rdap.org/domain/${encodeURIComponent(domain)}`);
-      if (!res.ok) throw new Error('Not found or not supported');
+      const res = await fetch(`https://rdap.org/domain/${encodeURIComponent(domain.trim())}`);
+      if (!res.ok) throw new Error('Domain not found, or WHOIS/RDAP is not supported for this TLD.');
       const d = await res.json();
-      const events = (d.events || []).map((e) => `${e.eventAction}: ${e.eventDate}`).join('\n');
-      setOut(`Domain: ${d.ldhName || domain}\nStatus: ${(d.status || []).join(', ')}\n${events}`); setErr(false);
-    } catch (e) { setOut(e.message); setErr(true); }
+      setData(parseRdap(d, domain.trim()));
+    } catch (e) { setErr(e.message || 'Lookup failed. Check the domain and try again.'); }
     setLoading(false);
   };
+
+  const Kv = ({ k, v, testid }) => (
+    <div className="flex justify-between gap-4 py-1.5" style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
+      <span className="text-white text-opacity-50 text-sm">{k}</span>
+      <span className="text-[#cfe1ff] text-sm text-right break-all" data-testid={testid}>{v || '—'}</span>
+    </div>
+  );
+  const CardSection = ({ title, children, testid }) => (
+    <div className="rounded-xl p-4" style={sub} data-testid={testid}>
+      <p className="text-xs uppercase tracking-wide text-[#8ab4f8] mb-2 font-semibold">{title}</p>
+      {children}
+    </div>
+  );
+
   return (
     <div className="space-y-4">
       <Field label="Domain"><Input value={domain} onChange={setDomain} testid="whois-domain" /></Field>
       <Btn onClick={run} testid="whois-run">{loading ? 'Looking up...' : 'WHOIS Lookup'}</Btn>
-      <Field label="Result"><Output value={out} error={err} testid="whois-output" /></Field>
+
+      {err && <p className="text-red-300 text-sm" data-testid="whois-error">{err}</p>}
+
+      {data && (
+        <div className="space-y-3" data-testid="whois-result">
+          <CardSection title="Domain" testid="whois-overview">
+            <Kv k="Domain" v={data.domain} testid="whois-domain-name" />
+            <Kv k="DNSSEC" v={data.dnssec} testid="whois-dnssec" />
+            <Kv k="Status" v={data.status.join(', ')} testid="whois-status" />
+          </CardSection>
+
+          <CardSection title="Dates" testid="whois-dates">
+            {Object.entries(data.dates).map(([k, v]) => <Kv key={k} k={k} v={v ? new Date(v).toUTCString() : ''} testid={`whois-date-${k.toLowerCase()}`} />)}
+          </CardSection>
+
+          <CardSection title="Registrar" testid="whois-registrar">
+            <Kv k="Name" v={data.registrar.name} testid="whois-registrar-name" />
+            <Kv k="IANA ID" v={data.registrar.ianaId} testid="whois-registrar-iana" />
+            <Kv k="Abuse email" v={data.registrar.abuseEmail} testid="whois-registrar-abuse-email" />
+            <Kv k="Abuse phone" v={data.registrar.abusePhone} testid="whois-registrar-abuse-phone" />
+          </CardSection>
+
+          <CardSection title={`Name servers (${data.nameservers.length})`} testid="whois-nameservers">
+            {data.nameservers.length
+              ? <div className="space-y-1">{data.nameservers.map((ns, i) => <p key={i} className="text-[#cfe1ff] text-sm font-mono" data-testid={`whois-ns-${i}`}>{ns}</p>)}</div>
+              : <p className="text-white text-opacity-50 text-sm">No name servers listed.</p>}
+          </CardSection>
+
+          <CardSection title="Contacts" testid="whois-contacts">
+            {data.contacts.length === 0 && <p className="text-white text-opacity-50 text-sm">No contact information published.</p>}
+            {data.contacts.map((c) => (
+              <div key={c.role} className="mb-3 last:mb-0" data-testid={`whois-contact-${c.role}`}>
+                <p className="text-white text-sm font-medium mb-1">{roleLabels[c.role] || c.role}</p>
+                {c.redacted ? (
+                  <p className="text-white text-opacity-40 text-xs">Redacted for privacy (GDPR).</p>
+                ) : (
+                  <>
+                    {c.name && <Kv k="Name" v={c.name} />}
+                    {c.org && <Kv k="Organization" v={c.org} />}
+                    {c.email && <Kv k="Email" v={c.email} />}
+                    {c.phone && <Kv k="Phone" v={c.phone} />}
+                    {c.address && <Kv k="Address" v={c.address} />}
+                  </>
+                )}
+              </div>
+            ))}
+          </CardSection>
+        </div>
+      )}
     </div>
   );
 };

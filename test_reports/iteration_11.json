@@ -1,0 +1,53 @@
+{
+  "summary": "Frontend-only test of enriched WHOIS Lookup tool at /tools/whois-lookup plus DNS regression. All 5 requested acceptance criteria PASSED against the live preview URL using real rdap.org data.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_evidence": {
+    "google.com": {
+      "whois-domain-name": "GOOGLE.COM",
+      "whois-dnssec": "Unsigned",
+      "whois-status": "client delete prohibited, client transfer prohibited, client update prohibited, server delete prohibited, server transfer prohibited, server update prohibited",
+      "whois-date-registered": "Mon, 15 Sep 1997 04:00:00 GMT",
+      "whois-date-updated": "Mon, 09 Sep 2019 15:39:04 GMT",
+      "whois-date-expires": "Thu, 14 Sep 2028 04:00:00 GMT",
+      "whois-registrar-name": "MarkMonitor Inc.",
+      "whois-registrar-iana": "292",
+      "whois-registrar-abuse-email": "abusecomplaints@markmonitor.com",
+      "whois-registrar-abuse-phone": "+1.2086851750",
+      "whois-ns-0..3": "ns1.google.com, ns2.google.com, ns3.google.com, ns4.google.com",
+      "whois-contacts": "No contact information published. (expected GDPR-redacted)"
+    },
+    "github.com": {
+      "whois-domain-name": "GITHUB.COM",
+      "whois-registrar-name": "MarkMonitor Inc.",
+      "whois-registrar-iana": "292",
+      "nameservers_count": 8,
+      "whois-ns-0..5": "dns1.p08.nsone.net, dns2.p08.nsone.net, dns3.p08.nsone.net, dns4.p08.nsone.net, ns-1283.awsdns-32.org, ns-1707.awsdns-21.co.uk (+ ns-421.awsdns-52.com, ns-520.awsdns-01.net)",
+      "whois-contacts": "No contact information published."
+    },
+    "invalid_domain": {
+      "input": "thisdomaindoesnotexist12345.zzz",
+      "whois-error": "Domain not found, or WHOIS/RDAP is not supported for this TLD.",
+      "network": "rdap.org returned 404 (as expected)",
+      "no_crash": true
+    },
+    "dns_regression": "GET /tools/dns-lookup with dns-domain=example.com, dns-run click → page body contains 'A', 'NS', 'MX', 'example.com' records. Working."
+  },
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "WHOIS parser correctly extracts registrar vcard (fn/org), IANA public ID, nested abuse entity (email/phone), events (registration/last changed/expiration), secureDNS.delegationSigned, and nameservers[].ldhName — validated end-to-end against live RDAP data.",
+    "Error handling is graceful: friendly whois-error banner shown on 404 without unhandled exceptions in console.",
+    "Contacts section correctly renders 'No contact information published' for GDPR-redacted gTLDs (google.com, github.com) — matches expected behavior."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (not requested)", "frontend": "100%"},
+  "seed_data_creation": "None",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "WHOIS Lookup RDAP integration is stable. rdap.org is reachable from the preview browser. Note: the async fetch can take a few seconds; tests should wait up to ~15s for whois-result or whois-error selectors before asserting."
+}
