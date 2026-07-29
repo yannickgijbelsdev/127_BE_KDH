@@ -10,15 +10,12 @@ import AutumnDecoration from './AutumnDecoration';
 import FloatingFeedbackButton from './FloatingFeedbackButton';
 import ChangelogModal from './ChangelogModal';
 import ToolStatusWrapper from './ToolStatusWrapper';
-import LanguageToggle from './LanguageToggle';
-import { useLanguage } from '../contexts/LanguageContext';
 import { logPageVisit, logAction, logButtonClick } from '../utils/analytics';
 
 // Build version - Update this with each change
 const BUILD_VERSION = '1.8.3';
 
 const PrinterTest = () => {
-  const { t } = useLanguage();
   const [isLoading, setIsLoading] = useState(true);
   const [loadingProgress, setLoadingProgress] = useState(0);
   const [showInstructions, setShowInstructions] = useState(true);
@@ -95,7 +92,7 @@ const PrinterTest = () => {
 
   const handlePrint = () => {
     if (!includeText && !includeColorBars && !includeLines && !includeAlignment) {
-      alert(t('Selecteer minimaal één testoptie', 'Select at least one test option'));
+      alert('Select at least one test option');
       return;
     }
 
@@ -507,7 +504,7 @@ const PrinterTest = () => {
             <div className="space-y-6">
               <div className="text-center">
                 <h2 className="text-3xl font-bold text-white mb-2">Printer Tester</h2>
-                <p className="text-white text-opacity-70">{t('Klik om te starten', 'Click to start')}</p>
+                <p className="text-white text-opacity-70">{'Click to start'}</p>
               </div>
               
               <div 
@@ -517,13 +514,13 @@ const PrinterTest = () => {
                   border: '1px solid rgba(255, 255, 255, 0.05)'
                 }}
               >
-                <h3 className="font-semibold text-white text-lg mb-3">{t('Instructies:', 'Instructions:')}</h3>
+                <h3 className="font-semibold text-white text-lg mb-3">{'Instructions:'}</h3>
                 <ul className="text-white text-opacity-80 space-y-2">
-                  <li>• {t('Klik om de configuratie te openen', 'Click to open configuration')}</li>
-                  <li>• {t('Kies het aantal pagina\'s (1-10)', 'Choose number of pages (1-10)')}</li>
-                  <li>• {t('Selecteer de gewenste testen', 'Select desired tests')}</li>
-                  <li>• {t('Klik op "Genereer en Print"', 'Click "Generate and Print"')}</li>
-                  <li>• {t('Controleer de afdruk op kwaliteit', 'Check print quality')}</li>
+                  <li>• {'Click to open configuration'}</li>
+                  <li>• {'Choose number of pages (1-10)'}</li>
+                  <li>• {'Select desired tests'}</li>
+                  <li>• {'Click "Generate and Print"'}</li>
+                  <li>• {'Check print quality'}</li>
                 </ul>
               </div>
 
@@ -545,7 +542,7 @@ const PrinterTest = () => {
                   }}
                 >
                   <ArrowLeft className="w-4 h-4" />
-                  {t('Bekijk ook andere tools', 'Check out other tools')}
+                  {'Check out other tools'}
                 </button>
               </Link>
 
@@ -608,12 +605,12 @@ const PrinterTest = () => {
             <div className="space-y-8">
               <div className="text-center">
                 <h2 className="text-3xl font-bold text-white mb-2">Printer Tester</h2>
-                <p className="text-white text-opacity-70">{t('Test uw printer op kwaliteit', 'Test your printer quality')}</p>
+                <p className="text-white text-opacity-70">{'Test your printer quality'}</p>
               </div>
 
               {/* Number of pages */}
               <div>
-                <Label htmlFor="pages" className="text-white mb-2 block text-lg">{t('Aantal pagina\'s', 'Number of pages')}</Label>
+                <Label htmlFor="pages" className="text-white mb-2 block text-lg">{'Number of pages'}</Label>
                 <Input
                   id="pages"
                   type="number"
@@ -641,7 +638,7 @@ const PrinterTest = () => {
                   border: '1px solid rgba(255, 255, 255, 0.05)'
                 }}
               >
-                <h3 className="font-semibold text-white text-lg mb-4">{t('Selecteer testen:', 'Select tests:')}</h3>
+                <h3 className="font-semibold text-white text-lg mb-4">{'Select tests:'}</h3>
                 <div className="space-y-4">
                   <div className="flex items-center space-x-3">
                     <Checkbox 
@@ -657,7 +654,7 @@ const PrinterTest = () => {
                       className="border-white border-opacity-30"
                     />
                     <label htmlFor="text" className="text-white text-opacity-80 cursor-pointer">
-                      {t('Teksttest (verschillende groottes)', 'Text test (different sizes)')}
+                      {'Text test (different sizes)'}
                     </label>
                   </div>
                   <div className="flex items-center space-x-3">
@@ -674,7 +671,7 @@ const PrinterTest = () => {
                       className="border-white border-opacity-30"
                     />
                     <label htmlFor="colors" className="text-white text-opacity-80 cursor-pointer">
-                      {t('Kleurenbalken (RGB, CMY, gradiënt)', 'Color bars (RGB, CMY, gradient)')}
+                      {'Color bars (RGB, CMY, gradient)'}
                     </label>
                   </div>
                   <div className="flex items-center space-x-3">
@@ -691,7 +688,7 @@ const PrinterTest = () => {
                       className="border-white border-opacity-30"
                     />
                     <label htmlFor="lines" className="text-white text-opacity-80 cursor-pointer">
-                      {t('Lijntest (rechtheid en dikte)', 'Line test (straightness and thickness)')}
+                      {'Line test (straightness and thickness)'}
                     </label>
                   </div>
                   <div className="flex items-center space-x-3">
@@ -708,7 +705,7 @@ const PrinterTest = () => {
                       className="border-white border-opacity-30"
                     />
                     <label htmlFor="alignment" className="text-white text-opacity-80 cursor-pointer">
-                      {t('Uitlijningsraster (marges en centering)', 'Alignment grid (margins and centering)')}
+                      {'Alignment grid (margins and centering)'}
                     </label>
                   </div>
                 </div>
@@ -734,7 +731,7 @@ const PrinterTest = () => {
                   }}
                 >
                   <Printer className="w-4 h-4" />
-                  {t('Genereer en Print', 'Generate and Print')}
+                  {'Generate and Print'}
                 </button>
                 
                 <Link to="/">
@@ -755,7 +752,7 @@ const PrinterTest = () => {
                     }}
                   >
                     <ArrowLeft className="w-4 h-4" />
-                    {t('Bekijk ook andere tools', 'Check out other tools')}
+                    {'Check out other tools'}
                   </button>
                 </Link>
               </div>
@@ -789,7 +786,6 @@ const PrinterTest = () => {
   return (
     <>
       <FloatingFeedbackButton />
-      <LanguageToggle />
       <ChangelogModal 
         isOpen={showChangelog} 
         onClose={() => setShowChangelog(false)}

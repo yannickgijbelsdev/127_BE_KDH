@@ -2,17 +2,15 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { Search, Monitor, Printer, Activity, Video, Lock, Plus } from 'lucide-react';
 import FloatingFeedbackButton from './FloatingFeedbackButton';
+import FloatingVideoTiles from './FloatingVideoTiles';
 import ChangelogModal from './ChangelogModal';
 import ToolSuggestionModal from './ToolSuggestionModal';
-import LanguageToggle from './LanguageToggle';
-import { useLanguage } from '../contexts/LanguageContext';
 import { logPageVisit, logAction, logButtonClick } from '../utils/analytics';
 
 // Build version - Update this with each change
 const BUILD_VERSION = '1.8.3';
 
 const LandingPage = () => {
-  const { t } = useLanguage();
   const [searchQuery, setSearchQuery] = useState('');
   const [showChangelog, setShowChangelog] = useState(false);
   const [showToolSuggestion, setShowToolSuggestion] = useState(false);
@@ -86,40 +84,40 @@ const LandingPage = () => {
   const allToolsMetadata = [
     {
       id: 'dpd',
-      name: t('Dead Pixel Detector', 'Dead Pixel Detector'),
-      description: t('Test je scherm op dode pixels', 'Test your screen for dead pixels'),
+      name: 'Dead Pixel Detector',
+      description: 'Test your screen for dead pixels',
       icon: Monitor,
       path: '/dpd',
       keywords: ['pixel', 'scherm', 'test', 'dead', 'monitor', 'display', 'screen']
     },
     {
       id: 'printer',
-      name: t('Printer Tester', 'Printer Tester'),
-      description: t('Test je printer met verschillende patronen', 'Test your printer with different patterns'),
+      name: 'Printer Tester',
+      description: 'Test your printer with different patterns',
       icon: Printer,
       path: '/printer',
       keywords: ['print', 'printer', 'test', 'papier', 'paper', 'kleur', 'color', 'pattern']
     },
     {
       id: 'sscreen',
-      name: t('Screen Refresh Tester', 'Screen Refresh Tester'),
-      description: t('Meet de refresh rate van je scherm', 'Measure your screen refresh rate'),
+      name: 'Screen Refresh Tester',
+      description: 'Measure your screen refresh rate',
       icon: Activity,
       path: '/sscreen',
       keywords: ['refresh', 'rate', 'fps', 'hz', 'scherm', 'screen', 'speed']
     },
     {
       id: 'wea',
-      name: t('Webcam & Audio Tester', 'Webcam & Audio Tester'),
-      description: t('Test je webcam en microfoon', 'Test your webcam and microphone'),
+      name: 'Webcam & Audio Tester',
+      description: 'Test your webcam and microphone',
       icon: Video,
       path: '/wea',
       keywords: ['webcam', 'camera', 'audio', 'microfoon', 'microphone', 'test']
     },
     {
       id: 'password',
-      name: t('Wachtwoord Generator', 'Password Generator'),
-      description: t('Genereer veilige wachtwoorden', 'Generate secure passwords'),
+      name: 'Password Generator',
+      description: 'Generate secure passwords',
       icon: Lock,
       path: '/password',
       keywords: ['password', 'wachtwoord', 'generator', 'veilig', 'security', 'secure']
@@ -213,47 +211,14 @@ const LandingPage = () => {
 
   return (
     <>
-      <div className="min-h-screen relative overflow-hidden">
-        {/* Video Background from Pexels - Playlist with transitions */}
-        <div className="absolute inset-0 z-0 overflow-hidden" style={{
-          background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)'
-        }}>
-          {videoPlaylist.length > 0 && videoPlaylist[currentVideoIndex] ? (
-            <video
-              key={currentVideoIndex}
-              autoPlay
-              muted
-              playsInline
-              onEnded={handleVideoEnd}
-              className="w-full h-full object-cover transition-opacity duration-300"
-              style={{
-                filter: 'blur(1.5px) brightness(0.95)',
-                transform: 'scale(1.05)',
-                width: '105%',
-                height: '105%',
-                marginLeft: '-2.5%',
-                marginTop: '-2.5%',
-                opacity: isTransitioning ? 0.3 : 1
-              }}
-            >
-              <source src={videoPlaylist[currentVideoIndex]} type="video/mp4" />
-            </video>
-          ) : (
-            <div
-              className="w-full h-full"
-              style={{
-                background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-                filter: 'blur(1.5px) brightness(0.95)',
-                transform: 'scale(1.05)'
-              }}
-            />
-          )}
-          {/* Dark Overlay */}
-          <div className="absolute inset-0 bg-black bg-opacity-10"></div>
-        </div>
+      <div className="min-h-screen relative overflow-hidden" style={{ backgroundColor: '#0b0f19' }}>
+        {/* Solid dark background */}
+        <div className="absolute inset-0 z-0" style={{ backgroundColor: '#0b0f19' }}></div>
+
+        {/* Floating local IT/network video tiles */}
+        <FloatingVideoTiles />
 
         {/* Language Toggle */}
-        <LanguageToggle />
 
         {/* 127 Logo Top Left */}
         <div className="absolute top-8 left-8 z-30">
@@ -290,7 +255,7 @@ const LandingPage = () => {
                   <Search className="w-5 h-5 text-white opacity-70" />
                   <input
                     type="text"
-                    placeholder={t('Zoek een tool...', 'Search for a tool...')}
+                    placeholder={'Search for a tool...'}
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     onFocus={() => searchQuery && setShowResults(true)}
@@ -363,10 +328,10 @@ const LandingPage = () => {
                               </div>
                               <div className="flex-1">
                                 <div className="text-base font-medium text-white">
-                                  {t('Mis je nog een tool?', 'Missing a tool?')}
+                                  {'Missing a tool?'}
                                 </div>
                                 <div className="text-sm text-white text-opacity-70 mt-0.5">
-                                  {t('Laat het ons weten en we kijken wat we kunnen doen!', 'Let us know and we\'ll see what we can do!')}
+                                  {'Let us know and we\'ll see what we can do!'}
                                 </div>
                               </div>
                             </div>
@@ -376,7 +341,7 @@ const LandingPage = () => {
                     ) : (
                       <>
                         <div className="px-6 py-8 text-center text-white text-opacity-70">
-                          {t('Geen tools gevonden', 'No tools found')}
+                          {'No tools found'}
                         </div>
                         
                         {/* Tool suggestion for no results */}
@@ -397,10 +362,10 @@ const LandingPage = () => {
                               </div>
                               <div className="flex-1">
                                 <div className="text-base font-medium text-white">
-                                  {t('Mis je nog een tool?', 'Missing a tool?')}
+                                  {'Missing a tool?'}
                                 </div>
                                 <div className="text-sm text-white text-opacity-70 mt-0.5">
-                                  {t('Laat het ons weten en we kijken wat we kunnen doen!', 'Let us know and we\'ll see what we can do!')}
+                                  {'Let us know and we\'ll see what we can do!'}
                                 </div>
                               </div>
                             </div>
@@ -467,25 +432,11 @@ const LandingPage = () => {
                     }}
                   >
                     <Plus className="w-4 h-4" />
-                    {t('Tool Voorstellen', 'Suggest Tool')}
+                    {'Suggest Tool'}
                   </button>
                 </div>
               )}
 
-              {/* Build Version */}
-              <div className="text-center">
-                <button
-                  onClick={() => setShowChangelog(true)}
-                  className="text-xs cursor-pointer hover:opacity-100 transition-opacity"
-                  style={{
-                    color: '#8fa8ff',
-                    opacity: 0.8,
-                    fontFamily: 'Inter, sans-serif'
-                  }}
-                >
-                  Build {BUILD_VERSION}
-                </button>
-              </div>
             </div>
           </div>
         </div>

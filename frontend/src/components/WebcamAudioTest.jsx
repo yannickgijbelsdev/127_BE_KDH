@@ -7,7 +7,6 @@ import AutumnDecoration from './AutumnDecoration';
 import FloatingFeedbackButton from './FloatingFeedbackButton';
 import ChangelogModal from './ChangelogModal';
 import ToolStatusWrapper from './ToolStatusWrapper';
-import LanguageToggle from './LanguageToggle';
 import { logPageVisit, logButtonClick, logAction, logError } from '../utils/analytics';
 
 // Build version - Update this with each change
@@ -930,7 +929,6 @@ const WebcamAudioTest = () => {
     </div>
     
     <FloatingFeedbackButton />
-    <LanguageToggle />
     <ChangelogModal 
       isOpen={showChangelog} 
       onClose={() => setShowChangelog(false)}

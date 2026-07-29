@@ -6,7 +6,6 @@ import AutumnDecoration from './AutumnDecoration';
 import FloatingFeedbackButton from './FloatingFeedbackButton';
 import ChangelogModal from './ChangelogModal';
 import ToolStatusWrapper from './ToolStatusWrapper';
-import LanguageToggle from './LanguageToggle';
 import { logPageVisit, logAction, logButtonClick } from '../utils/analytics';
 
 const BUILD_VERSION = '1.8.3';
@@ -860,7 +859,6 @@ const PasswordGenerator = () => {
     </div>
     
     <FloatingFeedbackButton />
-    <LanguageToggle />
     <ChangelogModal 
       isOpen={showChangelog} 
       onClose={() => setShowChangelog(false)}

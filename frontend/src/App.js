@@ -1,11 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import './App.css';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
-import { LanguageProvider } from './contexts/LanguageContext';
 import LandingPage from './components/LandingPage';
 import PixelTest from './components/PixelTest';
 import PrinterTest from './components/PrinterTest';
-import ScreenTest from './components/ScreenTest';
 import WebcamAudioTest from './components/WebcamAudioTest';
 import PasswordGenerator from './components/PasswordGenerator';
 import AdminLogin from './components/admin/AdminLogin';
@@ -146,7 +144,6 @@ function AppContent() {
         <Route path="/" element={<LandingPage />} />
         <Route path="/dpd" element={<PixelTest />} />
         <Route path="/printer" element={<PrinterTest />} />
-        <Route path="/sscreen" element={<ScreenTest />} />
         <Route path="/wea" element={<WebcamAudioTest />} />
         <Route path="/password" element={<PasswordGenerator />} />
         
@@ -218,11 +215,9 @@ function AppContent() {
 
 function App() {
   return (
-    <LanguageProvider>
       <BrowserRouter>
         <AppContent />
       </BrowserRouter>
-    </LanguageProvider>
   );
 }
 
