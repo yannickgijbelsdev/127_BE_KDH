@@ -11,6 +11,7 @@ import FloatingFeedbackButton from './FloatingFeedbackButton';
 import ChangelogModal from './ChangelogModal';
 import ToolStatusWrapper from './ToolStatusWrapper';
 import { logPageVisit, logAction, logButtonClick } from '../utils/analytics';
+import { getRandomLocalBackground } from '../utils/localBackground';
 
 // Build version - Update this with each change
 const BUILD_VERSION = '1.8.3';
@@ -30,31 +31,9 @@ const PrinterTest = () => {
   const [includeLines, setIncludeLines] = useState(false);
   const [includeAlignment, setIncludeAlignment] = useState(false);
 
-  // Fetch random background image from Pexels
+  // Set random local background image
   useEffect(() => {
-    const fetchBackgroundImage = async () => {
-      try {
-        // Random page between 1-10 for variety - tech/working/networking theme
-        const randomPage = Math.floor(Math.random() * 10) + 1;
-        const backendUrl = process.env.REACT_APP_BACKEND_URL;
-        const response = await fetch(
-          `${backendUrl}/api/pexels/photos?query=technology+data+circuit+board+server+network+digital&orientation=landscape&per_page=15&page=${randomPage}`
-        );
-        
-        if (response.ok) {
-          const data = await response.json();
-          if (data.photos && data.photos.length > 0) {
-            const randomPhoto = data.photos[Math.floor(Math.random() * data.photos.length)];
-            setBackgroundImage(randomPhoto.src.large);
-          }
-        }
-      } catch (error) {
-        console.error('Error fetching Pexels image:', error);
-        setBackgroundImage('');
-      }
-    };
-
-    fetchBackgroundImage();
+    setBackgroundImage(getRandomLocalBackground());
   }, []);
 
   // Log page visit
@@ -226,7 +205,7 @@ const PrinterTest = () => {
       content += `<div class="page">`;
       content += `
         <div class="header">
-          <img src="https://customer-assets.emergentagent.com/job_tool-metrics/artifacts/w5126i9x_127_2025_Official_Logo.png" alt="127 Logo"  draggable="false"/>
+          <img src="/logo127.png" alt="127 Logo"  draggable="false"/>
           <h1>Printer Kwaliteitstest</h1>
           <p><strong>Pagina ${i} van ${numPages}</strong></p>
         </div>
@@ -392,7 +371,7 @@ const PrinterTest = () => {
         <div className="absolute top-8 left-8 z-30">
           <Link to="/">
             <img 
-              src="https://customer-assets.emergentagent.com/job_tool-metrics/artifacts/w5126i9x_127_2025_Official_Logo.png" 
+              src="/logo127.png" 
               alt="127 Logo" 
               className="h-12 w-auto brightness-110 cursor-pointer hover:brightness-125 transition-all"
               draggable="false"
@@ -479,7 +458,7 @@ const PrinterTest = () => {
         <div className="absolute top-8 left-8 z-30">
           <Link to="/">
             <img 
-              src="https://customer-assets.emergentagent.com/job_tool-metrics/artifacts/w5126i9x_127_2025_Official_Logo.png" 
+              src="/logo127.png" 
               alt="127 Logo" 
               className="h-12 w-auto brightness-110 cursor-pointer hover:brightness-125 transition-all"
               draggable="false"
@@ -583,7 +562,7 @@ const PrinterTest = () => {
         <div className="absolute top-8 left-8 z-30">
           <Link to="/">
             <img 
-              src="https://customer-assets.emergentagent.com/job_tool-metrics/artifacts/w5126i9x_127_2025_Official_Logo.png" 
+              src="/logo127.png" 
               alt="127 Logo" 
               className="h-12 w-auto brightness-110 cursor-pointer hover:brightness-125 transition-all"
               draggable="false"

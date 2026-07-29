@@ -17,59 +17,6 @@ const LandingPage = () => {
   const [showResults, setShowResults] = useState(false);
   const [enabledToolIds, setEnabledToolIds] = useState([]);
   const [loadingTools, setLoadingTools] = useState(true);
-  const [videoPlaylist, setVideoPlaylist] = useState([]);
-  const [currentVideoIndex, setCurrentVideoIndex] = useState(0);
-  const [isTransitioning, setIsTransitioning] = useState(false);
-
-  // Fetch video playlist from Pexels for landing page - fetch multiple videos
-  useEffect(() => {
-    const fetchVideoPlaylist = async () => {
-      try {
-        // Fetch multiple pages to get more variety
-        const pages = [1, 2, 3];
-        const allVideos = [];
-        const backendUrl = process.env.REACT_APP_BACKEND_URL;
-
-        for (const page of pages) {
-          const response = await fetch(
-            `${backendUrl}/api/pexels/videos?query=technology+data+server+network+circuit+board+digital&orientation=landscape&per_page=10&page=${page}`
-          );
-
-          if (response.ok) {
-            const data = await response.json();
-            if (data.videos && data.videos.length > 0) {
-              allVideos.push(...data.videos);
-            }
-          }
-        }
-
-        if (allVideos.length > 0) {
-          // Shuffle videos for random order and select 10 for playlist
-          const shuffled = allVideos.sort(() => Math.random() - 0.5);
-          const selectedVideos = shuffled.slice(0, 10).map(video => {
-            const videoFile = video.video_files.find(file => file.quality === 'hd') || video.video_files[0];
-            return videoFile.link;
-          });
-          
-          setVideoPlaylist(selectedVideos);
-          console.log(`Pexels video playlist loaded: ${selectedVideos.length} coding videos`);
-        }
-      } catch (error) {
-        console.error('Error fetching Pexels video playlist:', error);
-      }
-    };
-
-    fetchVideoPlaylist();
-  }, []); // Empty dependency array - only run once on mount
-
-  // Handle video end - switch to next video
-  const handleVideoEnd = () => {
-    setIsTransitioning(true);
-    setTimeout(() => {
-      setCurrentVideoIndex((prevIndex) => (prevIndex + 1) % videoPlaylist.length);
-      setIsTransitioning(false);
-    }, 300); // Short transition delay
-  };
 
   // Icon mapping for tools
   const iconMap = {
@@ -408,7 +355,7 @@ const LandingPage = () => {
                   </div>
 
                   {/* Developer Toolbox Button */}
-                  <Link to="/tools" onClick={() => logButtonClick('home', 'Landing Page', 'open_toolbox')}>
+                  <Link to="/tools" className="block w-full" onClick={() => logButtonClick('home', 'Landing Page', 'open_toolbox')}>
                     <button
                       data-testid="open-toolbox-button"
                       className="w-full px-6 py-4 rounded-full font-medium text-sm transition-all flex items-center justify-center gap-2"

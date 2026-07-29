@@ -19,11 +19,13 @@ Stack: React (CRA) frontend + FastAPI + MongoDB. Admin area under /localhost.
 - Recreated RouteSeo.jsx (per-route title/meta/OG/canonical + JSON-LD script#route-jsonld; ItemList for /tools, SoftwareApplication for tool pages, WebSite for home).
 - index.html theme-color set to #0b0f19.
 - Verified via testing_agent iteration_7: 100% (22 offline tools functional, routing, SEO, footer, 404 fallback). DNS/WHOIS lookups render but are network-restricted in test env.
+- Fully local assets: all 127 logos -> /logo127.png, Autosoft -> /autosoft-logo.png, Koodh -> /koodh-logo.png. Tester backgrounds now use local /videos/vN.jpg posters via utils/localBackground.js (Pexels API removed from frontend). Removed dead Pexels video fetch from LandingPage.
+- Fixed "Open Developer Toolbox" button spacing: Link made `block w-full` so space-y-4 gap applies equally.
 
 ## Backlog / notes
 - registry.js: CATEGORIES could be derived from unique tool categories to avoid drift.
 - JsonTools CSV parser uses naive split(',') — breaks on quoted commas.
-- Homepage still fetches Pexels videos in a dead useEffect (FloatingVideoTiles now uses local /videos/manifest.json); harmless console errors.
+- Backend /api/pexels/* endpoints still exist but are no longer used by the frontend.
 
 ## Credentials
 Admin: admin@127.be / Admin123! (see /app/memory/test_credentials.md)
