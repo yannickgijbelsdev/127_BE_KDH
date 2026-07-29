@@ -48,3 +48,9 @@ Admin: admin@127.be / Admin123! (see /app/memory/test_credentials.md)
 - "Cookie Settings" links added to homepage footer (footer-cookie-settings) and toolbox footer (toolbox-cookie-settings).
 - Privacy Policy updated to describe the three categories.
 - Verified via testing_agent iteration_9: 100% (8/8) — banner, customize panel, decline/accept, per-category gating (toolbox on/off independent of general), Cookie Settings re-open from both footers, policy pages.
+
+## Phase 4 (2026-06) — Videos, toolbox search, English exit modal
+- Replaced homepage floating videos containing people (v4, v16) with people-free tech clips (circuit boards) downloaded locally to /public/videos; pool of 16 now has zero people.
+- Added a live search bar to the Developer Toolbox (`ToolboxHome.jsx`, data-testid=toolbox-search) filtering by name/description/category; shows toolbox-search-results / toolbox-no-results and hides categories while searching.
+- Translated the exit-intent feedback modal (`ExitFeedback.jsx`) fully to English (headings, labels, placeholders, buttons, alerts).
+- Verified via testing_agent iteration_10: 100% — search filtering + navigation, English modal copy, empty-rating alert.
