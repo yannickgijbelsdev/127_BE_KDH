@@ -133,12 +133,6 @@ function AppContent() {
   const isLoginPage = location.pathname === '/localhost';
   const showAdminNav = isAdminLoggedIn && !isLoginPage;
 
-  if (checkingSetup) {
-    return <div className="min-h-screen bg-[#202124] flex items-center justify-center">
-      <div className="text-[#e8eaed]">Loading...</div>
-    </div>;
-  }
-
   return (
     <div className="App">
       {showAdminNav && <AdminNavBar />}
