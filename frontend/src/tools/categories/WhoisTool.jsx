@@ -53,8 +53,8 @@ const Report = ({ r, use, name }) => {
           ? <Verdict state="info" testid="whois-verdict" title={t(`${r.domain} is in use`, `${r.domain} is in gebruik`)}><p>{t('The registry shows nothing about it, but the name does work on the internet.', 'Het register toont er niets over, maar de naam werkt wel op het internet.')}</p></Verdict>
           : <Verdict state="ok" testid="whois-verdict" title={t(`${r.domain} seems to be free`, `${r.domain} lijkt vrij te zijn`)}><p>{t('The registry does not know this name. A registrar can tell you for certain, because some names are reserved.', 'Het register kent deze naam niet. Een registrar kan het met zekerheid zeggen, want sommige namen zijn gereserveerd.')}</p></Verdict>)}
       {r?.found === null && (
-        <Verdict state="info" testid="whois-verdict" title={inNet ? t(`${r.domain} is in use`, `${r.domain} is in gebruik`) : t('This registry shares nothing with other sites', 'Dit register deelt niets met andere sites')}>
-          <p>{t('For this extension you can only look up the registration at the registry itself.', 'Voor deze extensie kun je de registratie alleen bij het register zelf opzoeken.')} {r.website && <Site url={r.website} />}</p>
+        <Verdict state="info" testid="whois-verdict" title={inNet ? t(`${r.domain} is in use`, `${r.domain} is in gebruik`) : t('We cannot see whether this name is taken', 'We kunnen niet zien of deze naam bezet is')}>
+          <p>{t('For the registration you have to be at the registry of this extension itself.', 'Voor de registratie moet je bij het register van deze extensie zelf zijn.')} {r.website && <Site url={r.website} />}</p>
         </Verdict>
       )}
       {!r && <Verdict state="warn" testid="whois-verdict" title={t('The registry does not answer now', 'Het register antwoordt nu niet')}><p>{t('Below you see what we can find without it. Try again later for the registration.', 'Hieronder zie je wat we ook zonder vinden. Probeer het later opnieuw voor de registratie.')}</p></Verdict>}
