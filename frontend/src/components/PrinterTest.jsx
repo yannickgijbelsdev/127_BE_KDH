@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { Progress } from './ui/progress';
 import { ArrowLeft, Printer } from 'lucide-react';
 import { Button } from './ui/button';
@@ -369,7 +369,7 @@ const PrinterTest = () => {
 
         {/* 127 Logo Top Left */}
         <div className="absolute top-8 left-8 z-30">
-          <Link to="/">
+          <Link href="/">
             <img 
               src="/logo127.png" 
               alt="127 Logo" 
@@ -445,7 +445,7 @@ const PrinterTest = () => {
 
         {/* 127 Logo Top Left */}
         <div className="absolute top-8 left-8 z-30">
-          <Link to="/">
+          <Link href="/">
             <img 
               src="/logo127.png" 
               alt="127 Logo" 
@@ -492,7 +492,7 @@ const PrinterTest = () => {
                 </ul>
               </div>
 
-              <Link to="/" onClick={(e) => e.stopPropagation()}>
+              <Link href="/" onClick={(e) => e.stopPropagation()}>
                 <button 
                   className="w-full px-6 py-4 rounded-full font-medium transition-all flex items-center justify-center gap-2"
                   style={{
@@ -535,7 +535,7 @@ const PrinterTest = () => {
       <div className="min-h-screen bg-[#202124] py-8 px-4">
         {/* 127 Logo Top Left */}
         <div className="absolute top-8 left-8 z-30">
-          <Link to="/">
+          <Link href="/">
             <img 
               src="/logo127.png" 
               alt="127 Logo" 
@@ -688,7 +688,7 @@ const PrinterTest = () => {
                   {'Generate and Print'}
                 </button>
                 
-                <Link to="/">
+                <Link href="/">
                   <button 
                     className="w-full px-6 py-4 rounded-full font-medium transition-all flex items-center justify-center gap-2"
                     style={{

@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { ArrowUpRight, Star, Search } from 'lucide-react';
 import { CATEGORIES, TOOLS } from './registry';
 import { getFavorites, toggleFavorite } from '../utils/favorites';
@@ -9,7 +9,7 @@ const LOGO = '/logo127.png';
 
 const ToolCard = ({ t, fav, onStar }) => (
   <Link
-    to={`/tools/${t.id}`}
+    href={`/tools/${t.id}`}
     data-testid={`tool-card-${t.id}`}
     className="group relative rounded-2xl p-5 transition-all hover:-translate-y-1"
     style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.08)' }}
@@ -60,7 +60,7 @@ const ToolboxHome = () => {
   return (
     <div className="min-h-screen relative" style={{ backgroundColor: '#0b0f19' }}>
       <div className="absolute top-4 left-4 sm:top-8 sm:left-8 z-30">
-        <Link to="/"><img src={LOGO} alt="127 Logo" className="h-8 sm:h-12 w-auto brightness-110 cursor-pointer hover:brightness-125 transition-all" draggable="false" /></Link>
+        <Link href="/"><img src={LOGO} alt="127 Logo" className="h-8 sm:h-12 w-auto brightness-110 cursor-pointer hover:brightness-125 transition-all" draggable="false" /></Link>
       </div>
       <div className="max-w-5xl mx-auto px-6 pt-28 pb-16">
         <h1 className="text-4xl sm:text-5xl font-bold text-white mb-3" data-testid="toolbox-title">Developer toolbox</h1>
@@ -124,9 +124,9 @@ const ToolboxHome = () => {
         )}
 
         <div className="pt-8 mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs text-white text-opacity-40" style={{ borderTop: '1px solid rgba(255,255,255,0.06)' }}>
-          <Link to="/privacy" className="hover:text-opacity-80" data-testid="toolbox-privacy-link">Privacy Policy</Link>
+          <Link href="/privacy" className="hover:text-opacity-80" data-testid="toolbox-privacy-link">Privacy Policy</Link>
           <span className="opacity-30">·</span>
-          <Link to="/terms" className="hover:text-opacity-80" data-testid="toolbox-terms-link">Terms</Link>
+          <Link href="/terms" className="hover:text-opacity-80" data-testid="toolbox-terms-link">Terms</Link>
           <span className="opacity-30">·</span>
           <button onClick={openCookieSettings} className="hover:text-opacity-80" data-testid="toolbox-cookie-settings">Cookie Settings</button>
           <span className="opacity-30">·</span>

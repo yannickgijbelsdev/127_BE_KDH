@@ -1,5 +1,6 @@
 """Security regression tests. Run from backend/: pytest tests (needs requirements-dev.txt)."""
 import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -60,6 +61,8 @@ def test_setup_closes_after_first_admin(client, auth):
 @pytest.mark.parametrize("method,path", [
     ("post", "/api/admin/2fa-setup"), ("get", "/api/admin/2fa-qr-code"),
     ("post", "/api/admin/2fa-login"), ("get", "/api/admin/2fa-setup-status"),
+    ("get", "/api/tools"), ("get", "/api/admin/tools"), ("get", "/api/admin/analytics/stats"),
+    ("get", "/api/admin/feedback"), ("get", "/api/admin/tool-suggestions"),
     ("post", "/api/status"), ("get", "/api/pexels/photos?query=a"),
 ])
 def test_removed_public_endpoints(client, method, path):
@@ -76,16 +79,6 @@ def test_admin_routes_need_a_token(client):
         for method in server.app.openapi()["paths"][path]:
             r = client.request(method, path.replace("{", "").replace("}", ""), json={})
             assert r.status_code in (401, 403), (method, path, r.status_code)
-
-
-def test_tool_update_cannot_write_files(client, auth, tmp_path):
-    target = tmp_path / "file.txt"
-    target.write_text("original")
-    r = client.put("/api/admin/tools/dpd", headers=auth, json={"file_path": str(target), "code": "changed"})
-    assert r.status_code == 422
-    assert target.read_text() == "original"
-    assert client.put("/api/admin/tools/dpd", headers=auth, json={"enabled": False}).status_code == 200
-    assert client.get("/api/tools/dpd/status").json()["enabled"] is False
 
 
 def test_login_is_limited_after_failures(client, auth):
@@ -128,3 +121,11 @@ def test_public_forms_reject_oversized_input(client):
 def test_wildcard_cors_is_ignored(client):
     r = client.get("/api/tools", headers={"Origin": "https://other.example"})
     assert "access-control-allow-origin" not in r.headers
+
+
+def test_no_login_on_127_be():
+    """On 127.be the login, the accounts and Autosoft do not exist; the public forms do."""
+    code = "import server; print(*server.app.openapi()['paths'])"
+    env = {**os.environ, "FRONTEND_URL": "https://127.be"}
+    out = subprocess.run([sys.executable, "-c", code], cwd=Path(server.__file__).parent, env=env, capture_output=True, text=True, check=True)
+    assert out.stdout.split() == ["/api/", "/api/analytics/event", "/api/feedback", "/api/tool-suggestions"]

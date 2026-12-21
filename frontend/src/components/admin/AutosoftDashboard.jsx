@@ -1,3 +1,4 @@
+'use client';
 import React, { useState, useEffect, useRef } from 'react';
 import { Search, Printer, CheckCircle, Clock, Trash2, History, Plus, Laptop, Monitor, Apple, Smartphone, TabletSmartphone, X, CheckCircle2, AlertCircle } from 'lucide-react';
 

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import * as yaml from 'js-yaml';
-import { Field, TextArea, Btn, Output, CopyBtn } from '../ui';
+import { Field, TextArea, Btn, Output, CopyBtn, Choice, Labeled } from '../ui';
+import { useT } from '../../lib/i18n';
 
 const Wrap = ({ children }) => <div className="space-y-4">{children}</div>;
 
@@ -74,5 +75,31 @@ export const CsvJson = () => {
       <div className="flex gap-3"><Btn onClick={toJson} testid="to-json-btn">CSV → JSON</Btn><Btn onClick={toCsv} variant="secondary" testid="to-csv-btn">JSON → CSV</Btn>{out && <CopyBtn text={out} />}</div>
       <Field label="Output"><Output value={out} error={err} testid="csv-json-output" /></Field>
     </Wrap>
+  );
+};
+
+const sortKeys = (v) => (Array.isArray(v) ? v.map(sortKeys) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, sortKeys(v[k])])) : v);
+
+export const JsonFormatter = () => {
+  const t = useT();
+  const [text, setText] = useState('{"name":"127","tools":["json","qr"],"free":true}');
+  const [indent, setIndent] = useState('2');
+  const [sorted, setSorted] = useState(false);
+  let out = ''; let err = false;
+  if (text.trim()) {
+    try {
+      const data = JSON.parse(text);
+      out = JSON.stringify(sorted ? sortKeys(data) : data, null, indent === 'tab' ? '\t' : +indent);
+    } catch (e) { out = `${t('This is not valid JSON.', 'Dit is geen geldige JSON.')}\n${e.message}`; err = true; }
+  }
+  return (
+    <div className="space-y-4">
+      <Labeled label="JSON"><TextArea value={text} onChange={setText} testid="jsonf-in" /></Labeled>
+      <div className="flex flex-wrap items-center gap-4">
+        <Choice label={t('Layout', 'Opmaak')} value={indent} onChange={setIndent} testid="jsonf-indent" options={[['2', t('2 spaces', '2 spaties')], ['4', t('4 spaces', '4 spaties')], ['tab', 'Tab'], ['0', t('On one line', 'Op één regel')]]} />
+        <label className="flex items-center gap-2 text-sm text-white"><input type="checkbox" checked={sorted} onChange={(e) => setSorted(e.target.checked)} data-testid="jsonf-sort" />{t('Sort the keys', 'Sorteer de sleutels')}</label>
+      </div>
+      <Output value={out} error={err} testid="jsonf-out" />
+    </div>
   );
 };

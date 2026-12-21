@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { Shield, User, Mail, Lock } from 'lucide-react';
 
 const AdminSetup = ({ onSetupComplete }) => {
@@ -12,7 +11,6 @@ const AdminSetup = ({ onSetupComplete }) => {
   });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -68,7 +66,6 @@ const AdminSetup = ({ onSetupComplete }) => {
         localStorage.setItem('admin_user', JSON.stringify(loginData.user));
         window.dispatchEvent(new Event('auth-change'));
         onSetupComplete();
-        navigate('/localhost/dashboard');
       }
     } catch (err) {
       setError('Er is iets misgegaan. Probeer opnieuw.');

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { Progress } from './ui/progress';
 import { ArrowLeft, Video, Mic, Download, Circle, Square } from 'lucide-react';
 import { Button } from './ui/button';
@@ -469,7 +469,7 @@ const WebcamAudioTest = () => {
 
         {/* 127 Logo Top Left */}
         <div className="absolute top-8 left-8 z-30">
-          <Link to="/">
+          <Link href="/">
             <img 
               src="/logo127.png" 
               alt="127 Logo" 
@@ -544,7 +544,7 @@ const WebcamAudioTest = () => {
 
         {/* 127 Logo Top Left */}
         <div className="absolute top-8 left-8 z-30">
-          <Link to="/">
+          <Link href="/">
             <img 
               src="/logo127.png" 
               alt="127 Logo" 
@@ -591,7 +591,7 @@ const WebcamAudioTest = () => {
                 </ul>
               </div>
 
-              <Link to="/" onClick={(e) => e.stopPropagation()}>
+              <Link href="/" onClick={(e) => e.stopPropagation()}>
                 <button 
                   className="w-full px-6 py-4 rounded-full font-medium transition-all flex items-center justify-center gap-2"
                   style={{
@@ -679,7 +679,7 @@ const WebcamAudioTest = () => {
               >
                 Geef Toestemming
               </button>
-              <Link to="/" onClick={(e) => e.stopPropagation()}>
+              <Link href="/" onClick={(e) => e.stopPropagation()}>
                 <button 
                   className="w-full px-6 py-4 rounded-full font-medium transition-all flex items-center justify-center gap-2"
                   style={{
@@ -731,7 +731,7 @@ const WebcamAudioTest = () => {
                 <p className="text-sm text-[#9aa0a6]">Test uw camera en microfoon</p>
               </div>
             </div>
-            <Link to="/">
+            <Link href="/">
               <Button 
                 variant="outline"
                 className="border-[#5f6368] text-[#e8eaed] hover:bg-[#3c4043]"

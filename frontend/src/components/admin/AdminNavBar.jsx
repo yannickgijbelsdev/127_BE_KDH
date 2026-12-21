@@ -1,12 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
-import { LogOut, Settings, Users, Code, Home, ChevronLeft, ChevronRight, BarChart3, MessageSquare, Lightbulb, Package } from 'lucide-react';
+import Link from 'next/link';
+import { LogOut, Users, Home, ChevronLeft, ChevronRight, Package } from 'lucide-react';
 
 const AdminNavBar = () => {
   const [user, setUser] = useState(null);
   const [isVisible, setIsVisible] = useState(false);
   const [isCollapsed, setIsCollapsed] = useState(true); // Standaard ingeklapt
-  const navigate = useNavigate();
 
   useEffect(() => {
     // Check if user is logged in on mount and when storage changes
@@ -48,11 +47,7 @@ const AdminNavBar = () => {
     localStorage.removeItem('admin_user');
     setUser(null);
     // Force reload to update app state
-    window.location.href = '/localhost';
-  };
-
-  const handleDashboard = () => {
-    navigate('/localhost/dashboard');
+    window.location.href = '/autosoft';
   };
 
   const getInitials = (username) => {
@@ -113,7 +108,7 @@ const AdminNavBar = () => {
           {/* Navigation Items */}
           <div className="flex-1 overflow-y-auto py-4">
             <Link 
-              to="/"
+              href="/"
               className="flex items-center gap-3 px-4 py-3 text-[#e8eaed] hover:bg-[#5f6368] transition-colors"
             >
               <Home className="w-5 h-5 flex-shrink-0" />
@@ -121,73 +116,19 @@ const AdminNavBar = () => {
             </Link>
 
             <Link 
-              to="/localhost/dashboard"
-              className="flex items-center gap-3 px-4 py-3 text-[#e8eaed] hover:bg-[#5f6368] transition-colors"
-            >
-              <Settings className="w-5 h-5 flex-shrink-0" />
-              {!isCollapsed && <span>Dashboard</span>}
-            </Link>
-
-            <Link 
-              to="/localhost/users"
+              href="/autosoft/users"
               className="flex items-center gap-3 px-4 py-3 text-[#e8eaed] hover:bg-[#5f6368] transition-colors"
             >
               <Users className="w-5 h-5 flex-shrink-0" />
-              {!isCollapsed && <span>Users</span>}
+              {!isCollapsed && <span>Gebruikers</span>}
             </Link>
 
             <Link 
-              to="/localhost/analytics"
-              className="flex items-center gap-3 px-4 py-3 text-[#e8eaed] hover:bg-[#5f6368] transition-colors"
-            >
-              <BarChart3 className="w-5 h-5 flex-shrink-0" />
-              {!isCollapsed && <span>Analytics</span>}
-            </Link>
-
-            <Link 
-              to="/localhost/feedback"
-              className="flex items-center gap-3 px-4 py-3 text-[#e8eaed] hover:bg-[#5f6368] transition-colors"
-            >
-              <MessageSquare className="w-5 h-5 flex-shrink-0" />
-              {!isCollapsed && <span>Feedback</span>}
-            </Link>
-
-            <Link 
-              to="/localhost/suggestions"
-              className="flex items-center gap-3 px-4 py-3 text-[#e8eaed] hover:bg-[#5f6368] transition-colors"
-            >
-              <Lightbulb className="w-5 h-5 flex-shrink-0" />
-              {!isCollapsed && <span>Tool Suggesties</span>}
-            </Link>
-
-            <Link 
-              to="/autosoft"
+              href="/autosoft"
               className="flex items-center gap-3 px-4 py-3 text-[#e8eaed] hover:bg-[#5f6368] transition-colors"
             >
               <Package className="w-5 h-5 flex-shrink-0" />
               {!isCollapsed && <span>Autosoft Vervangtoestellen</span>}
-            </Link>
-
-            <div className="px-4 py-2 mt-4">
-              {!isCollapsed && (
-                <p className="text-xs text-[#9aa0a6] uppercase font-semibold mb-2">Tools</p>
-              )}
-            </div>
-
-            <Link 
-              to="/localhost/tool/dpd"
-              className="flex items-center gap-3 px-4 py-3 text-[#e8eaed] hover:bg-[#5f6368] transition-colors"
-            >
-              <Code className="w-5 h-5 flex-shrink-0" />
-              {!isCollapsed && <span className="text-sm">Dead Pixel Detector</span>}
-            </Link>
-
-            <Link 
-              to="/localhost/tool/password"
-              className="flex items-center gap-3 px-4 py-3 text-[#e8eaed] hover:bg-[#5f6368] transition-colors"
-            >
-              <Code className="w-5 h-5 flex-shrink-0" />
-              {!isCollapsed && <span className="text-sm">Password Generator</span>}
             </Link>
           </div>
 

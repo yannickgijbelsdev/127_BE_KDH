@@ -124,7 +124,7 @@ backend:
     status_history:
       - working: true
         agent: "main"
-        comment: "Admin login working with credentials yannick@radiogroep.be / admin. Returns JWT token and user data. Confirmed with curl test returning 200 OK."
+        comment: "Admin login working. Returns JWT token and user data. Confirmed with curl test returning 200 OK."
 
   - task: "Autosoft Device Scan API - POST /api/autosoft/scan"
     implemented: true

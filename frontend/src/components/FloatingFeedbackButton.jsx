@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { usePath } from '@/lib/usePath';
 import { MessageSquare, X } from 'lucide-react';
 
 const FloatingFeedbackButton = ({ hideOnFullscreen = false }) => {
-  const location = useLocation();
+  const pathname = usePath();
   const [showForm, setShowForm] = useState(false);
   const [rating, setRating] = useState(0);
   const [hoverRating, setHoverRating] = useState(0);
@@ -135,7 +135,7 @@ const FloatingFeedbackButton = ({ hideOnFullscreen = false }) => {
   };
 
   // Hide button on admin routes
-  if (location.pathname.startsWith('/localhost')) {
+  if (pathname.startsWith('/localhost')) {
     return null;
   }
 

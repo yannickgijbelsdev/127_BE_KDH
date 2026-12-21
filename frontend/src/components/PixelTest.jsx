@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { Progress } from './ui/progress';
 import { ArrowLeft, Monitor } from 'lucide-react';
 import AutumnDecoration from './AutumnDecoration';
@@ -237,7 +237,7 @@ const PixelTest = () => {
 
         {/* 127 Logo Top Left */}
         <div className="absolute top-8 left-8 z-30">
-          <Link to="/">
+          <Link href="/">
             <img 
               src="/logo127.png" 
               alt="127 Logo" 
@@ -353,7 +353,7 @@ const PixelTest = () => {
               </p>
             </div>
             <div className="mt-6">
-              <Link to="/" onClick={(e) => e.stopPropagation()}>
+              <Link href="/" onClick={(e) => e.stopPropagation()}>
                 <button 
                   className="w-full px-4 py-3 rounded-full font-medium transition-colors flex items-center justify-center gap-2"
                   style={{

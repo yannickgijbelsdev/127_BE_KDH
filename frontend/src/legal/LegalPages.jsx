@@ -1,7 +1,7 @@
+'use client';
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
-import '../site/site.css';
 import SiteHeader from '../site/SiteHeader';
 import SiteFooter from '../site/SiteFooter';
 import ToolSuggestionModal from '../components/ToolSuggestionModal';
@@ -32,7 +32,7 @@ const LegalPage = ({ title, intro, testid, toc, children }) => {
       <main>
         <section className="k-frame k-toolview">
           <div className="k-toolview-in">
-            <Link to="/" className="k-back" data-testid="legal-back"><ArrowLeft className="k-ico" aria-hidden="true" /> All tools</Link>
+            <Link href="/" className="k-back" data-testid="legal-back"><ArrowLeft className="k-ico" aria-hidden="true" /> All tools</Link>
             <div>
               <span className="k-tag">Legal</span>
               <h1>{title}</h1>
@@ -143,6 +143,7 @@ export const PrivacyPolicy = () => (
       <p>A few tools need an outside service to work. When you use them, your browser contacts that service directly:</p>
       <ul>
         <li><strong>DNS Lookup</strong> sends the domain you look up to Cloudflare's public DNS service (cloudflare-dns.com).</li>
+        <li><strong>Domain &amp; E-mail Check</strong> sends the domain you check to the same Cloudflare service, and your browser contacts the website on that domain to test its certificate.</li>
         <li><strong>WHOIS Lookup</strong> sends the domain you look up to rdap.org, which forwards it to the registry of that domain.</li>
       </ul>
       <p>
@@ -247,7 +248,7 @@ export const Terms = () => (
       <p>
         These terms apply to your use of 127 (127.be, "the Service"), run by {COMPANY}, {ADDRESS},
         KVK {KVK} ("we", "us"). By using the Service you agree to these terms. If you do not agree,
-        please do not use it. Our <Link to="/privacy">privacy policy</Link> explains how we handle personal data.
+        please do not use it. Our <Link href="/privacy">privacy policy</Link> explains how we handle personal data.
       </p>
     </Section>
 
@@ -319,7 +320,7 @@ export const Terms = () => (
 
     <Section n={10} title="Third-party services">
       <p>
-        Some tools use an outside service, such as DNS Lookup (Cloudflare) and WHOIS Lookup (rdap.org).
+        Some tools use an outside service, such as DNS Lookup and Domain &amp; E-mail Check (Cloudflare) and WHOIS Lookup (rdap.org).
         We are not responsible for those services, their availability or the data they return. Links to
         other websites are for convenience; we are not responsible for their content.
       </p>

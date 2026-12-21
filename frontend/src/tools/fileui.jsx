@@ -3,6 +3,7 @@ import { Upload, Download, Trash2, Clock, X } from 'lucide-react';
 import { Btn } from './ui';
 import { saveFile, listFiles, deleteFile, clearAll } from '../utils/fileStore';
 import { hasConsent } from '../utils/consent';
+import { useT } from '../lib/i18n';
 
 export const Select = ({ label, value, onChange, options, testid }) => (
   <div>
@@ -49,6 +50,7 @@ export const downloadBlob = (blob, name) => {
 };
 
 const RecentFiles = () => {
+  const t = useT();
   const [items, setItems] = useState([]);
   const refresh = useCallback(() => { listFiles().then(setItems); }, []);
   useEffect(() => {
@@ -67,10 +69,10 @@ const RecentFiles = () => {
     <div className="mt-8 pt-6" style={{ borderTop: '1px solid rgba(255,255,255,0.08)' }} data-testid="recent-files">
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2 text-white text-opacity-70 text-sm">
-          <Clock className="w-4 h-4" /> Recent files <span className="text-opacity-40 text-xs">(auto-deleted after 24h)</span>
+          <Clock className="w-4 h-4" /> {t('Recent files', 'Recente bestanden')} <span className="text-opacity-40 text-xs">({t('auto-deleted after 24h', 'na 24 uur automatisch gewist')})</span>
         </div>
         <button onClick={() => clearAll()} data-testid="clear-recent-files" className="text-xs text-white text-opacity-50 hover:text-opacity-90 flex items-center gap-1">
-          <Trash2 className="w-3.5 h-3.5" /> Clear all
+          <Trash2 className="w-3.5 h-3.5" /> {t('Clear all', 'Alles wissen')}
         </button>
       </div>
       <div className="space-y-2">
@@ -81,7 +83,7 @@ const RecentFiles = () => {
               <p className="text-white text-opacity-40 text-xs">{it.tool} · {formatBytes(it.size)}</p>
             </div>
             <button onClick={() => downloadBlob(it.blob, it.name)} className="p-2 rounded-full text-[#cfe1ff]" style={{ background: 'rgba(150,180,255,0.2)' }} title="Download"><Download className="w-4 h-4" /></button>
-            <button onClick={() => deleteFile(it.id)} className="p-2 rounded-full text-white text-opacity-60 hover:text-opacity-100" style={{ background: 'rgba(255,255,255,0.06)' }} title="Delete"><X className="w-4 h-4" /></button>
+            <button onClick={() => deleteFile(it.id)} className="p-2 rounded-full text-white text-opacity-60 hover:text-opacity-100" style={{ background: 'rgba(255,255,255,0.06)' }} title={t('Delete', 'Verwijderen')}><X className="w-4 h-4" /></button>
           </div>
         ))}
       </div>
@@ -91,7 +93,8 @@ const RecentFiles = () => {
 
 // Generic shell for file-processing tools.
 // onProcess: async (files, setProgress) => ({name,type,blob}) | array of them
-export const FileToolShell = ({ accept, multiple = false, cta = 'Process', options = null, onProcess, testid, note }) => {
+export const FileToolShell = ({ accept, multiple = false, cta, options = null, onProcess, testid, note }) => {
+  const t = useT();
   const [files, setFiles] = useState([]);
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -113,7 +116,7 @@ export const FileToolShell = ({ accept, multiple = false, cta = 'Process', optio
     setBusy(true); setError(''); setProgress(0); setResults([]);
     try {
       let out = await onProcess(files, setProgress);
-      if (!out) throw new Error('No output produced.');
+      if (!out) throw new Error(t('No output produced.', 'Er kwam geen bestand uit.'));
       const arr = Array.isArray(out) ? out : [out];
       const withUrls = arr.map((r) => ({ ...r, size: r.blob.size }));
       setResults(withUrls);
@@ -121,7 +124,7 @@ export const FileToolShell = ({ accept, multiple = false, cta = 'Process', optio
         try { await saveFile({ name: r.name, type: r.type, blob: r.blob, tool: testid }); } catch (e) {}
       }
     } catch (e) {
-      setError(e.message || 'Processing failed.');
+      setError(e.message || t('Processing failed.', 'Het verwerken is mislukt.'));
     } finally {
       setBusy(false); setProgress(0);
     }
@@ -138,7 +141,7 @@ export const FileToolShell = ({ accept, multiple = false, cta = 'Process', optio
         style={{ background: 'rgba(255,255,255,0.04)', border: '1px dashed rgba(255,255,255,0.18)' }}
       >
         <Upload className="w-7 h-7 text-[#8ab4f8] mx-auto mb-3" />
-        <p className="text-white text-sm">{files.length ? `${files.length} file(s) selected` : 'Click or drop file(s) here'}</p>
+        <p className="text-white text-sm">{files.length ? `${files.length} ${t('file(s) selected', files.length === 1 ? 'bestand gekozen' : 'bestanden gekozen')}` : t('Click or drop file(s) here', 'Klik of sleep je bestand hierheen')}</p>
         {files.length > 0 && (
           <p className="text-white text-opacity-40 text-xs mt-1 truncate">{files.map((f) => f.name).join(', ')}</p>
         )}
@@ -151,9 +154,9 @@ export const FileToolShell = ({ accept, multiple = false, cta = 'Process', optio
       {options}
 
       <div className="flex items-center gap-3 flex-wrap">
-        <Btn onClick={run} testid={`${testid}-run`}>{busy ? 'Processing…' : cta}</Btn>
+        <Btn onClick={run} testid={`${testid}-run`}>{busy ? t('Processing…', 'Bezig…') : cta || t('Process', 'Verwerk')}</Btn>
         {files.length > 0 && !busy && (
-          <button onClick={() => { setFiles([]); setResults([]); setError(''); }} className="text-sm text-white text-opacity-50 hover:text-opacity-90">Reset</button>
+          <button onClick={() => { setFiles([]); setResults([]); setError(''); }} className="text-sm text-white text-opacity-50 hover:text-opacity-90">{t('Reset', 'Opnieuw')}</button>
         )}
       </div>
 
