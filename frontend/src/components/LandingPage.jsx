@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { Search, Plus, LayoutGrid, Monitor, FileText, Film, Braces, Lock, Type, Code, Terminal, Globe, Palette, Network } from 'lucide-react';
 import FloatingFeedbackButton from './FloatingFeedbackButton';
 import FloatingVideoTiles from './FloatingVideoTiles';
@@ -171,7 +171,7 @@ const LandingPage = () => {
                           return (
                             <Link 
                               key={tool.id} 
-                              to={tool.path}
+                              href={tool.path}
                               onClick={() => handleToolClick(tool.id, tool.name)}
                               className="block"
                             >
@@ -270,7 +270,7 @@ const LandingPage = () => {
                 <div className="space-y-4 animate-fade-in">
                   <div className="flex justify-center gap-3 flex-wrap">
                     {displayedTools.map((tool) => (
-                      <Link key={tool.id} to={tool.path} onClick={() => handleToolClick(tool.id, tool.name)}>
+                      <Link key={tool.id} href={tool.path} onClick={() => handleToolClick(tool.id, tool.name)}>
                         <button 
                           className="px-6 py-3 rounded-full text-white font-medium text-sm transition-all hover:shadow-lg"
                           style={{
@@ -296,7 +296,7 @@ const LandingPage = () => {
                   </div>
 
                   {/* Developer Toolbox Button */}
-                  <Link to="/tools" className="block w-full" onClick={() => logButtonClick('home', 'Landing Page', 'open_toolbox')}>
+                  <Link href="/tools" className="block w-full" onClick={() => logButtonClick('home', 'Landing Page', 'open_toolbox')}>
                     <button
                       data-testid="open-toolbox-button"
                       className="w-full px-6 py-4 rounded-full font-medium text-sm transition-all flex items-center justify-center gap-2"
@@ -353,9 +353,9 @@ const LandingPage = () => {
         {/* Koodh footer */}
         <footer className="absolute bottom-0 left-0 right-0 z-20 pb-6 flex flex-col items-center gap-2" data-testid="koodh-footer">
           <div className="flex items-center gap-3 text-xs text-white text-opacity-40" style={{ fontFamily: 'Inter, sans-serif' }}>
-            <Link to="/privacy" className="hover:text-opacity-80 transition-all" data-testid="footer-privacy-link">Privacy Policy</Link>
+            <Link href="/privacy" className="hover:text-opacity-80 transition-all" data-testid="footer-privacy-link">Privacy Policy</Link>
             <span className="opacity-30">·</span>
-            <Link to="/terms" className="hover:text-opacity-80 transition-all" data-testid="footer-terms-link">Terms</Link>
+            <Link href="/terms" className="hover:text-opacity-80 transition-all" data-testid="footer-terms-link">Terms</Link>
             <span className="opacity-30">·</span>
             <button onClick={openCookieSettings} className="hover:text-opacity-80 transition-all" data-testid="footer-cookie-settings">Cookie Settings</button>
           </div>

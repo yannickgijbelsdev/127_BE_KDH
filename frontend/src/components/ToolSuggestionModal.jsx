@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { X, Lightbulb, Loader2 } from 'lucide-react';
-import '../site/popups.css';
 
 const ToolSuggestionModal = ({ isOpen, onClose }) => {
   const [toolName, setToolName] = useState('');
@@ -142,7 +141,7 @@ const ToolSuggestionModal = ({ isOpen, onClose }) => {
             </label>
             <p className="k-dlg-note">
               We store your suggestion together with your browser, operating system and IP address so we can review it and prevent abuse.
-              Please do not include personal data. See our <Link to="/privacy" onClick={onClose}>privacy policy</Link>.
+              Please do not include personal data. See our <Link href="/privacy" onClick={onClose}>privacy policy</Link>.
             </p>
             {error && <p className="k-dlg-err" role="alert">{error}</p>}
             <button type="submit" className="k-pbtn k-pbtn-amber" disabled={isSubmitting || !toolName.trim() || !description.trim()}>

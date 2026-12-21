@@ -1,3 +1,4 @@
+'use client';
 import React, { useState, useEffect } from 'react';
 import { Lightbulb, ChevronLeft, ChevronRight, Check, X, Eye, Trash2 } from 'lucide-react';
 

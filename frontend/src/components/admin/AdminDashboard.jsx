@@ -1,12 +1,14 @@
+'use client';
 import React, { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { Users, Code, Power, PowerOff } from 'lucide-react';
 
 const AdminDashboard = () => {
   const [user, setUser] = useState(null);
   const [tools, setTools] = useState([]);
   const [loading, setLoading] = useState(true);
-  const navigate = useNavigate();
+  const router = useRouter();
 
   useEffect(() => {
     const userData = localStorage.getItem('admin_user');
@@ -87,7 +89,7 @@ const AdminDashboard = () => {
             </div>
           </div>
           
-          <Link to="/localhost/users" className="bg-[#303134] rounded-lg p-6 border border-[#5f6368] hover:border-[#8ab4f8] transition-colors cursor-pointer">
+          <Link href="/localhost/users" className="bg-[#303134] rounded-lg p-6 border border-[#5f6368] hover:border-[#8ab4f8] transition-colors cursor-pointer">
             <div className="flex items-center gap-4">
               <Users className="w-12 h-12 text-[#8ab4f8]" />
               <div>
@@ -132,7 +134,7 @@ const AdminDashboard = () => {
                   </button>
                   
                   <Link
-                    to={`/localhost/tool/${tool.id}`}
+                    href={`/localhost/tool/${tool.id}`}
                     className="px-4 py-2 bg-[#8ab4f8] hover:bg-[#aac8f9] text-[#202124] rounded-lg font-medium transition-colors"
                   >
                     Edit Code

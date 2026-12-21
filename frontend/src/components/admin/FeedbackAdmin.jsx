@@ -1,5 +1,6 @@
+'use client';
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { ArrowLeft, MessageSquare, Star, ChevronLeft, ChevronRight, TrendingUp, Trash2, TrendingDown, Lightbulb, Hash } from 'lucide-react';
 
 const FeedbackAdmin = () => {
@@ -127,7 +128,7 @@ const FeedbackAdmin = () => {
               <p className="text-[#9aa0a6]">Bekijk wat gebruikers te zeggen hebben</p>
             </div>
           </div>
-          <Link to="/localhost/dashboard">
+          <Link href="/localhost/dashboard">
             <button className="px-4 py-2 bg-[#5f6368] hover:bg-[#7a8086] text-[#e8eaed] rounded-lg font-medium transition-colors flex items-center gap-2">
               <ArrowLeft className="w-4 h-4" />
               Terug naar Dashboard

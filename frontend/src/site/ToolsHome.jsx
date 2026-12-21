@@ -1,15 +1,14 @@
+'use client';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import Link from 'next/link';
+import { useRouter, useParams } from 'next/navigation';
 import {
   ArrowLeft, ArrowRight, Braces, Code, FileText, Film, Globe, LayoutGrid, Lock,
   Monitor, Network, Palette, Search, Star, Terminal, Type,
 } from 'lucide-react';
-import '@fontsource/poppins/400.css';
-import '@fontsource/poppins/500.css';
-import '@fontsource/poppins/600.css';
-import '@fontsource/poppins/700.css';
-import './site.css';
 import { CATEGORIES, TOOLS, getTool } from '../tools/registry';
+import { TOOL_COMPONENTS } from '../tools/toolComponents';
+import { usePath } from '../lib/usePath';
 import { getFavorites, toggleFavorite } from '../utils/favorites';
 import { hasConsent } from '../utils/consent';
 import { logAction, logPageVisit } from '../utils/analytics';
@@ -86,7 +85,10 @@ const HeroShape = () => {
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  if (!box || !box.W) return <svg ref={svgRef} className="k-shape" aria-hidden="true" />;
+  // Until the hero is measured (in the page as it arrives) the block is plain, so the text is readable.
+  if (!box || !box.W) {
+    return <svg ref={svgRef} className="k-shape" aria-hidden="true"><rect className="dark" width="100%" height="100%" rx={RADIUS} /></svg>;
+  }
   const { W, H, h, full } = box;
   const cut = LEAN * h;
   const S = STRIPE * h;
@@ -109,11 +111,11 @@ const HeroShape = () => {
   );
 };
 
-const ToolCard = ({ t, fav, onStar, current }) => {
+const ToolCard = ({ t, fav, onStar, current, consent }) => {
   const Icon = iconFor(t.category);
   return (
     <li>
-      <Link to={`/tools/${t.id}`} className="k-card" data-testid={`tool-card-${t.id}`} aria-current={current ? 'page' : undefined}>
+      <Link href={`/tools/${t.id}`} prefetch={false} className="k-card" data-testid={`tool-card-${t.id}`} aria-current={current ? 'page' : undefined}>
         <span className="k-card-ic" aria-hidden="true"><Icon className="k-ico" /></span>
         <h3>{t.name}</h3>
         <p>{t.description}</p>
@@ -125,7 +127,7 @@ const ToolCard = ({ t, fav, onStar, current }) => {
         data-testid={`fav-toggle-${t.id}`}
         aria-pressed={fav}
         aria-label={fav ? `Remove ${t.name} from favorites` : `Add ${t.name} to favorites`}
-        title={hasConsent() ? (fav ? 'Remove from favorites' : 'Add to favorites') : 'Accept toolbox cookies to save favorites'}
+        title={consent ? (fav ? 'Remove from favorites' : 'Add to favorites') : 'Accept toolbox cookies to save favorites'}
         onClick={() => onStar(t.id)}
       >
         <Star className="k-ico" style={{ fill: fav ? 'currentColor' : 'none' }} />
@@ -137,15 +139,30 @@ const ToolCard = ({ t, fav, onStar, current }) => {
 const ToolsHome = () => {
   const { toolId } = useParams();
   const tool = toolId ? getTool(toolId) : null;
-  const navigate = useNavigate();
-  const [query, setQuery] = useState(() => new URLSearchParams(window.location.search).get('q') || '');
+  const Tool = tool ? TOOL_COMPONENTS[tool.id] : null;
+  const pathname = usePath();
+  const router = useRouter();
+  const [query, setQuery] = useState('');
   const [cat, setCat] = useState('All');
   const [favs, setFavs] = useState([]);
+  const [consent, setConsent] = useState(false);
   const [suggest, setSuggest] = useState(false);
+  const [missing, setMissing] = useState(null);
   const searchRef = useRef(null);
   const toolsRef = useRef(null);
 
-  const refreshFavs = useCallback(() => setFavs(getFavorites()), []);
+  // The page is built before anyone opens it, so what is in the address is read afterwards.
+  useEffect(() => {
+    const asked = new URLSearchParams(window.location.search).get('q');
+    if (asked) setQuery(asked);
+  }, []);
+  // nginx answers an unknown address with the homepage.
+  useEffect(() => {
+    const known = toolId || pathname === '/' || pathname === '/tools';
+    setMissing(known ? null : pathname.startsWith('/tools/') ? 'tool' : 'page');
+  }, [toolId, pathname]);
+
+  const refreshFavs = useCallback(() => { setFavs(getFavorites()); setConsent(hasConsent()); }, []);
   useEffect(() => {
     refreshFavs();
     window.addEventListener('favchange', refreshFavs);
@@ -164,11 +181,11 @@ const ToolsHome = () => {
       logPageVisit(toolId, tool ? tool.name : 'Unknown tool');
     } else {
       logPageVisit('home', 'Home');
-      if (window.location.pathname === '/tools' && toolsRef.current) {
+      if (pathname === '/tools' && toolsRef.current) {
         toolsRef.current.scrollIntoView({ behavior: 'auto' });
       }
     }
-  }, [toolId, tool]);
+  }, [toolId, tool, pathname]);
 
   // "/" or Ctrl/Cmd+K focuses the search from anywhere on the page.
   useEffect(() => {
@@ -210,7 +227,7 @@ const ToolsHome = () => {
   const onSearchKey = (e) => {
     if (e.key === 'Enter' && q && shown.length) {
       e.preventDefault();
-      navigate(`/tools/${shown[0].id}`);
+      router.push(`/tools/${shown[0].id}`);
       setQuery('');
     } else if (e.key === 'Escape') {
       setQuery('');
@@ -250,23 +267,23 @@ const ToolsHome = () => {
         {tool ? (
           <section className="k-frame k-toolview" aria-labelledby="tool-title">
             <div className="k-toolview-in">
-              <Link to="/" className="k-back" data-testid="back-to-toolbox"><ArrowLeft className="k-ico" aria-hidden="true" /> All tools</Link>
+              <Link href="/" className="k-back" data-testid="back-to-toolbox"><ArrowLeft className="k-ico" aria-hidden="true" /> All tools</Link>
               <div>
                 <span className="k-tag">{tool.category}</span>
                 <h1 id="tool-title" data-testid="tool-title">{tool.name}</h1>
                 <p className="k-desc">{tool.description}</p>
               </div>
               <div className="k-toolbox">
-                <tool.Component key={tool.id} />
+                <Tool key={tool.id} />
               </div>
             </div>
           </section>
-        ) : toolId ? (
+        ) : missing ? (
           <section className="k-frame k-toolview">
             <div className="k-toolview-in k-notfound">
-              <h1>This tool does not exist</h1>
+              <h1>This {missing} does not exist</h1>
               <p className="k-desc">It may have moved. Search below, or go back to all tools.</p>
-              <p style={{ marginTop: 24 }}><Link to="/" className="k-btn k-btn-light">All tools</Link></p>
+              <p style={{ marginTop: 24 }}><Link href="/" className="k-btn k-btn-light">All tools</Link></p>
             </div>
           </section>
         ) : (
@@ -288,7 +305,7 @@ const ToolsHome = () => {
                   const Icon = iconFor(t.category);
                   return (
                     <li key={t.id}>
-                      <Link to={`/tools/${t.id}`}>
+                      <Link href={`/tools/${t.id}`}>
                         <span className="k-pop-ic" aria-hidden="true"><Icon className="k-ico" /></span>
                         {t.name}
                         <ArrowRight className="k-ico k-pop-go" aria-hidden="true" />
@@ -333,7 +350,7 @@ const ToolsHome = () => {
                 {favTools.length > 0 && (
                   <div className="k-group" data-testid="favorites-section">
                     <h3 className="k-group-h"><Star className="k-ico" style={{ fill: '#e6a700', color: '#e6a700' }} aria-hidden="true" /> Favorites</h3>
-                    <ul className="k-grid">{favTools.map((t) => <ToolCard key={t.id} t={t} fav onStar={onStar} current={t.id === toolId} />)}</ul>
+                    <ul className="k-grid">{favTools.map((t) => <ToolCard key={t.id} t={t} fav onStar={onStar} consent={consent} current={t.id === toolId} />)}</ul>
                   </div>
                 )}
                 {CATEGORIES.map((c) => {
@@ -342,14 +359,14 @@ const ToolsHome = () => {
                   return (
                     <div className="k-group" key={c}>
                       <h3 className="k-group-h">{c} <small>{items.length}</small></h3>
-                      <ul className="k-grid">{items.map((t) => <ToolCard key={t.id} t={t} fav={favs.includes(t.id)} onStar={onStar} current={t.id === toolId} />)}</ul>
+                      <ul className="k-grid">{items.map((t) => <ToolCard key={t.id} t={t} fav={favs.includes(t.id)} onStar={onStar} consent={consent} current={t.id === toolId} />)}</ul>
                     </div>
                   );
                 })}
               </>
             ) : (
               <ul className="k-grid" data-testid="toolbox-search-results">
-                {shown.map((t) => <ToolCard key={t.id} t={t} fav={favs.includes(t.id)} onStar={onStar} current={t.id === toolId} />)}
+                {shown.map((t) => <ToolCard key={t.id} t={t} fav={favs.includes(t.id)} onStar={onStar} consent={consent} current={t.id === toolId} />)}
               </ul>
             )}
           </div>

@@ -1,5 +1,6 @@
+'use client';
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { ArrowLeft, Activity, Users, MousePointer, Eye, TrendingUp, ChevronLeft, ChevronRight, AlertCircle } from 'lucide-react';
 
 const Analytics = () => {
@@ -124,7 +125,7 @@ const Analytics = () => {
       <div className="max-w-7xl mx-auto px-6 py-8">
         {/* Header */}
         <div className="flex items-center gap-4 mb-8">
-          <Link to="/localhost/dashboard">
+          <Link href="/localhost/dashboard">
             <ArrowLeft className="w-6 h-6 text-[#9aa0a6] hover:text-[#e8eaed] cursor-pointer" />
           </Link>
           <h1 className="text-3xl font-bold text-[#e8eaed]">Analytics Dashboard</h1>

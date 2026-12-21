@@ -1,7 +1,7 @@
+'use client';
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
-import '../site/site.css';
 import SiteHeader from '../site/SiteHeader';
 import SiteFooter from '../site/SiteFooter';
 import ToolSuggestionModal from '../components/ToolSuggestionModal';
@@ -32,7 +32,7 @@ const LegalPage = ({ title, intro, testid, toc, children }) => {
       <main>
         <section className="k-frame k-toolview">
           <div className="k-toolview-in">
-            <Link to="/" className="k-back" data-testid="legal-back"><ArrowLeft className="k-ico" aria-hidden="true" /> All tools</Link>
+            <Link href="/" className="k-back" data-testid="legal-back"><ArrowLeft className="k-ico" aria-hidden="true" /> All tools</Link>
             <div>
               <span className="k-tag">Legal</span>
               <h1>{title}</h1>
@@ -247,7 +247,7 @@ export const Terms = () => (
       <p>
         These terms apply to your use of 127 (127.be, "the Service"), run by {COMPANY}, {ADDRESS},
         KVK {KVK} ("we", "us"). By using the Service you agree to these terms. If you do not agree,
-        please do not use it. Our <Link to="/privacy">privacy policy</Link> explains how we handle personal data.
+        please do not use it. Our <Link href="/privacy">privacy policy</Link> explains how we handle personal data.
       </p>
     </Section>
 

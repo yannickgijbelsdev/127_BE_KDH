@@ -1,5 +1,6 @@
+'use client';
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { ArrowLeft, UserPlus, Edit, Trash2, Shield, Mail, User as UserIcon } from 'lucide-react';
 import TwoFactorSetup from './TwoFactorSetup';
 
@@ -127,7 +128,7 @@ const UserManagement = () => {
         {/* Header */}
         <div className="flex items-center justify-between mb-8">
           <div className="flex items-center gap-4">
-            <Link to="/localhost/dashboard">
+            <Link href="/localhost/dashboard">
               <ArrowLeft className="w-6 h-6 text-[#9aa0a6] hover:text-[#e8eaed] cursor-pointer" />
             </Link>
             <h1 className="text-3xl font-bold text-[#e8eaed]">User Management</h1>

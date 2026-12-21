@@ -1,5 +1,6 @@
+'use client';
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useRouter } from 'next/navigation';
 import { Lock, Mail, Shield } from 'lucide-react';
 
 const AdminLogin = ({ onLogin }) => {
@@ -9,7 +10,7 @@ const AdminLogin = ({ onLogin }) => {
   const [needs2FA, setNeeds2FA] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const navigate = useNavigate();
+  const router = useRouter();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -79,7 +80,7 @@ const AdminLogin = ({ onLogin }) => {
       
       // Navigate to dashboard
       setLoading(false);
-      navigate('/localhost/dashboard');
+      router.push('/localhost/dashboard');
     } catch (err) {
       console.error('Login error:', err);
       console.error('Error details:', {

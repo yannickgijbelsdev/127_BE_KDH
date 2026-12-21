@@ -1,0 +1,51 @@
+'use client';
+import dynamic from 'next/dynamic';
+
+const Loading = () => <p className="text-white text-opacity-60 text-sm" role="status">Loading the tool…</p>;
+
+// Tools read the screen, camera, clock or browser while rendering, so they only run in the browser.
+// Each category is its own download, fetched when one of its tools is opened.
+export const TOOL_COMPONENTS = {
+  'dead-pixel': dynamic(() => import('./categories/HardwareTools').then((m) => m.DeadPixelDetector), { ssr: false, loading: Loading }),
+  'printer-test': dynamic(() => import('./categories/HardwareTools').then((m) => m.PrinterTester), { ssr: false, loading: Loading }),
+  'webcam-audio': dynamic(() => import('./categories/HardwareTools').then((m) => m.WebcamAudioTester), { ssr: false, loading: Loading }),
+  'image-converter': dynamic(() => import('./categories/FileTools').then((m) => m.ImageConverter), { ssr: false, loading: Loading }),
+  'image-compressor': dynamic(() => import('./categories/FileTools').then((m) => m.ImageCompressor), { ssr: false, loading: Loading }),
+  'pdf-merge': dynamic(() => import('./categories/FileTools').then((m) => m.PdfMerge), { ssr: false, loading: Loading }),
+  'pdf-compress': dynamic(() => import('./categories/FileTools').then((m) => m.PdfCompress), { ssr: false, loading: Loading }),
+  'audio-converter': dynamic(() => import('./categories/MediaTools').then((m) => m.AudioConverter), { ssr: false, loading: Loading }),
+  'audio-compressor': dynamic(() => import('./categories/MediaTools').then((m) => m.AudioCompressor), { ssr: false, loading: Loading }),
+  'video-converter': dynamic(() => import('./categories/MediaTools').then((m) => m.VideoConverter), { ssr: false, loading: Loading }),
+  'video-compressor': dynamic(() => import('./categories/MediaTools').then((m) => m.VideoCompressor), { ssr: false, loading: Loading }),
+  'json-yaml': dynamic(() => import('./categories/JsonTools').then((m) => m.JsonYaml), { ssr: false, loading: Loading }),
+  'json-xml': dynamic(() => import('./categories/JsonTools').then((m) => m.JsonXml), { ssr: false, loading: Loading }),
+  'csv-json': dynamic(() => import('./categories/JsonTools').then((m) => m.CsvJson), { ssr: false, loading: Loading }),
+  'jwt-generator': dynamic(() => import('./categories/SecurityTools').then((m) => m.JwtGenerator), { ssr: false, loading: Loading }),
+  'hash-generator': dynamic(() => import('./categories/SecurityTools').then((m) => m.HashGenerator), { ssr: false, loading: Loading }),
+  'password-generator': dynamic(() => import('./categories/SecurityTools').then((m) => m.PasswordGeneratorTool), { ssr: false, loading: Loading }),
+  'password-strength': dynamic(() => import('./categories/SecurityTools').then((m) => m.PasswordStrength), { ssr: false, loading: Loading }),
+  'uuid-generator': dynamic(() => import('./categories/SecurityTools').then((m) => m.UuidGenerator), { ssr: false, loading: Loading }),
+  'case-converter': dynamic(() => import('./categories/TextTools').then((m) => m.CaseConverter), { ssr: false, loading: Loading }),
+  'remove-duplicate-lines': dynamic(() => import('./categories/TextTools').then((m) => m.RemoveDuplicateLines), { ssr: false, loading: Loading }),
+  'sort-lines': dynamic(() => import('./categories/TextTools').then((m) => m.SortLines), { ssr: false, loading: Loading }),
+  'word-counter': dynamic(() => import('./categories/TextTools').then((m) => m.WordCounter), { ssr: false, loading: Loading }),
+  'sql-formatter': dynamic(() => import('./categories/FormatterTools').then((m) => m.SqlFormatter), { ssr: false, loading: Loading }),
+  'html-formatter': dynamic(() => import('./categories/FormatterTools').then((m) => m.HtmlFormatter), { ssr: false, loading: Loading }),
+  'css-formatter': dynamic(() => import('./categories/FormatterTools').then((m) => m.CssFormatter), { ssr: false, loading: Loading }),
+  'js-formatter': dynamic(() => import('./categories/FormatterTools').then((m) => m.JsFormatter), { ssr: false, loading: Loading }),
+  'regex-tester': dynamic(() => import('./categories/DeveloperTools').then((m) => m.RegexTester), { ssr: false, loading: Loading }),
+  'unix-timestamp': dynamic(() => import('./categories/DeveloperTools').then((m) => m.UnixTimestamp), { ssr: false, loading: Loading }),
+  'cron-generator': dynamic(() => import('./categories/DeveloperTools').then((m) => m.CronGenerator), { ssr: false, loading: Loading }),
+  'http-status': dynamic(() => import('./categories/WebTools').then((m) => m.HttpStatus), { ssr: false, loading: Loading }),
+  'mime-type': dynamic(() => import('./categories/WebTools').then((m) => m.MimeType), { ssr: false, loading: Loading }),
+  'user-agent': dynamic(() => import('./categories/WebTools').then((m) => m.UserAgentParser), { ssr: false, loading: Loading }),
+  'dns-lookup': dynamic(() => import('./categories/WebTools').then((m) => m.DnsLookup), { ssr: false, loading: Loading }),
+  'whois-lookup': dynamic(() => import('./categories/WebTools').then((m) => m.WhoisLookup), { ssr: false, loading: Loading }),
+  'color-palette': dynamic(() => import('./categories/DesignTools').then((m) => m.ColorPalette), { ssr: false, loading: Loading }),
+  'css-gradient': dynamic(() => import('./categories/DesignTools').then((m) => m.CssGradient), { ssr: false, loading: Loading }),
+  'box-shadow': dynamic(() => import('./categories/DesignTools').then((m) => m.BoxShadow), { ssr: false, loading: Loading }),
+  'border-radius': dynamic(() => import('./categories/DesignTools').then((m) => m.BorderRadius), { ssr: false, loading: Loading }),
+  'ip-calculator': dynamic(() => import('./categories/NetworkTools').then((m) => m.IpCalculator), { ssr: false, loading: Loading }),
+  'subnet-calculator': dynamic(() => import('./categories/NetworkTools').then((m) => m.SubnetCalculator), { ssr: false, loading: Loading }),
+  'port-lookup': dynamic(() => import('./categories/NetworkTools').then((m) => m.PortLookup), { ssr: false, loading: Loading }),
+};

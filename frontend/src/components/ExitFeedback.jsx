@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { useLocation } from 'react-router-dom';
+import { usePath } from '@/lib/usePath';
 import { X, Star, Send } from 'lucide-react';
 
 const ExitFeedback = () => {
-  const location = useLocation();
+  const pathname = usePath();
   const [showModal, setShowModal] = useState(false);
   const [hasShown, setHasShown] = useState(false);
   const [rating, setRating] = useState(0);
@@ -82,7 +82,7 @@ const ExitFeedback = () => {
 
   useEffect(() => {
     // Don't show on admin routes
-    if (location.pathname.startsWith('/localhost')) {
+    if (pathname.startsWith('/localhost')) {
       return;
     }
 
@@ -117,7 +117,7 @@ const ExitFeedback = () => {
       document.removeEventListener('mouseleave', handleMouseLeave);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
-  }, [hasShown, showModal, location.pathname]);
+  }, [hasShown, showModal, pathname]);
 
   const handleSubmit = async () => {
     if (rating === 0) {

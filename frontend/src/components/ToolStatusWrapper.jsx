@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useRouter } from 'next/navigation';
 
 const ToolStatusWrapper = ({ toolId, children }) => {
   const [status, setStatus] = useState({ loading: true, enabled: true });
-  const navigate = useNavigate();
+  const router = useRouter();
 
   useEffect(() => {
     const checkToolStatus = async () => {
@@ -66,7 +66,7 @@ const ToolStatusWrapper = ({ toolId, children }) => {
             Deze tool is momenteel niet beschikbaar. Probeer het later opnieuw.
           </p>
           <button
-            onClick={() => navigate('/')}
+            onClick={() => router.push('/')}
             className="px-6 py-3 bg-[#8ab4f8] hover:bg-[#aac8f9] text-[#202124] rounded-lg font-medium transition-colors"
           >
             Terug naar Home

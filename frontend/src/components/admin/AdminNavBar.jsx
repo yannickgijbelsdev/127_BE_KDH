@@ -1,12 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { LogOut, Settings, Users, Code, Home, ChevronLeft, ChevronRight, BarChart3, MessageSquare, Lightbulb, Package } from 'lucide-react';
 
 const AdminNavBar = () => {
   const [user, setUser] = useState(null);
   const [isVisible, setIsVisible] = useState(false);
   const [isCollapsed, setIsCollapsed] = useState(true); // Standaard ingeklapt
-  const navigate = useNavigate();
+  const router = useRouter();
 
   useEffect(() => {
     // Check if user is logged in on mount and when storage changes
@@ -52,7 +53,7 @@ const AdminNavBar = () => {
   };
 
   const handleDashboard = () => {
-    navigate('/localhost/dashboard');
+    router.push('/localhost/dashboard');
   };
 
   const getInitials = (username) => {
@@ -113,7 +114,7 @@ const AdminNavBar = () => {
           {/* Navigation Items */}
           <div className="flex-1 overflow-y-auto py-4">
             <Link 
-              to="/"
+              href="/"
               className="flex items-center gap-3 px-4 py-3 text-[#e8eaed] hover:bg-[#5f6368] transition-colors"
             >
               <Home className="w-5 h-5 flex-shrink-0" />
@@ -121,7 +122,7 @@ const AdminNavBar = () => {
             </Link>
 
             <Link 
-              to="/localhost/dashboard"
+              href="/localhost/dashboard"
               className="flex items-center gap-3 px-4 py-3 text-[#e8eaed] hover:bg-[#5f6368] transition-colors"
             >
               <Settings className="w-5 h-5 flex-shrink-0" />
@@ -129,7 +130,7 @@ const AdminNavBar = () => {
             </Link>
 
             <Link 
-              to="/localhost/users"
+              href="/localhost/users"
               className="flex items-center gap-3 px-4 py-3 text-[#e8eaed] hover:bg-[#5f6368] transition-colors"
             >
               <Users className="w-5 h-5 flex-shrink-0" />
@@ -137,7 +138,7 @@ const AdminNavBar = () => {
             </Link>
 
             <Link 
-              to="/localhost/analytics"
+              href="/localhost/analytics"
               className="flex items-center gap-3 px-4 py-3 text-[#e8eaed] hover:bg-[#5f6368] transition-colors"
             >
               <BarChart3 className="w-5 h-5 flex-shrink-0" />
@@ -145,7 +146,7 @@ const AdminNavBar = () => {
             </Link>
 
             <Link 
-              to="/localhost/feedback"
+              href="/localhost/feedback"
               className="flex items-center gap-3 px-4 py-3 text-[#e8eaed] hover:bg-[#5f6368] transition-colors"
             >
               <MessageSquare className="w-5 h-5 flex-shrink-0" />
@@ -153,7 +154,7 @@ const AdminNavBar = () => {
             </Link>
 
             <Link 
-              to="/localhost/suggestions"
+              href="/localhost/suggestions"
               className="flex items-center gap-3 px-4 py-3 text-[#e8eaed] hover:bg-[#5f6368] transition-colors"
             >
               <Lightbulb className="w-5 h-5 flex-shrink-0" />
@@ -161,7 +162,7 @@ const AdminNavBar = () => {
             </Link>
 
             <Link 
-              to="/autosoft"
+              href="/autosoft"
               className="flex items-center gap-3 px-4 py-3 text-[#e8eaed] hover:bg-[#5f6368] transition-colors"
             >
               <Package className="w-5 h-5 flex-shrink-0" />
@@ -175,7 +176,7 @@ const AdminNavBar = () => {
             </div>
 
             <Link 
-              to="/localhost/tool/dpd"
+              href="/localhost/tool/dpd"
               className="flex items-center gap-3 px-4 py-3 text-[#e8eaed] hover:bg-[#5f6368] transition-colors"
             >
               <Code className="w-5 h-5 flex-shrink-0" />
@@ -183,7 +184,7 @@ const AdminNavBar = () => {
             </Link>
 
             <Link 
-              to="/localhost/tool/password"
+              href="/localhost/tool/password"
               className="flex items-center gap-3 px-4 py-3 text-[#e8eaed] hover:bg-[#5f6368] transition-colors"
             >
               <Code className="w-5 h-5 flex-shrink-0" />

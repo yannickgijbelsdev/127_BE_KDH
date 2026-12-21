@@ -1,5 +1,7 @@
+'use client';
 import React, { useState, useEffect } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import Link from 'next/link';
+import { useParams } from 'next/navigation';
 import { ArrowLeft, Save, Code as CodeIcon, AlertCircle } from 'lucide-react';
 import Editor from '@monaco-editor/react';
 
@@ -86,7 +88,7 @@ const ToolEditor = () => {
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-4">
-            <Link to="/localhost/dashboard">
+            <Link href="/localhost/dashboard">
               <ArrowLeft className="w-6 h-6 text-[#9aa0a6] hover:text-[#e8eaed] cursor-pointer" />
             </Link>
             <CodeIcon className="w-6 h-6 text-[#8ab4f8]" />

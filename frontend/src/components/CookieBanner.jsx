@@ -1,8 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { X } from 'lucide-react';
 import { isDecided, getPreferences, setPreferences } from '../utils/consent';
-import '../site/popups.css';
 
 const Switch = ({ on, onChange, testid, disabled, label }) => (
   <button
@@ -66,8 +65,8 @@ const CookieBanner = () => {
           favourite tools and keep processed files in your browser for 24 hours, and we collect usage
           statistics to see which tools are used. You can change your choice at any time via Cookie settings
           at the bottom of every page. Read our{' '}
-          <Link to="/privacy" data-testid="cookie-privacy-link">privacy policy</Link> and{' '}
-          <Link to="/terms" data-testid="cookie-terms-link">terms</Link>.
+          <Link href="/privacy" data-testid="cookie-privacy-link">privacy policy</Link> and{' '}
+          <Link href="/terms" data-testid="cookie-terms-link">terms</Link>.
         </p>
 
         {customize && (
