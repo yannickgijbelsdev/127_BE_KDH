@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useRouter, useParams } from 'next/navigation';
 import {
   ArrowLeft, ArrowRight, Braces, Code, FileText, Film, Globe, LayoutGrid, Lock,
-  CalendarDays, Check, Dices, Monitor, Network, Palette, Search, Share2, Star, Terminal, Type, Wallet,
+  CalendarDays, Check, Dices, Monitor, Network, Palette, Search, Server, Share2, Star, Terminal, Type, Wallet,
 } from 'lucide-react';
 import { useLang, useT } from '../lib/i18n';
 import { basePath, localPath } from '../lib/lang';
@@ -24,6 +24,7 @@ const ICONS = {
   Fun: Dices,
   'Money & Business': Wallet,
   Testers: Monitor,
+  'Scripts & Containers': Server,
   Files: FileText,
   Media: Film,
   JSON: Braces,

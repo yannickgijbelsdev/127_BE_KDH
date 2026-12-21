@@ -544,12 +544,12 @@ export const EN = {
     ],
   },
   'whois-lookup': {
-    title: 'WHOIS lookup: when does a domain expire?',
-    how: ['Type a domain.', 'Read when it was registered and with which registrar.', 'Look under the dates to see when it expires.'],
+    title: 'WHOIS lookup for .be and every other extension',
+    how: ['Type a domain, such as example.com.', 'Read since when it exists, when it expires and which registrar it is at.', 'Look at the bottom for the full answer of the registry.'],
     faq: [
-      ['Why do I not see the name of the owner?', 'Since the GDPR most registries no longer show it. To reach the owner, try the website itself or the registrar.'],
-      ['Why does my domain not work?', 'Not every extension offers this data in the new way (RDAP). Then we have nothing to show.'],
-      ['Where does the data come from?', 'From rdap.org, which passes your question to the registry of the domain. Those services see your IP address.'],
+      ['Why do I not see the name of the owner?', 'Since the privacy law GDPR most registries no longer show it. To reach the owner, try the website itself or the registrar.'],
+      ['Why is there no expiry date for .be?', 'DNS Belgium, the registry of .be, does not share it. You do see since when the domain exists and at which registrar.'],
+      ['Where does the data come from?', 'Our server asks the registry of the extension directly. That registry sees the domain, but not your IP address. Your browser asks the DNS service of Cloudflare where the website and mail run.'],
     ],
   },
   'color-palette': {
@@ -762,6 +762,141 @@ export const EN = {
       ['Does a small photo get sharper when I enlarge it?', 'No. You get more pixels but no more detail. Start from the largest version you have.'],
       ['Which part stays when it is cropped?', 'The middle. The longest side loses the same amount on both ends.'],
       ['Which size do I choose for Instagram?', '1080 × 1350 for a portrait post, 1080 × 1080 for a square one and 1080 × 1920 for a story.'],
+    ],
+  },
+  'docker-projects': {
+    title: 'Docker Compose generator: pick your self-hosted projects',
+    how: ['Tick the projects you want to run.', 'Fill in the address of your server and change ports if one is taken.', 'Save the file as compose.yaml in an empty folder and start it with docker compose up -d.'],
+    faq: [
+      ['What do I need?', 'A computer that can stay on, with Docker on it. An old laptop, mini PC or Raspberry Pi 5 is enough for most projects. For your own AI, count on at least 8 GB of free memory.'],
+      ['Can I add a project later?', 'Yes. Tick it, replace your compose.yaml and run docker compose up -d again. What was already running keeps its data.'],
+      ['How do I open a project from outside?', 'Put Nginx Proxy Manager with https in front, or use a VPN such as WireGuard or Tailscale. Never just open a port in your router.'],
+    ],
+  },
+  'minecraft-server': {
+    title: 'Make your own Minecraft server with Docker',
+    how: ['Choose the kind of server and fill in the name, version and number of players.', 'Tick that you agree with the Minecraft terms.', 'Save the file as compose.yaml and start the server with docker compose up -d.'],
+    faq: [
+      ['How much memory do I need?', '2 GB is enough for a few friends. Take 4 GB or more with many players, plugins or mods.'],
+      ['Does this work with a phone or console?', 'No, this is a server for Minecraft Java Edition on the computer. Phones and consoles use Bedrock Edition.'],
+      ['How do friends join from outside?', 'Forward the port in your router to your server and give your friends your public IP address. In that case do fill in which players may join.'],
+    ],
+  },
+  'docker-install': {
+    title: 'Install Docker on Debian, Ubuntu and Raspberry Pi',
+    how: ['Choose whether you want to use docker without sudo.', 'Read the script and download it on your server.', 'Start it with sudo bash install-docker.sh and test with hello-world.'],
+    faq: [
+      ['Is it safe to run this script?', 'Read it first. You see the whole script here, with an explanation at every step, and it only downloads from the makers themselves. Preferably test it first on a machine with nothing important on it.'],
+      ['Why not just apt install docker.io?', 'That works too, but gives you the version of your distribution. This script uses the package source of Docker itself, so you get the current version and Docker Compose.'],
+      ['Does it work on a Raspberry Pi?', 'Yes, with the 64-bit version of Raspberry Pi OS. This script is not meant for the 32-bit version.'],
+    ],
+  },
+  'proxmox-post-install': {
+    title: 'Proxmox without a subscription: post-install script',
+    how: ['Choose what the script should do.', 'In Proxmox, open your node and then Shell.', 'Put the script there, read it and start it with bash.'],
+    faq: [
+      ['Is Proxmox free?', 'Yes. Without a subscription you use the pve-no-subscription source. Proxmox advises against it for production servers, because the packages are tested less extensively.'],
+      ['Does the subscription notice go away?', 'No. Removing that notice means changing files of Proxmox, and this script does not do that on purpose. The error while updating does go away.'],
+      ['How do I undo it?', 'Your old package sources are in /root, in a folder that starts with apt-sources. Copy them back to /etc/apt/sources.list.d.'],
+    ],
+  },
+  'proxmox-on-debian': {
+    title: 'Install Proxmox VE 9 on Debian 13',
+    how: ['Give the machine a fixed IP address and put it in /etc/hosts with its name.', 'Start the script, restart when it asks and start it once more.', 'Open https://the-address:8006 in your browser and log in as root.'],
+    faq: [
+      ['When do I need this?', 'When your server already has Debian, as with many hosting companies, or when you want to divide the disks yourself. If you can use a USB stick, the normal Proxmox installer is easier.'],
+      ['What do I still have to do afterwards?', 'Make a bridge named vmbr0 under System, Network, and then run the first steps for Proxmox. Without a bridge your machines have no network.'],
+      ['Does it work with Secure Boot?', 'Proxmox does not support this way when you use Secure Boot together with systemd-boot. Switch Secure Boot off in the BIOS if the kernel does not start.'],
+    ],
+  },
+  'proxmox-lxc': {
+    title: 'Create an LXC container in Proxmox: script made to order',
+    how: ['Choose the system and fill in name, memory and disk.', 'Leave the IP address empty or fill in a fixed address with a gateway.', 'Start the script in the Shell of your node and open the container with pct enter.'],
+    faq: [
+      ['Container or virtual machine?', 'A container starts in a second and uses little memory. Take a virtual machine for Windows, for a kernel of its own or to keep something apart more strictly.'],
+      ['Which storage do I fill in?', 'With a standard installation that is local-lvm, or local-zfs if you chose ZFS. You see the names in Proxmox under Datacenter, Storage.'],
+      ['What is the root password?', 'There is none yet. Open the container with pct enter and its number, and choose one with passwd.'],
+    ],
+  },
+  'proxmox-cloud-vm': {
+    title: 'Proxmox VM with cloud-init: Debian or Ubuntu in minutes',
+    how: ['Choose the system and fill in name, memory and disk.', 'Paste your public SSH key, so the file that ends in .pub.', 'Start the script in the Shell of your node and log in with ssh.'],
+    faq: [
+      ['What is cloud-init?', 'A system that fills in your account, key and network at the first start. That way you do not click through an installer.'],
+      ['Why do I not get a password?', 'You log in with your SSH key, which is safer. If you do want one for the console, set it in Proxmox under Cloud-Init.'],
+      ['What is a template good for?', 'You do not start it, but copy new machines from it. Handy when you often try things out.'],
+    ],
+  },
+  'home-assistant-proxmox': {
+    title: 'Install Home Assistant OS on Proxmox',
+    how: ['Keep the values or give the machine more memory.', 'Start the script in the Shell of your node.', 'Wait five minutes and open http://homeassistant.local:8123.'],
+    faq: [
+      ['Why Home Assistant OS and not a container?', 'With Home Assistant OS you get add-ons, back-ups and updates in the app itself. A container is lighter, but has no add-ons.'],
+      ['How do I connect a Zigbee or Z-Wave stick?', 'Plug it into the Proxmox host, choose the machine in Proxmox and add it under Hardware, Add, USB Device. Then restart the machine.'],
+      ['homeassistant.local does not work, what now?', 'Not every network knows that name. Look up the IP address in your router or in Proxmox under Summary, and open that address with :8123 behind it.'],
+    ],
+  },
+  'new-server': {
+    title: 'Secure and set up a new Linux server',
+    how: ['Fill in your username and public SSH key.', 'Choose what the script should set up.', 'Run it as root and test in a second window whether you can log in.'],
+    faq: [
+      ['Can I lock myself out?', 'The script checks the SSH settings and leaves your SSH port open. Still, keep your first window open until logging in works in a second one.'],
+      ['Why is a Docker port open in spite of the firewall?', 'Docker puts its own rules before ufw. In your Compose file, put 127.0.0.1: in front of a port nobody outside may see.'],
+      ['How do I make an SSH key?', 'Run ssh-keygen -t ed25519 on your own computer. That works on Windows, Mac and Linux. Paste the file that ends in .pub here, never the other one.'],
+    ],
+  },
+  'windows-apps': {
+    title: 'Install Windows programs all at once with winget',
+    how: ['Tick the programs you want.', 'Copy the script.', 'Paste it in Terminal or PowerShell and let it run.'],
+    faq: [
+      ['What is winget?', 'The package manager of Microsoft itself. It is in Windows 11 and in updated versions of Windows 10, and gets programs from their makers.'],
+      ['Do I get extra programs or toolbars?', 'winget only installs what you tick, with the default settings of the maker.'],
+      ['How do I update everything later?', 'Run winget upgrade --all, or tick here that the script also updates your other programs.'],
+    ],
+  },
+  'office-install': {
+    title: 'Install Office with the Office Deployment Tool',
+    how: ['Choose your subscription, programs and language.', 'Download the script and read it.', 'Run it as administrator and then sign in in Word.'],
+    faq: [
+      ['Do I still need a licence?', 'Yes. The script installs Office from Microsoft, but you need a Microsoft 365 subscription to use it.'],
+      ['Which subscription do I choose?', 'For Business Standard and Business Premium choose Microsoft 365 Business. For E3 and E5 choose that line, and at home Personal and Family.'],
+      ['Office is already there, can I add a program?', 'Yes. Tick everything you want to have and run the script again. Choose the same bits as now, or the installation stops.'],
+    ],
+  },
+  'office-remove': {
+    title: 'Remove Office completely, registry included',
+    how: ['Save your work and close all Office programs.', 'First try without cleaning up leftovers.', 'If the trouble stays, tick the clean-up and run the script again.'],
+    faq: [
+      ['Do I lose documents or e-mail?', 'Your documents and .pst files stay. With the clean-up your Outlook profile and settings do go, so you set up your account again afterwards.'],
+      ['How do I put back a registry key?', 'On your desktop is a folder with one .reg file for every key that was removed. Double-click a file to put that key back.'],
+      ['What is Get Help?', 'The support program of Microsoft, the successor of SaRA. It removes any Office version, also when the normal way gets stuck.'],
+    ],
+  },
+  'onedrive-install': {
+    title: 'Install OneDrive for all users of a PC',
+    how: ['Choose whether OneDrive signs in by itself and keeps folders.', 'For the folders, fill in the tenant ID of your organisation.', 'Download the script, read it and run it as administrator.'],
+    faq: [
+      ['How is this different from the normal installation?', 'Normally every user gets a copy of OneDrive. This script installs it once for everyone on the PC.'],
+      ['OneDrive does not start any more, does this help?', 'Often it does, when a policy blocks OneDrive. The script lifts it and installs the current version. If your work manages the PC, ask there first.'],
+      ['Can I use this on many PCs at once?', 'Yes, the script asks no questions, so you can roll it out with Intune or another management system. Test it on one PC first.'],
+    ],
+  },
+  'onedrive-remove': {
+    title: 'Remove OneDrive completely from Windows',
+    how: ['Check that OneDrive is done syncing.', 'Choose whether to clean up leftovers and block OneDrive too.', 'Download the script, read it, run it as administrator and restart.'],
+    faq: [
+      ['Do I lose my files?', 'No. What is on your PC stays in your OneDrive folder, and what is online stays at onedrive.com. Files with a cloud icon are online only. Download those first if you want them on the PC.'],
+      ['The script stops because folders are in OneDrive. What now?', 'Open the settings of OneDrive, go to Sync and back up and switch off the back-up of your folders. Then Desktop and Documents are simply on your PC again.'],
+      ['How do I get OneDrive back?', 'With the Install OneDrive script on this site. It lifts the block as well. The registry keys are saved on your desktop.'],
+    ],
+  },
+  'windows-check': {
+    title: 'Check a Windows PC: health, Office and OneDrive',
+    how: ['Choose what you want checked.', 'Download the script, read it and run it.', 'Open the report on your desktop and look for ATTENTION.'],
+    faq: [
+      ['Does the script change anything?', 'Without repair it only reads. If you choose repair, it then runs DISM and sfc, the repair tools of Windows itself.'],
+      ['Can I send the report to someone?', 'Yes, it is an ordinary text file. Look through it first, because the name of your PC and the e-mail address of your OneDrive are in it.'],
+      ['Why does a part say it could not be checked?', 'Windows gives some data only to an administrator. In that case run the script in Terminal (Administrator).'],
     ],
   },
 };

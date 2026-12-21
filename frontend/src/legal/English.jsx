@@ -93,7 +93,7 @@ export const Privacy = () => (
         <li><strong>Internet Speed Test</strong> exchanges test data with Cloudflare (speed.cloudflare.com), but only after you start it. Cloudflare keeps the results of the measurement for its statistics on internet quality.</li>
         <li><strong>DNS Lookup</strong> sends the domain you look up to Cloudflare's public DNS service (cloudflare-dns.com).</li>
         <li><strong>Domain &amp; E-mail Check</strong> sends the domain you check to the same Cloudflare service, and your browser contacts the website on that domain to test its certificate.</li>
-        <li><strong>WHOIS Lookup</strong> sends the domain you look up to rdap.org, which forwards it to the registry of that domain.</li>
+        <li><strong>WHOIS Lookup</strong> sends the domain you look up to our server, which asks the registry of that domain. The registry does not see your IP address. We keep the answer in memory for a day at most, without who asked. Your browser also asks the Cloudflare DNS service where the website and mail run.</li>
       </ul>
       <p>
         These services also see your IP address. They process it under their own privacy policies, and
@@ -269,9 +269,13 @@ export const Terms = () => (
 
     <Section n={10} title="Third-party services">
       <p>
-        Some tools use an outside service, such as Internet Speed Test, DNS Lookup and Domain &amp; E-mail Check (Cloudflare) and WHOIS Lookup (rdap.org).
+        Some tools use an outside service, such as Internet Speed Test, DNS Lookup and Domain &amp; E-mail Check (Cloudflare) and WHOIS Lookup (the registry of the extension).
         We are not responsible for those services, their availability or the data they return. Links to
         other websites are for convenience; we are not responsible for their content.
+      </p>
+      <p>
+        The install scripts and container files get software from its makers. Their terms apply to that software.
+        Read a script before you run it, make a back-up, and only use it on devices you may manage.
       </p>
     </Section>
 

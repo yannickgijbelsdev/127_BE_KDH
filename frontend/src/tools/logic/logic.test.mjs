@@ -13,6 +13,12 @@ import { TOOLS, getTool } from '../registry.js';
 import { convert } from './units.js';
 import { bridgeDay, holidays } from './holidays.js';
 import { momentIn, mondayOf, pageList, scaleRecipe, sleepTimes, weeksIn } from './daily.js';
+import { execFileSync } from 'node:child_process';
+import * as yaml from 'js-yaml';
+import { CLOUD_IMAGES, dockerInstall, homeAssistantVm, isIpWithMask, isSshKey, isUserName, isTimeZone, proxmoxCloudVm, proxmoxLxc, proxmoxOnDebian, proxmoxPostInstall, serverSetup, sh, windowsApps } from './scripts.js';
+import { CHECKS, isTenantId, officeConfig, officeInstall, officeRemove, oneDriveInstall, oneDriveRemove, ps, windowsCheck } from './windows.js';
+import { PROJECTS, arePlayerNames, composeFile, isMinecraftVersion, minecraftFile, portProblems } from './compose.js';
+import { age, inUse, mailProvider, nameProvider, readDate, reverseName, statusText } from './whois.js';
 import { energyCost, loan, loanLeft, settle } from './household.js';
 
 test('numbers as people type them', () => {
@@ -157,6 +163,81 @@ test('shared costs, loan and energy', () => {
   assert.ok(loan(200000, 3, 240, 'effective').monthly < 1109.2);
   assert.ok(Math.abs(loanLeft(200000, 3, 240, 'effective', 240)) < 0.01);
   assert.equal(energyCost(2000, 1, 365, 0.35).cost.toFixed(2), '255.50');
+});
+
+const inBoth = [(en) => en, (en, nl) => nl];
+const KEY = `ssh-ed25519 ${'A'.repeat(68)} o'neil@pc`;
+
+test('install scripts', () => {
+  assert.equal(execFileSync('bash', ['-c', `printf %s ${sh("a'b $(id) `id`")}`]).toString(), "a'b $(id) `id`");
+  assert.ok(isSshKey(KEY));
+  for (const s of ['', 'ssh-ed25519 AAAA', `${KEY}\nrm -rf /`, '-----BEGIN OPENSSH PRIVATE KEY-----']) assert.ok(!isSshKey(s), s);
+  for (const s of ['root', 'Jan', 'a b', '-x', 'a;b']) assert.ok(!isUserName(s), s);
+  assert.ok(isIpWithMask('192.168.1.5/24') && !isIpWithMask('192.168.1.5') && !isIpWithMask('192.168.1.500/24') && !isIpWithMask('1.1.1.1/24/x'));
+  assert.ok(isTimeZone('Europe/Brussels') && !isTimeZone('Europe/Brussels; id') && !isTimeZone('Mars/One'));
+  const vm = { id: '', name: 'project', cores: '2', memory: '1024', disk: '20', storage: 'local-lvm', bridge: 'vmbr0', user: 'beheer', key: KEY };
+  for (const t of inBoth) {
+    const all = [
+      proxmoxPostInstall({}, t), proxmoxPostInstall({ enterpriseOff: false, freeRepo: true, update: false }, t), proxmoxOnDebian({}, t), dockerInstall({ group: true }, t), homeAssistantVm(vm, t),
+      proxmoxLxc({ ...vm, system: 'alpine-3', ip: '', docker: true }, t), proxmoxLxc({ ...vm, id: '120', system: 'debian-13-standard', ip: '10.0.0.2/24', gateway: '10.0.0.1' }, t),
+      ...Object.keys(CLOUD_IMAGES).flatMap((image) => [true, false].map((template) => proxmoxCloudVm({ ...vm, image, template }, t))),
+      serverSetup({ user: 'beheer', key: KEY, timeZone: 'Europe/Brussels', firewall: true, updates: true, fail2ban: true, onlyKeys: true }, t), serverSetup({ user: 'beheer', key: KEY, timeZone: 'UTC' }, t),
+    ];
+    for (const s of all) {
+      execFileSync('bash', ['-n'], { input: s });
+      assert.doesNotMatch(s, /undefined|null\b(?<!\/dev\/null)|false|NaN/);
+    }
+  }
+});
+
+test('Windows scripts', () => {
+  assert.equal(ps("programma’s 'x'"), "'programma’’s ''x'''");
+  assert.ok(isTenantId('11111111-2222-3333-4444-555555555555') && !isTenantId("1' ; x"));
+  const office = { plan: 'O365BusinessRetail', apps: ['Word', 'OneDrive'], language: 'nl-nl', channel: 'Current', bits: '64', visio: true, removeOld: true };
+  const xml = officeConfig(office);
+  assert.match(xml, /<ExcludeApp ID="Excel" \/>/);
+  assert.doesNotMatch(xml, /ExcludeApp ID="(Word|OneDrive)"/);
+  for (const t of inBoth) {
+    for (const on of [true, false]) {
+      const remove = oneDriveRemove({ cleanup: on, block: on }, t);
+      const all = [officeInstall(office, t), officeRemove({ version: 'All', cleanup: on }, t), oneDriveInstall({ silent: on, folders: on, unblock: on, tenant: '11111111-2222-3333-4444-555555555555' }, t), remove, windowsCheck({ checks: CHECKS.map(([c]) => c), repair: on }, t), windowsApps({ apps: ['a.b'], upgrade: on }, t)];
+      for (const s of all) assert.doesNotMatch(s, /undefined|NaN|\bnull\b/);
+      assert.doesNotMatch(remove, /Remove-Folder.*\$env:OneDrive/); // the files of the user stay
+      assert.ok(all[1].indexOf('Read-Host') < all[1].indexOf('Get-Download \'https'));
+    }
+  }
+});
+
+test('Compose files', () => {
+  const all = PROJECTS.map((p) => p.id);
+  assert.deepEqual(portProblems(PROJECTS, {}), { wrong: [], double: [] });
+  assert.deepEqual(portProblems(PROJECTS, { jellyfin: '3000', n8n: 'x' }).double, [{ port: '3000', names: ['Jellyfin', 'Homepage'] }]);
+  assert.deepEqual(portProblems(PROJECTS, { n8n: 'x' }).wrong, ['n8n']);
+  for (const t of inBoth) {
+    const d = yaml.load(composeFile({ ids: all, host: '10.0.0.5', timeZone: 'Europe/Brussels', ports: { homepage: '3010' } }, t));
+    assert.equal(Object.keys(d.services).length, PROJECTS.length + 1);
+    assert.deepEqual(d.services.homepage.environment, { HOMEPAGE_ALLOWED_HOSTS: '10.0.0.5:3010' });
+    assert.deepEqual(d.services.vaultwarden.ports, ['127.0.0.1:8082:80']);
+    for (const s of Object.values(d.services)) for (const v of s.volumes || []) if (!/^[./]/.test(v)) assert.ok(v.split(':')[0] in d.volumes, v);
+    const m = yaml.load(minecraftFile({ type: 'PAPER', version: '', memory: '2', port: '25570', motd: 'a "b" $c: é', players: '5', difficulty: 'hard', mode: 'survival', whitelist: 'Jan, Piet', ops: '' }, t));
+    assert.equal(m.services.minecraft.environment.MOTD, 'a "b" $$c: é');
+    assert.equal(m.services.minecraft.environment.WHITELIST, 'Jan,Piet');
+  }
+  assert.ok(isMinecraftVersion('1.21.4') && isMinecraftVersion('') && !isMinecraftVersion('latest;'));
+  assert.ok(arePlayerNames('Jan, Piet_1') && !arePlayerNames('a"b'));
+});
+
+test('WHOIS', async () => {
+  for (const s of ['2012-06-13T10:00:00Z', 'Wed Jun 13 2012', '13-Jun-2012', '20120613', '13.06.2012', '13/06/2012', '2012. 06. 13.'.replace(/\. /g, '.'), 'June 13 2012', '13 June 2012', 'Wed Jun 13 10:00:00 2012']) assert.equal(readDate(s)?.toISOString().slice(0, 10), '2012-06-13', s);
+  for (const s of ['', null, 'before Aug-1996', 'unknown', '2012-13-45']) assert.equal(readDate(s), null, s);
+  assert.deepEqual(age(new Date('2012-06-13'), new Date('2026-06-12')).years, 13);
+  assert.equal(mailProvider(['x-be.mail.protection.outlook.com']), 'Microsoft 365');
+  assert.equal(nameProvider(['ada.ns.cloudflare.com']), 'Cloudflare');
+  assert.equal(statusText('client transfer prohibited'), statusText('clientTransferProhibited'));
+  assert.ok(statusText('NOT AVAILABLE') && !statusText('strange'));
+  assert.equal(reverseName('1.2.3.4'), '4.3.2.1.in-addr.arpa');
+  const answers = { 'x.be A': ['1.2.3.4'], 'x.be MX': ['20 b.', '10 aspmx.l.google.com.'], 'x.be NS': ['ns1.x.be.'], '4.3.2.1.in-addr.arpa PTR': ['web.host.be.'] };
+  assert.deepEqual(await inUse('x.be', async (n, k) => ({ data: answers[`${n} ${k}`] || [], signed: false })), { ips: ['1.2.3.4'], reverse: 'web.host.be', mail: ['aspmx.l.google.com', 'b'], ns: ['ns1.x.be'], signed: false });
 });
 
 test('every tool has a page in both languages', () => {

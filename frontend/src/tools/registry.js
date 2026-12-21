@@ -3,9 +3,9 @@
 // `nl` holds the Dutch name and description. `words` are extra words the search finds it by.
 import { localPath } from '../lib/lang.js';
 
-export const CATEGORIES = ['Everyday', 'Fun', 'Money & Business', 'Testers', 'Files', 'Media', 'JSON', 'Security & Encoding', 'Text', 'Formatter', 'Developer', 'Web', 'Design', 'Network'];
+export const CATEGORIES = ['Everyday', 'Fun', 'Money & Business', 'Testers', 'Scripts & Containers', 'Files', 'Media', 'JSON', 'Security & Encoding', 'Text', 'Formatter', 'Developer', 'Web', 'Design', 'Network'];
 const CATEGORIES_NL = {
-  Everyday: 'Dagelijks', Fun: 'Leuk', 'Money & Business': 'Geld en zaken', Testers: 'Testen', Files: 'Bestanden', Media: 'Audio en video',
+  Everyday: 'Dagelijks', Fun: 'Leuk', 'Money & Business': 'Geld en zaken', Testers: 'Testen', 'Scripts & Containers': 'Scripts en containers', Files: 'Bestanden', Media: 'Audio en video',
   'Security & Encoding': 'Beveiliging en codering', Text: 'Tekst', Formatter: 'Opmaak', Developer: 'Ontwikkelaars', Network: 'Netwerk',
 };
 
@@ -87,6 +87,37 @@ export const TOOLS = [
     nl: { name: 'Speedtest', description: 'Meet de download, upload en ping van je internetverbinding.' }, words: 'snelheid internet wifi mbps speedtest snelheidstest ping' },
   { id: 'speaker-test', name: 'Speaker & Headphone Test', description: 'Check left and right, and hear a tone from low to high.', category: 'Testers', related: ['webcam-audio'],
     nl: { name: 'Luidsprekers testen', description: 'Test links en rechts en hoor een toon van laag naar hoog.' }, words: 'geluid audio koptelefoon headphones stereo sound frequency' },
+
+  { id: 'docker-projects', name: 'Docker Compose Maker', description: 'Pick from 19 projects to run at home and get one Compose file that starts them all.', category: 'Scripts & Containers', related: ['docker-install', 'minecraft-server', 'proxmox-lxc'],
+    nl: { name: 'Docker-projecten kiezen', description: 'Kies uit 19 projecten voor thuis en krijg één Compose-bestand dat alles start.' }, words: 'docker compose container containers jellyfin pihole home assistant vaultwarden n8n uptime kuma homelab selfhost thuisserver portainer ollama ai' },
+  { id: 'minecraft-server', name: 'Minecraft Server Maker', description: 'Set up your own Minecraft server and start it with one file.', category: 'Scripts & Containers', related: ['docker-install', 'docker-projects'],
+    nl: { name: 'Minecraft-server maken', description: 'Stel je eigen Minecraft-server in en start hem met één bestand.' }, words: 'minecraft server paper fabric vanilla docker spel gamen vrienden' },
+  { id: 'docker-install', name: 'Install Docker', description: 'Script that installs Docker and Compose on Debian, Ubuntu or a Raspberry Pi.', category: 'Scripts & Containers', related: ['docker-projects', 'minecraft-server', 'new-server'],
+    nl: { name: 'Docker installeren', description: 'Script dat Docker en Compose installeert op Debian, Ubuntu of een Raspberry Pi.' }, words: 'docker compose installatie script raspberry linux' },
+  { id: 'proxmox-post-install', name: 'Proxmox: First Steps', description: 'Script for after installing: the free package source, no more errors, all updates.', category: 'Scripts & Containers', related: ['proxmox-lxc', 'proxmox-cloud-vm', 'home-assistant-proxmox'],
+    nl: { name: 'Proxmox: eerste stappen', description: 'Script voor na de installatie: de gratis pakketbron, geen foutmeldingen meer, alle updates.' }, words: 'proxmox ve pve post install no subscription repository enterprise script helper' },
+  { id: 'proxmox-on-debian', name: 'Install Proxmox on Debian', description: 'Script that turns a clean Debian 13 into Proxmox VE 9.', category: 'Scripts & Containers', related: ['proxmox-post-install', 'proxmox-lxc'],
+    nl: { name: 'Proxmox installeren op Debian', description: 'Script dat van een verse Debian 13 een Proxmox VE 9 maakt.' }, words: 'proxmox ve pve installatie hypervisor virtualisatie trixie' },
+  { id: 'proxmox-lxc', name: 'Proxmox Container Maker', description: 'Fill in what you need and get the script that makes an LXC container.', category: 'Scripts & Containers', related: ['proxmox-cloud-vm', 'docker-install'],
+    nl: { name: 'Proxmox-container maken', description: 'Vul in wat je nodig hebt en krijg het script dat een LXC-container maakt.' }, words: 'proxmox lxc ct pct container debian ubuntu alpine' },
+  { id: 'proxmox-cloud-vm', name: 'Proxmox VM Maker', description: 'A Debian or Ubuntu machine with your account and SSH key, ready in minutes.', category: 'Scripts & Containers', related: ['proxmox-lxc', 'docker-install'],
+    nl: { name: 'Proxmox-VM maken', description: 'Een Debian- of Ubuntu-machine met je account en SSH-sleutel, klaar in enkele minuten.' }, words: 'proxmox vm qm cloud-init cloudinit template virtuele machine ubuntu debian' },
+  { id: 'home-assistant-proxmox', name: 'Home Assistant on Proxmox', description: 'Script that makes a virtual machine with the newest Home Assistant OS.', category: 'Scripts & Containers', related: ['proxmox-post-install', 'docker-projects'],
+    nl: { name: 'Home Assistant op Proxmox', description: 'Script dat een virtuele machine maakt met de nieuwste Home Assistant OS.' }, words: 'home assistant haos domotica smart home proxmox slim huis' },
+  { id: 'new-server', name: 'New Server Setup', description: 'Script for a new Linux server: your account, SSH key, firewall and automatic updates.', category: 'Scripts & Containers', related: ['docker-install', 'domain-check'],
+    nl: { name: 'Nieuwe server inrichten', description: 'Script voor een nieuwe Linux-server: je account, SSH-sleutel, firewall en automatische updates.' }, words: 'vps server linux ubuntu debian ssh ufw firewall fail2ban beveiligen hardening' },
+  { id: 'windows-apps', name: 'Windows App Installer', description: 'Tick the programs you want and install them all at once.', category: 'Scripts & Containers', related: ['password-generator', 'keyboard-test'],
+    nl: { name: 'Windows-programma’s installeren', description: 'Vink de programma’s aan die je wilt en installeer ze in één keer.' }, words: 'winget ninite windows nieuwe pc software programma installeren powershell' },
+  { id: 'office-install', name: 'Install Office', description: 'Choose your subscription, programs and language, and get the script with the official Microsoft tool.', category: 'Scripts & Containers', related: ['office-remove', 'onedrive-install', 'windows-apps'],
+    nl: { name: 'Office installeren', description: 'Kies je abonnement, programma’s en taal, en krijg het script met de officiële tool van Microsoft.' }, words: 'microsoft 365 office 365 odt deployment tool word excel outlook visio project configuration xml' },
+  { id: 'office-remove', name: 'Remove Office Completely', description: 'Script that removes Office with the Microsoft tool, and cleans up folders and registry if needed.', category: 'Scripts & Containers', related: ['office-install', 'onedrive-remove', 'windows-check'],
+    nl: { name: 'Office volledig verwijderen', description: 'Script dat Office verwijdert met de tool van Microsoft, en als het moet ook mappen en register opruimt.' }, words: 'microsoft 365 uninstall deinstalleren register registry cleaner opruimen sara get help office herstellen' },
+  { id: 'onedrive-install', name: 'Install OneDrive', description: 'Script that installs OneDrive for everyone on a PC, with sign-in and folder back-up if you want.', category: 'Scripts & Containers', related: ['onedrive-remove', 'office-install'],
+    nl: { name: 'OneDrive installeren', description: 'Script dat OneDrive installeert voor iedereen op een pc, met aanmelden en mapback-up als je wilt.' }, words: 'microsoft 365 onedrive sync synchronisatie known folder move kfm entra' },
+  { id: 'onedrive-remove', name: 'Remove OneDrive Completely', description: 'Script that removes OneDrive with its leftovers, and keeps your files.', category: 'Scripts & Containers', related: ['onedrive-install', 'office-remove'],
+    nl: { name: 'OneDrive volledig verwijderen', description: 'Script dat OneDrive met alle resten verwijdert, en je bestanden laat staan.' }, words: 'onedrive uninstall deinstalleren uitschakelen register registry opruimen blokkeren windows 11' },
+  { id: 'windows-check', name: 'Windows PC Check', description: 'Script that checks Windows, disks, security, Office and OneDrive and writes a report.', category: 'Scripts & Containers', related: ['office-remove', 'speed-test', 'windows-apps'],
+    nl: { name: 'Windows-pc controleren', description: 'Script dat Windows, schijven, beveiliging, Office en OneDrive nakijkt en een verslag maakt.' }, words: 'diagnose gezondheid health check powershell sfc dism herstellen traag probleem' },
 
   { id: 'image-converter', name: 'Image Converter', description: 'Convert images between PNG, JPG and WEBP.', category: 'Files',
     nl: { name: 'Afbeelding omzetten', description: 'Zet afbeeldingen om tussen PNG, JPG en WEBP.' }, words: 'foto converteren png jpg webp' },
@@ -183,8 +214,8 @@ export const TOOLS = [
     nl: { name: 'User-agent lezen', description: 'Zie welke browser, welk systeem en welk toestel erachter zit.' }, words: 'mijn browser' },
   { id: 'dns-lookup', name: 'DNS Lookup', description: 'Resolve DNS records via DNS-over-HTTPS.', category: 'Web', related: ['domain-check'],
     nl: { name: 'DNS opzoeken', description: 'Zoek de DNS-records van een domein op.' }, words: 'dns records mx txt' },
-  { id: 'whois-lookup', name: 'WHOIS Lookup', description: 'Look up domain registration via RDAP.', category: 'Web',
-    nl: { name: 'WHOIS opzoeken', description: 'Zoek op wanneer een domein geregistreerd is en bij wie.' }, words: 'domein eigenaar registratie vervalt' },
+  { id: 'whois-lookup', name: 'WHOIS Lookup', description: 'See since when a domain exists, when it expires, at which registrar, and where its website and mail run.', category: 'Web',
+    nl: { name: 'WHOIS opzoeken', description: 'Zie sinds wanneer een domein bestaat, wanneer het vervalt, bij welke registrar, en waar de website en mail draaien.' }, words: 'domein eigenaar registratie vervalt' },
   { id: 'domain-check', name: 'Domain & E-mail Check', description: 'See SPF, DKIM, DMARC, mail servers and certificate of a domain at once.', category: 'Web', related: ['dns-lookup', 'whois-lookup'],
     nl: { name: 'Domein en e-mail controleren', description: 'Zie SPF, DKIM, DMARC, mailservers en certificaat van een domein in één keer.' }, words: 'spf dkim dmarc mx ssl mail spam dns' },
 

@@ -544,12 +544,12 @@ export const NL = {
     ],
   },
   'whois-lookup': {
-    title: 'WHOIS opzoeken: wanneer vervalt een domein?',
-    how: ['Typ een domein.', 'Lees wanneer het geregistreerd is en bij welke registrar.', 'Kijk bij de datums wanneer het vervalt.'],
+    title: 'WHOIS opzoeken voor .be en elke andere extensie',
+    how: ['Typ een domein, zoals voorbeeld.be.', 'Lees sinds wanneer het bestaat, wanneer het vervalt en bij welke registrar het staat.', 'Kijk onderaan voor het volledige antwoord van het register.'],
     faq: [
       ['Waarom zie ik geen naam van de eigenaar?', 'Sinds de privacywet AVG tonen de meeste registers die niet meer. Wil je de eigenaar bereiken, probeer dan de website zelf of de registrar.'],
-      ['Waarom werkt mijn domein niet?', 'Niet elke extensie biedt deze gegevens op de nieuwe manier (RDAP) aan. Dan kunnen we niets tonen.'],
-      ['Waar komen de gegevens vandaan?', 'Van rdap.org, dat je vraag doorstuurt naar het register van het domein. Die diensten zien je IP-adres.'],
+      ['Waarom staat er bij .be geen vervaldatum?', 'DNS Belgium, het register van .be, geeft die niet vrij. Je ziet wel sinds wanneer het domein bestaat en bij welke registrar.'],
+      ['Waar komen de gegevens vandaan?', 'Onze server vraagt ze rechtstreeks aan het register van de extensie. Dat register ziet het domein, maar niet je IP-adres. Je browser vraagt bij de DNS-dienst van Cloudflare waar de website en mail draaien.'],
     ],
   },
   'color-palette': {
@@ -762,6 +762,141 @@ export const NL = {
       ['Wordt een kleine foto scherper als ik hem vergroot?', 'Nee. Er komen pixels bij, maar geen details. Vertrek liever van de grootste versie die je hebt.'],
       ['Welk stuk blijft over bij het bijsnijden?', 'Het midden. Van de langste kant valt er aan twee zijden evenveel weg.'],
       ['Welk formaat kies ik voor Instagram?', '1080 × 1350 voor een staande post, 1080 × 1080 voor een vierkante en 1080 × 1920 voor een story.'],
+    ],
+  },
+  'docker-projects': {
+    title: 'Docker Compose-bestand maken: kies je projecten',
+    how: ['Vink de projecten aan die je wilt draaien.', 'Vul het adres van je server in en pas poorten aan als er een bezet is.', 'Bewaar het bestand als compose.yaml in een lege map en start het met docker compose up -d.'],
+    faq: [
+      ['Wat heb ik nodig?', 'Een computer die aan mag blijven, met Docker erop. Een oude laptop, mini-pc of Raspberry Pi 5 is voor de meeste projecten genoeg. Voor eigen AI reken je op minstens 8 GB vrij geheugen.'],
+      ['Kan ik later een project toevoegen?', 'Ja. Vink het aan, vervang je compose.yaml en voer docker compose up -d opnieuw uit. Wat al draaide, houdt zijn data.'],
+      ['Hoe open ik een project van buitenaf?', 'Zet er Nginx Proxy Manager met https voor, of gebruik een VPN zoals WireGuard of Tailscale. Zet een poort nooit zomaar open in je router.'],
+    ],
+  },
+  'minecraft-server': {
+    title: 'Eigen Minecraft-server maken met Docker',
+    how: ['Kies de soort server en vul de naam, versie en het aantal spelers in.', 'Vink aan dat je akkoord gaat met de voorwaarden van Minecraft.', 'Bewaar het bestand als compose.yaml en start de server met docker compose up -d.'],
+    faq: [
+      ['Hoeveel geheugen heb ik nodig?', '2 GB is genoeg voor een paar vrienden. Neem 4 GB of meer met veel spelers, plugins of mods.'],
+      ['Werkt dit ook met de telefoon of een console?', 'Nee, dit is een server voor Minecraft Java Edition op de computer. Telefoons en consoles gebruiken Bedrock Edition.'],
+      ['Hoe laat ik vrienden van buitenaf meespelen?', 'Stuur in je router de poort door naar je server en geef je vrienden je publieke IP-adres. Vul dan zeker in welke spelers mogen meedoen.'],
+    ],
+  },
+  'docker-install': {
+    title: 'Docker installeren op Debian, Ubuntu en Raspberry Pi',
+    how: ['Kies of je docker zonder sudo wilt gebruiken.', 'Lees het script en download het op je server.', 'Start het met sudo bash docker-installeren.sh en test met hello-world.'],
+    faq: [
+      ['Is het veilig om dit script uit te voeren?', 'Lees het eerst. Je ziet hier het hele script, met uitleg bij elke stap, en het haalt alleen iets op bij de makers zelf. Test het liefst eerst op een machine waar niets belangrijks op staat.'],
+      ['Waarom niet gewoon apt install docker.io?', 'Dat werkt ook, maar geeft de versie van je distributie. Dit script gebruikt de pakketbron van Docker zelf, zodat je de huidige versie en Docker Compose krijgt.'],
+      ['Werkt het op een Raspberry Pi?', 'Ja, met de 64-bits versie van Raspberry Pi OS. Voor de 32-bits versie is dit script niet bedoeld.'],
+    ],
+  },
+  'proxmox-post-install': {
+    title: 'Proxmox zonder abonnement: script voor na de installatie',
+    how: ['Kies wat het script moet doen.', 'Open in Proxmox je node en daarna Shell.', 'Zet het script daar neer, lees het en start het met bash.'],
+    faq: [
+      ['Is Proxmox gratis?', 'Ja. Zonder abonnement gebruik je de bron pve-no-subscription. Proxmox raadt die af voor productieservers, omdat de pakketten minder uitgebreid getest zijn.'],
+      ['Verdwijnt de melding over het abonnement?', 'Nee. Die melding verwijderen betekent dat je bestanden van Proxmox aanpast, en dat doet dit script bewust niet. De foutmelding bij het bijwerken verdwijnt wel.'],
+      ['Hoe maak ik het ongedaan?', 'Je oude pakketbronnen staan in /root, in een map die met apt-sources begint. Kopieer ze terug naar /etc/apt/sources.list.d.'],
+    ],
+  },
+  'proxmox-on-debian': {
+    title: 'Proxmox VE 9 installeren op Debian 13',
+    how: ['Geef de machine een vast IP-adres en zet dat met haar naam in /etc/hosts.', 'Start het script, herstart als het daarom vraagt en start het nog een keer.', 'Open https://het-adres:8006 in je browser en log in als root.'],
+    faq: [
+      ['Wanneer heb ik dit nodig?', 'Als je server al Debian heeft, zoals bij veel verhuurders, of als je de schijven zelf wilt indelen. Kun je een USB-stick gebruiken, dan is de gewone installatie van Proxmox eenvoudiger.'],
+      ['Wat moet ik daarna nog doen?', 'Maak bij System, Network een bridge met de naam vmbr0, en voer daarna de eerste stappen voor Proxmox uit. Zonder bridge hebben je machines geen netwerk.'],
+      ['Werkt het met Secure Boot?', 'Proxmox ondersteunt deze manier niet als je Secure Boot samen met systemd-boot gebruikt. Zet Secure Boot uit in het BIOS als de kernel niet start.'],
+    ],
+  },
+  'proxmox-lxc': {
+    title: 'LXC-container maken in Proxmox: script op maat',
+    how: ['Kies het systeem en vul naam, geheugen en schijf in.', 'Laat het IP-adres leeg of vul een vast adres met gateway in.', 'Start het script in de Shell van je node en open de container met pct enter.'],
+    faq: [
+      ['Container of virtuele machine?', 'Een container start in een seconde en gebruikt weinig geheugen. Neem een virtuele machine voor Windows, voor een eigen kernel of als je iets strenger wilt scheiden.'],
+      ['Welke opslag vul ik in?', 'Bij een standaardinstallatie is dat local-lvm, of local-zfs als je ZFS koos. Je ziet de namen in Proxmox bij Datacenter, Storage.'],
+      ['Wat is het wachtwoord van root?', 'Dat is er nog niet. Open de container met pct enter en het nummer, en kies er een met passwd.'],
+    ],
+  },
+  'proxmox-cloud-vm': {
+    title: 'Proxmox-VM met cloud-init: Debian of Ubuntu in minuten',
+    how: ['Kies het systeem en vul naam, geheugen en schijf in.', 'Plak je publieke SSH-sleutel, dus het bestand dat eindigt op .pub.', 'Start het script in de Shell van je node en log in met ssh.'],
+    faq: [
+      ['Wat is cloud-init?', 'Een systeem dat je account, sleutel en netwerk invult bij de eerste start. Zo hoef je niet door een installatie te klikken.'],
+      ['Waarom krijg ik geen wachtwoord?', 'Inloggen gaat met je SSH-sleutel, en dat is veiliger. Wil je er toch een voor de console, stel het dan in Proxmox in bij Cloud-Init.'],
+      ['Wat heb ik aan een template?', 'Die start je zelf niet, maar je kopieert er nieuwe machines van. Handig als je vaak iets uitprobeert.'],
+    ],
+  },
+  'home-assistant-proxmox': {
+    title: 'Home Assistant OS installeren op Proxmox',
+    how: ['Laat de waarden staan of geef de machine meer geheugen.', 'Start het script in de Shell van je node.', 'Wacht vijf minuten en open http://homeassistant.local:8123.'],
+    faq: [
+      ['Waarom Home Assistant OS en geen container?', 'Met Home Assistant OS krijg je add-ons, back-ups en updates in de app zelf. Een container is lichter, maar heeft geen add-ons.'],
+      ['Hoe koppel ik een Zigbee- of Z-Wave-stick?', 'Steek hem in de Proxmox-host, kies in Proxmox de machine en voeg hem toe bij Hardware, Add, USB Device. Herstart daarna de machine.'],
+      ['homeassistant.local werkt niet, wat nu?', 'Niet elk netwerk kent die naam. Zoek het IP-adres op in je router of in Proxmox bij Summary, en open dat adres met :8123 erachter.'],
+    ],
+  },
+  'new-server': {
+    title: 'Nieuwe Linux-server beveiligen en inrichten',
+    how: ['Vul je gebruikersnaam en publieke SSH-sleutel in.', 'Kies wat het script moet instellen.', 'Voer het uit als root en test in een tweede venster of je kunt inloggen.'],
+    faq: [
+      ['Kan ik mezelf buitensluiten?', 'Het script controleert de SSH-instellingen en laat je SSH-poort open. Houd toch je eerste venster open tot inloggen in een tweede venster lukt.'],
+      ['Waarom is een poort van Docker toch open met de firewall?', 'Docker zet zijn eigen regels voor ufw. Zet in je Compose-bestand 127.0.0.1: voor een poort die niemand van buiten mag zien.'],
+      ['Hoe maak ik een SSH-sleutel?', 'Voer op je eigen computer ssh-keygen -t ed25519 uit. Dat werkt op Windows, Mac en Linux. Plak hier het bestand dat eindigt op .pub, nooit het andere.'],
+    ],
+  },
+  'windows-apps': {
+    title: 'Windows-programma’s in één keer installeren met winget',
+    how: ['Vink de programma’s aan die je wilt.', 'Kopieer het script.', 'Plak het in Terminal of PowerShell en laat het lopen.'],
+    faq: [
+      ['Wat is winget?', 'Het installatieprogramma van Microsoft zelf. Het zit in Windows 11 en in bijgewerkte versies van Windows 10, en haalt programma’s op bij de maker.'],
+      ['Krijg ik er extra programma’s of werkbalken bij?', 'winget installeert alleen wat je aanvinkt, met de standaardinstellingen van de maker.'],
+      ['Hoe werk ik alles later bij?', 'Voer winget upgrade --all uit, of vink hier aan dat het script ook je andere programma’s bijwerkt.'],
+    ],
+  },
+  'office-install': {
+    title: 'Office installeren met de Office Deployment Tool',
+    how: ['Kies je abonnement, programma’s en taal.', 'Download het script en lees het.', 'Voer het uit als administrator en meld je daarna aan in Word.'],
+    faq: [
+      ['Heb ik nog een licentie nodig?', 'Ja. Het script installeert Office van Microsoft, maar je hebt een abonnement op Microsoft 365 nodig om het te gebruiken.'],
+      ['Welk abonnement kies ik?', 'Voor Business Standard en Business Premium kies je Microsoft 365 Business. Voor E3 en E5 kies je die regel, en thuis Personal en Family.'],
+      ['Office staat er al, kan ik een programma toevoegen?', 'Ja. Vink alles aan wat je wilt hebben en voer het script opnieuw uit. Kies dezelfde bits als nu, anders stopt de installatie.'],
+    ],
+  },
+  'office-remove': {
+    title: 'Office volledig verwijderen, ook uit het register',
+    how: ['Bewaar je werk en sluit alle Office-programma’s.', 'Probeer eerst zonder het opruimen van resten.', 'Blijven de problemen, vink het opruimen dan aan en voer het script opnieuw uit.'],
+    faq: [
+      ['Raak ik documenten of e-mail kwijt?', 'Je documenten en .pst-bestanden blijven staan. Met opruimen erbij verdwijnen wel je Outlook-profiel en instellingen, dus je stelt je account daarna opnieuw in.'],
+      ['Hoe zet ik een registersleutel terug?', 'Op je bureaublad staat een map met een .reg-bestand per verwijderde sleutel. Dubbelklik op een bestand om die sleutel terug te zetten.'],
+      ['Wat is Get Help?', 'Het hulpprogramma van Microsoft, de opvolger van SaRA. Het verwijdert elke Office-versie, ook als de gewone weg vastloopt.'],
+    ],
+  },
+  'onedrive-install': {
+    title: 'OneDrive installeren voor alle gebruikers van een pc',
+    how: ['Kies of OneDrive vanzelf moet aanmelden en mappen moet bewaren.', 'Vul voor de mappen het tenant-ID van je organisatie in.', 'Download het script, lees het en voer het uit als administrator.'],
+    faq: [
+      ['Wat is het verschil met de gewone installatie?', 'Normaal krijgt elke gebruiker een eigen kopie van OneDrive. Dit script installeert het één keer voor iedereen op de pc.'],
+      ['OneDrive start niet meer, helpt dit?', 'Vaak wel, als een beleidsregel OneDrive blokkeert. Het script heft die op en installeert de huidige versie. Beheert je werk de pc, vraag het dan eerst daar.'],
+      ['Kan ik dit op veel pc’s tegelijk gebruiken?', 'Ja, het script stelt geen vragen, dus je kunt het via Intune of een ander beheersysteem uitrollen. Test het eerst op één pc.'],
+    ],
+  },
+  'onedrive-remove': {
+    title: 'OneDrive volledig verwijderen van Windows',
+    how: ['Kijk of OneDrive klaar is met synchroniseren.', 'Kies of je ook resten wilt opruimen en OneDrive wilt blokkeren.', 'Download het script, lees het, voer het uit als administrator en herstart.'],
+    faq: [
+      ['Raak ik mijn bestanden kwijt?', 'Nee. Wat op je pc staat, blijft in je OneDrive-map, en wat online staat, blijft op onedrive.com. Bestanden met een wolkje staan alleen online. Download die eerst als je ze op de pc wilt.'],
+      ['Het script stopt omdat mappen in OneDrive staan. Wat nu?', 'Open de instellingen van OneDrive, ga naar Synchronisatie en back-up en zet de back-up van je mappen uit. Zo staan Bureaublad en Documenten weer gewoon op je pc.'],
+      ['Hoe krijg ik OneDrive terug?', 'Met het script OneDrive installeren op deze site. Dat heft ook de blokkade op. De registersleutels staan als back-up op je bureaublad.'],
+    ],
+  },
+  'windows-check': {
+    title: 'Windows-pc controleren: gezondheid, Office en OneDrive',
+    how: ['Kies wat je wilt laten nakijken.', 'Download het script, lees het en voer het uit.', 'Open het verslag op je bureaublad en zoek naar LET OP.'],
+    faq: [
+      ['Verandert het script iets?', 'Zonder herstel leest het alleen. Kies je voor herstel, dan voert het daarna DISM en sfc uit, de herstelprogramma’s van Windows zelf.'],
+      ['Kan ik het verslag naar iemand sturen?', 'Ja, het is een gewoon tekstbestand. Kijk het eerst na, want de naam van je pc en het e-mailadres van je OneDrive staan erin.'],
+      ['Waarom staat er bij een onderdeel dat het niet te controleren is?', 'Sommige gegevens geeft Windows alleen aan een administrator. Voer het script dan uit in Terminal (Administrator).'],
     ],
   },
 };
