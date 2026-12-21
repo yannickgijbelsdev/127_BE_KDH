@@ -41,7 +41,7 @@ Stack: React (CRA) frontend + FastAPI + MongoDB. Admin area under /localhost.
 - Verified via testing_agent iteration_13: 100% — Testers category + 3 cards, toolbox layout, fullscreen/print/webcam flows, redirects, chip links.
 
 ## Credentials
-Admin: admin@127.be / Admin123! (see /app/memory/test_credentials.md)
+Admin accounts: created through the setup page, never listed here.
 
 ## Phase 2 (2026-06) — Consent, favorites, policies & file tools
 - **Cookie consent** (`utils/consent.js`, `components/CookieBanner.jsx`): bottom banner, Accept/Decline. Decline stores nothing and wipes favorites cookie + IndexedDB. Decision kept in `cookie_consent` cookie.

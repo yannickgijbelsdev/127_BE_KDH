@@ -1,11 +1,9 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { usePath } from './usePath';
 
 /** Whether this browser holds an admin login. False until the page runs in the browser. */
 export const useIsAdmin = () => {
   const [isAdmin, setIsAdmin] = useState(false);
-  const pathname = usePath();
   useEffect(() => {
     const check = () => setIsAdmin(!!localStorage.getItem('admin_token'));
     check();
@@ -15,6 +13,6 @@ export const useIsAdmin = () => {
       window.removeEventListener('storage', check);
       window.removeEventListener('auth-change', check);
     };
-  }, [pathname]);
+  }, []);
   return isAdmin;
 };

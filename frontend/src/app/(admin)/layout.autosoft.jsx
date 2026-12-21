@@ -1,7 +1,7 @@
 import AdminArea from '@/components/admin/AdminArea';
 
 export const metadata = {
-  title: 'Admin | 127',
+  title: 'Autosoft | 127',
   description: null,
   alternates: null,
   openGraph: null,

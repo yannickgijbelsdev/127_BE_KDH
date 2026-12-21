@@ -128,7 +128,7 @@ const UserManagement = () => {
         {/* Header */}
         <div className="flex items-center justify-between mb-8">
           <div className="flex items-center gap-4">
-            <Link href="/localhost/dashboard">
+            <Link href="/autosoft">
               <ArrowLeft className="w-6 h-6 text-[#9aa0a6] hover:text-[#e8eaed] cursor-pointer" />
             </Link>
             <h1 className="text-3xl font-bold text-[#e8eaed]">User Management</h1>
@@ -273,6 +273,7 @@ const UserManagement = () => {
                   value={formData.password}
                   onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                   required={!editingUser}
+                  minLength="12"
                   className="w-full bg-[#202124] text-[#e8eaed] px-4 py-2 rounded-lg border border-[#5f6368]"
                 />
               </div>

@@ -1,16 +1,14 @@
 'use client';
 import React, { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { Lock, Mail, Shield } from 'lucide-react';
 
-const AdminLogin = ({ onLogin }) => {
+const AdminLogin = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [totpCode, setTotpCode] = useState('');
   const [needs2FA, setNeeds2FA] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const router = useRouter();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -19,9 +17,6 @@ const AdminLogin = ({ onLogin }) => {
 
     try {
       const backendUrl = process.env.REACT_APP_BACKEND_URL;
-      console.log('Backend URL:', backendUrl);
-      console.log('Attempting login to:', `${backendUrl}/api/admin/login`);
-      
       const response = await fetch(`${backendUrl}/api/admin/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -32,9 +27,6 @@ const AdminLogin = ({ onLogin }) => {
         })
       });
       
-      console.log('Response status:', response.status);
-      console.log('Response ok:', response.ok);
-
       // Parse response once
       const data = await response.json();
 
@@ -60,7 +52,7 @@ const AdminLogin = ({ onLogin }) => {
         return;
       }
       
-      // Dispatch custom event for AdminNavBar
+      // AdminArea listens to this and shows the page
       try {
         window.dispatchEvent(new Event('auth-change'));
       } catch (eventErr) {
@@ -68,19 +60,7 @@ const AdminLogin = ({ onLogin }) => {
         // Continue anyway, this is not critical
       }
       
-      // Call onLogin callback
-      try {
-        if (onLogin && typeof onLogin === 'function') {
-          onLogin(data.user);
-        }
-      } catch (callbackErr) {
-        console.error('onLogin callback error:', callbackErr);
-        // Continue anyway, navigation is more important
-      }
-      
-      // Navigate to dashboard
       setLoading(false);
-      router.push('/localhost/dashboard');
     } catch (err) {
       console.error('Login error:', err);
       console.error('Error details:', {
@@ -98,8 +78,8 @@ const AdminLogin = ({ onLogin }) => {
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <Lock className="w-16 h-16 text-[#8ab4f8] mx-auto mb-4" />
-          <h1 className="text-3xl font-bold text-[#e8eaed]">Admin Login</h1>
-          <p className="text-[#9aa0a6] mt-2">Toegang tot het admin paneel</p>
+          <h1 className="text-3xl font-bold text-[#e8eaed]">Autosoft</h1>
+          <p className="text-[#9aa0a6] mt-2">Log in voor de vervangtoestellen</p>
         </div>
 
         <div className="bg-[#303134] rounded-lg p-8 border border-[#5f6368]">
@@ -115,7 +95,7 @@ const AdminLogin = ({ onLogin }) => {
                 onChange={(e) => setEmail(e.target.value)}
                 required
                 className="w-full bg-[#202124] text-[#e8eaed] px-4 py-3 rounded-lg border border-[#5f6368] focus:border-[#8ab4f8] focus:outline-none"
-                placeholder="admin@127.be"
+                placeholder="naam@bedrijf.be"
               />
             </div>
 

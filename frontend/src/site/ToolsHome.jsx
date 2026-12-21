@@ -156,7 +156,7 @@ const ToolsHome = () => {
     const asked = new URLSearchParams(window.location.search).get('q');
     if (asked) setQuery(asked);
   }, []);
-  // nginx answers an unknown address with the homepage.
+  // nginx answers an unknown address with the homepage, so the page itself tells visitors and search engines.
   useEffect(() => {
     const known = toolId || pathname === '/' || pathname === '/tools';
     setMissing(known ? null : pathname.startsWith('/tools/') ? 'tool' : 'page');
@@ -261,6 +261,7 @@ const ToolsHome = () => {
 
   return (
     <div className="k-site">
+      {missing && <meta name="robots" content="noindex" />}
       <SiteHeader onSuggest={() => setSuggest(true)} />
 
       <main>
