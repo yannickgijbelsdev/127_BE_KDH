@@ -109,7 +109,7 @@ const CookieBanner = () => {
               onClick={() => save({ toolbox: true, general: true })}
               data-testid="cookie-accept-button"
               className="px-5 py-2.5 rounded-full text-sm font-medium transition-all"
-              style={{ background: 'linear-gradient(180deg, #ffc552, #f99a0c)', color: '#0b0f19', fontWeight: 600, border: 0 }}
+              style={{ background: '#ffb224', color: '#0b0f19', fontWeight: 600, border: 0 }}
               onMouseEnter={(e) => (e.currentTarget.style.filter = 'brightness(1.2)')}
               onMouseLeave={(e) => (e.currentTarget.style.filter = 'none')}
             >

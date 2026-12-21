@@ -12,9 +12,8 @@
   --amber-hi: #ffb224;
   --amber-text: #a85d00;
   --amber-soft: #fff3dc;
-  --slash: linear-gradient(180deg, #ffc552, #f99a0c);
+  --slash: #ffb224; /* the logo's amber, flat: no gradients anywhere */
   --deep: #0b0f19;
-  --deep-grad: linear-gradient(180deg, #1b2338, #080b13);
   --ease: cubic-bezier(.16, 1, .3, 1);
   --r: 28px;
   min-height: 100vh;
@@ -39,15 +38,14 @@
 .k-btn-slash { border-radius: 0; padding-inline: 30px; background: var(--slash); color: var(--ink); clip-path: polygon(20px 0, 100% 0, calc(100% - 20px) 100%, 0 100%); }
 .k-btn-slash:hover { background: var(--amber-hi); color: var(--ink); }
 
-/* Header, split like the logo: a dark slanted bar, cut through by the amber slash.
-   Every edge has the slash's lean (.46 of the height); the slash is as wide, relative to
-   its height, as the one in the logo (29 of 120), with the same small gap on both sides. */
-.k-hdr { position: fixed; z-index: 40; inset: 22px 22px auto; pointer-events: none; --h: 64px; --cut: calc(var(--h) * .46); --gap: 6px; --stripe: calc(var(--h) * .24); }
+/* Header, split like the logo: two dark slanted parts with a narrow slanted gap between
+   them, the way the slash is set apart in the logo. Every edge has the slash's lean
+   (.46 of the height). */
+.k-hdr { position: fixed; z-index: 40; inset: 22px 22px auto; pointer-events: none; --h: 64px; --cut: calc(var(--h) * .46); --gap: 6px; }
 .k-hdr-in { pointer-events: auto; display: flex; align-items: stretch; height: var(--h); color: var(--paper); filter: drop-shadow(0 14px 22px rgba(0, 0, 0, .35)); }
-.k-hdr-part { display: flex; align-items: center; background: rgba(11, 15, 25, .92); backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4); clip-path: polygon(var(--cut) 0, 100% 0, calc(100% - var(--cut)) 100%, 0 100%); }
+.k-hdr-part { display: flex; align-items: center; background: #1a2132; backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4); clip-path: polygon(var(--cut) 0, 100% 0, calc(100% - var(--cut)) 100%, 0 100%); }
 .k-hdr-left { flex: none; padding-inline: calc(var(--cut) + 4px) calc(var(--cut) + 22px); }
-.k-hdr-cut { flex: none; width: calc(var(--stripe) + var(--cut)); margin-inline: calc(var(--gap) - var(--cut)); background: var(--slash); clip-path: polygon(var(--cut) 0, 100% 0, calc(100% - var(--cut)) 100%, 0 100%); }
-.k-hdr-right { flex: 1; gap: 22px; padding-inline: calc(var(--cut) + 18px) calc(var(--cut) + 8px); }
+.k-hdr-right { flex: 1; margin-left: calc(var(--gap) - var(--cut)); gap: 22px; padding-inline: calc(var(--cut) + 18px) calc(var(--cut) + 8px); }
 .k-logo { display: block; flex: none; }
 .k-logo img { height: 28px; width: auto; display: block; }
 .k-nav { display: flex; align-items: stretch; align-self: stretch; gap: 26px; margin-left: auto; font-size: 14px; font-weight: 500; }
@@ -69,36 +67,26 @@
 @media (max-width: 380px) { .k-nav { display: none; } }
 
 /* Rounded dark frames, lit by the slash */
-.k-frame { position: relative; isolation: isolate; margin: 12px; border-radius: var(--r); overflow: clip; color: var(--paper); background: var(--deep-grad); }
-.k-frame::after { content: ""; position: absolute; inset: 0; z-index: -2; pointer-events: none; background: radial-gradient(60% 70% at 100% 100%, rgba(249, 154, 12, .16), transparent 70%), radial-gradient(50% 60% at 0% 0%, rgba(255, 255, 255, .05), transparent 70%); }
-/* Big slashes, the logo's stripe at room size */
-.k-slashes { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
-.k-slashes i { position: absolute; top: -10%; height: 120%; aspect-ratio: 84 / 120; }
-.k-slashes i::before { content: ""; position: absolute; inset: 0; clip-path: polygon(65.5% 0, 100% 0, 34.5% 100%, 0 100%); }
-.k-slashes .s1 { right: 4%; }
-.k-slashes .s1::before { background: var(--slash); opacity: .9; }
-.k-slashes .s2 { right: calc(4% + 22vh); }
-.k-slashes .s2::before { background: rgba(247, 249, 253, .05); }
-.k-slashes .s3 { right: calc(4% - 22vh); }
-.k-slashes .s3::before { background: rgba(255, 178, 36, .12); }
-.k-slashes .glow { right: 4%; filter: blur(60px); opacity: .45; }
-.k-slashes .glow::before { background: var(--slash); }
-.k-toolview .k-slashes i { height: 160%; top: -30%; }
-.k-toolview .k-slashes .s1::before { opacity: .22; }
-.k-toolview .k-slashes .glow { opacity: .15; }
+.k-frame { position: relative; isolation: isolate; margin: 12px; border-radius: var(--r); overflow: clip; color: var(--paper); background: var(--deep); }
+/* Hero, shaped like the logo: a dark block whose right edge leans like the slash, then a
+   gap, then the amber slash itself. Drawn as an SVG measured to the hero's size. */
+.k-hero.k-frame { background: none; overflow: visible; border-radius: 0; }
+@media (max-width: 759px) { .k-site .k-hero { padding-bottom: calc(var(--slant-h, 150px) + 16px); } }
+.k-shape { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.k-shape .dark { fill: var(--deep); }
+.k-shape .amber { fill: var(--slash); animation: k-in 1.2s var(--ease) .2s backwards; }
+@keyframes k-in { from { opacity: 0; transform: translateY(-24px); } }
 
 /* Hero */
 .k-hero { min-height: max(560px, 72svh); display: grid; grid-template-columns: 1fr auto; gap: 40px; align-items: end; padding: 120px clamp(22px, 4vw, 56px) clamp(26px, 4vw, 52px); }
 .k-hero-copy { display: grid; gap: 24px; justify-items: start; max-width: 940px; }
 .k-kicker { font-size: 15px; color: rgba(247, 249, 253, .82); max-width: 46ch; }
 .k-hero h1 { font-size: clamp(44px, 7vw, 104px); line-height: .98; letter-spacing: -.025em; }
-.k-hero h1 em { font-style: normal; background: var(--slash); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.k-hero h1 em { font-style: normal; color: var(--slash); }
 .k-rise { animation: k-rise 1s var(--ease) backwards; }
 .k-rise.d1 { animation-delay: .1s; } .k-rise.d2 { animation-delay: .22s; } .k-rise.d3 { animation-delay: .34s; }
 @keyframes k-rise { from { opacity: 0; transform: translateY(24px); } }
-.k-slashes .s1, .k-slashes .glow { animation: k-slide 1.4s var(--ease) backwards; }
-@keyframes k-slide { from { opacity: 0; transform: translate(12%, -26%); } }
-@media (prefers-reduced-motion: reduce) { .k-rise, .k-slashes .s1, .k-slashes .glow { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .k-rise, .k-shape .amber { animation: none; } }
 
 /* Search */
 .k-search { position: relative; width: min(100%, 720px); }
@@ -169,7 +157,6 @@
 .k-pop a:hover .k-pop-ic { background: var(--slash); color: var(--ink); }
 .k-pop-go { margin-left: auto; color: var(--soft); }
 @media (max-width: 1080px) { .k-hero { grid-template-columns: 1fr; } .k-pop { display: none; } }
-@media (max-width: 760px) { .k-slashes .s1, .k-slashes .glow { right: -12%; } .k-slashes .s1::before { opacity: .55; } .k-slashes .s2, .k-slashes .s3 { display: none; } }
 @media (max-width: 600px) { .k-search kbd { display: none; } .k-search input { height: 58px; padding-right: 90px; font-size: 16px; } }
 
 /* Footer */

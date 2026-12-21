@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowLeft, ArrowRight, Braces, Code, FileText, Film, Globe, LayoutGrid, Lock,
@@ -53,10 +53,61 @@ const searchTools = (query) => {
     .map((r) => r.t);
 };
 
-/** The logo's amber slash, blown up behind the frame. */
-const Slashes = () => (
-  <div className="k-slashes" aria-hidden="true"><i className="glow" /><i className="s2" /><i className="s3" /><i className="s1" /></div>
-);
+// The slash in the logo leans 55.2 across for every 120 up, is 29 wide and stands 7 from the 7.
+const LEAN = 55.2 / 120;
+const STRIPE = 29 / 120;
+const GAP = 8;
+const RADIUS = 28;
+
+/**
+ * The hero drawn like the logo: a dark block whose right edge leans like the slash, a gap,
+ * then the amber slash. Where the text leaves room the lean runs the full height, like the
+ * slash in the logo. Where it does not, the slash cuts off the bottom right corner instead
+ * (on phones below the text), so the text never sits on the amber.
+ */
+const HeroShape = () => {
+  const [box, setBox] = useState(null);
+  const svgRef = useRef(null);
+  useLayoutEffect(() => {
+    const el = svgRef.current && svgRef.current.parentElement;
+    if (!el) return undefined;
+    const measure = () => {
+      const W = el.clientWidth;
+      const H = el.clientHeight;
+      const narrow = W < 760;
+      const room = Math.min(W - 112, 800); // width the copy needs at the bottom left
+      const full = !narrow && (W - GAP - room) / (LEAN + STRIPE) >= H;
+      const h = full ? H : narrow ? Math.min(H, 240) : Math.min(H, (W - room) / LEAN);
+      el.style.setProperty('--slant-h', `${narrow ? Math.round(h - 70) : 0}px`);
+      setBox({ W, H, h, full });
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  if (!box || !box.W) return <svg ref={svgRef} className="k-shape" aria-hidden="true" />;
+  const { W, H, h, full } = box;
+  const cut = LEAN * h;
+  const S = STRIPE * h;
+  const top = H - h; // where the lean starts
+  const R = full ? W - S - GAP : W; // dark block's right edge where the lean starts
+  const r = RADIUS;
+  const f = (n) => Math.round(n * 10) / 10;
+  // Full height: the dark block's top right corner is the lean's start. Corner: it runs square to the edge first.
+  const dark = full
+    ? `M${r} 0H${f(R)}L${f(R - cut)} ${H}H${r}A${r} ${r} 0 0 1 0 ${H - r}V${r}A${r} ${r} 0 0 1 ${r} 0Z`
+    : `M${r} 0H${W - r}A${r} ${r} 0 0 1 ${W} ${r}V${f(top)}L${f(W - cut)} ${H}H${r}A${r} ${r} 0 0 1 0 ${H - r}V${r}A${r} ${r} 0 0 1 ${r} 0Z`;
+  const a0 = R + GAP;
+  const amber = `M${f(a0)} ${f(top)}H${f(a0 + S)}L${f(a0 + S - cut)} ${H}H${f(a0 - cut)}Z`;
+  return (
+    <svg ref={svgRef} className="k-shape" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true">
+      <defs><clipPath id="k-hero-clip"><rect width={W} height={H} /></clipPath></defs>
+      <path className="dark" d={dark} />
+      <path className="amber" d={amber} clipPath="url(#k-hero-clip)" />
+    </svg>
+  );
+};
 
 const ToolCard = ({ t, fav, onStar, current }) => {
   const Icon = iconFor(t.category);
@@ -198,7 +249,6 @@ const ToolsHome = () => {
       <main>
         {tool ? (
           <section className="k-frame k-toolview" aria-labelledby="tool-title">
-            <Slashes />
             <div className="k-toolview-in">
               <Link to="/" className="k-back" data-testid="back-to-toolbox"><ArrowLeft className="k-ico" aria-hidden="true" /> All tools</Link>
               <div>
@@ -213,7 +263,6 @@ const ToolsHome = () => {
           </section>
         ) : toolId ? (
           <section className="k-frame k-toolview">
-            <Slashes />
             <div className="k-toolview-in k-notfound">
               <h1>This tool does not exist</h1>
               <p className="k-desc">It may have moved. Search below, or go back to all tools.</p>
@@ -222,7 +271,7 @@ const ToolsHome = () => {
           </section>
         ) : (
           <section className="k-frame k-hero" aria-labelledby="hero-title">
-            <Slashes />
+            <HeroShape />
             <div className="k-hero-copy">
               <p className="k-kicker k-rise">Free online tools by Koodh. No account, no install, straight in your browser.</p>
               <h1 id="hero-title" className="k-rise d1">Every tool you need. <em>On one page.</em></h1>
