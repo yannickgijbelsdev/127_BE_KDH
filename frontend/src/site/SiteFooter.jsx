@@ -21,7 +21,7 @@ const SiteFooter = ({ onSuggest }) => (
         <li><a href="https://koodh.com" target="_blank" rel="noopener noreferrer">koodh.com</a></li>
       </ul>
     </div>
-    <div className="k-wrap k-ftr-big" aria-hidden="true"><img src="/img/127-ink.png" alt="" draggable="false" /></div>
+    <div className="k-wrap k-ftr-big" aria-hidden="true"><img src="/img/127-on-light.svg" alt="" draggable="false" /></div>
     <div className="k-wrap k-ftr-legal">
       <span>© {new Date().getFullYear()} Koodh</span>
       <Link to="/privacy" data-testid="footer-privacy-link">Privacy policy</Link>

@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 
-/** Koodh-style header: white over the blue frame, a frosted white pill once you scroll. */
+/** Dark bar with the 127 logo; the amber button at its end is cut along the logo's slash. */
 const SiteHeader = ({ onSuggest }) => {
   const [scrolled, setScrolled] = useState(false);
+  const { pathname } = useLocation();
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
     onScroll();
@@ -20,13 +21,12 @@ const SiteHeader = ({ onSuggest }) => {
     <header className="k-hdr">
       <div className="k-hdr-in">
         <Link to="/" className="k-logo" aria-label="127, home">
-          <img className="white" src="/img/127-white.png" alt="" draggable="false" />
-          <img className="ink" src="/img/127-ink.png" alt="" draggable="false" />
+          <img src="/img/127-on-dark.svg" alt="" width="53" height="28" draggable="false" />
         </Link>
         <nav className="k-nav" aria-label="Menu">
-          <Link to="/tools">All tools</Link>
+          <Link to="/tools" aria-current={pathname === '/tools' ? 'page' : undefined}>All tools</Link>
           <a className="k-hide-s" href="https://koodh.com" target="_blank" rel="noopener noreferrer">Koodh</a>
-          <button type="button" className="k-btn" onClick={onSuggest} data-testid="suggest-tool-button">Suggest a tool</button>
+          <button type="button" className="k-btn k-btn-slash" onClick={onSuggest} data-testid="suggest-tool-button">Suggest a tool</button>
         </nav>
       </div>
     </header>

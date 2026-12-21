@@ -53,6 +53,11 @@ const searchTools = (query) => {
     .map((r) => r.t);
 };
 
+/** The logo's amber slash, blown up behind the frame. */
+const Slashes = () => (
+  <div className="k-slashes" aria-hidden="true"><i className="glow" /><i className="s2" /><i className="s3" /><i className="s1" /></div>
+);
+
 const ToolCard = ({ t, fav, onStar, current }) => {
   const Icon = iconFor(t.category);
   return (
@@ -193,7 +198,7 @@ const ToolsHome = () => {
       <main>
         {tool ? (
           <section className="k-frame k-toolview" aria-labelledby="tool-title">
-            <div className="k-pattern" aria-hidden="true" />
+            <Slashes />
             <div className="k-toolview-in">
               <Link to="/" className="k-back" data-testid="back-to-toolbox"><ArrowLeft className="k-ico" aria-hidden="true" /> All tools</Link>
               <div>
@@ -208,7 +213,7 @@ const ToolsHome = () => {
           </section>
         ) : toolId ? (
           <section className="k-frame k-toolview">
-            <div className="k-pattern" aria-hidden="true" />
+            <Slashes />
             <div className="k-toolview-in k-notfound">
               <h1>This tool does not exist</h1>
               <p className="k-desc">It may have moved. Search below, or go back to all tools.</p>
@@ -217,7 +222,7 @@ const ToolsHome = () => {
           </section>
         ) : (
           <section className="k-frame k-hero" aria-labelledby="hero-title">
-            <div className="k-pattern" aria-hidden="true" />
+            <Slashes />
             <div className="k-hero-copy">
               <p className="k-kicker k-rise">Free online tools by Koodh. No account, no install, straight in your browser.</p>
               <h1 id="hero-title" className="k-rise d1">Every tool you need. <em>On one page.</em></h1>

@@ -59,18 +59,18 @@ const CookieBanner = () => {
   return (
     <div
       className="fixed bottom-4 left-4 z-[60] w-[calc(100%-2rem)] max-w-xl rounded-[22px] p-5"
-      style={{ background: 'rgba(13,20,51,0.94)', backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)', border: '1px solid rgba(195,209,251,0.16)', boxShadow: '0 30px 60px -24px rgba(13,17,36,0.55)', fontFamily: '"Poppins", system-ui, sans-serif' }}
+      style={{ background: 'rgba(11,15,25,0.95)', backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)', border: '1px solid rgba(247,249,253,0.1)', boxShadow: '0 30px 60px -24px rgba(0,0,0,0.6)', fontFamily: '"Poppins", system-ui, sans-serif' }}
       data-testid="cookie-banner"
     >
       <div className="flex items-start gap-3">
-        <Cookie className="w-5 h-5 text-[#c3d1fb] shrink-0 mt-0.5" />
+        <Cookie className="w-5 h-5 text-[#ffb224] shrink-0 mt-0.5" />
         <div className="flex-1">
           <p className="text-white text-sm leading-relaxed">
             We use strictly-necessary cookies and local browser storage only. Choose which categories to allow.
             Nothing is sent to a server for the toolbox tools. Read our{' '}
-            <Link to="/privacy" className="text-[#c3d1fb] underline" data-testid="cookie-privacy-link">Privacy Policy</Link>{' '}
+            <Link to="/privacy" className="text-[#ffb224] underline" data-testid="cookie-privacy-link">Privacy Policy</Link>{' '}
             and{' '}
-            <Link to="/terms" className="text-[#c3d1fb] underline" data-testid="cookie-terms-link">Terms</Link>.
+            <Link to="/terms" className="text-[#ffb224] underline" data-testid="cookie-terms-link">Terms</Link>.
           </p>
 
           {customize && (
@@ -109,7 +109,7 @@ const CookieBanner = () => {
               onClick={() => save({ toolbox: true, general: true })}
               data-testid="cookie-accept-button"
               className="px-5 py-2.5 rounded-full text-sm font-medium transition-all"
-              style={{ background: '#fff', color: '#0d1124', fontWeight: 600, border: '1px solid #fff' }}
+              style={{ background: 'linear-gradient(180deg, #ffc552, #f99a0c)', color: '#0b0f19', fontWeight: 600, border: 0 }}
               onMouseEnter={(e) => (e.currentTarget.style.filter = 'brightness(1.2)')}
               onMouseLeave={(e) => (e.currentTarget.style.filter = 'none')}
             >
