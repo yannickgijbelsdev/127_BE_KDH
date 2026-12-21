@@ -27,7 +27,7 @@ const SiteFooter = ({ onSuggest }) => (
       <Link to="/privacy" data-testid="footer-privacy-link">Privacy policy</Link>
       <Link to="/terms" data-testid="footer-terms-link">Terms</Link>
       <button type="button" onClick={openCookieSettings} data-testid="footer-cookie-settings">Cookie settings</button>
-      <a className="k-by" href="https://koodh.com" target="_blank" rel="noopener noreferrer">A product of <img src="/koodh-logo.png" alt="Koodh" draggable="false" /></a>
+      <a className="k-by" href="https://koodh.com" target="_blank" rel="noopener noreferrer">A product of Koodh</a>
     </div>
   </footer>
 );

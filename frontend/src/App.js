@@ -16,7 +16,6 @@ import FeedbackAdmin from './components/admin/FeedbackAdmin';
 import ToolSuggestionsAdmin from './components/admin/ToolSuggestionsAdmin';
 import AutosoftDashboard from './components/admin/AutosoftDashboard';
 import AdminNavBar from './components/admin/AdminNavBar';
-import ExitFeedback from './components/ExitFeedback';
 
 function AppContent() {
   const [isAdminLoggedIn, setIsAdminLoggedIn] = useState(
@@ -134,7 +133,6 @@ function AppContent() {
   return (
     <div className="App">
       {showAdminNav && <AdminNavBar />}
-      <ExitFeedback />
       <RouteSeo />
       <CookieBanner />
       <Routes>
