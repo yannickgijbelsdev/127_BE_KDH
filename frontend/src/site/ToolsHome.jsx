@@ -7,7 +7,7 @@ import {
   CalendarDays, Check, Dices, Monitor, Network, Palette, Search, Share2, Star, Terminal, Type, Wallet,
 } from 'lucide-react';
 import { useLang, useT } from '../lib/i18n';
-import { localPath } from '../lib/lang';
+import { basePath, localPath } from '../lib/lang';
 import { CATEGORIES, POPULAR, TOOLS, categoryName, getTool, toolHref, toolText } from '../tools/registry';
 import { TOOL_COMPONENTS } from '../tools/toolComponents';
 import { usePath } from '../lib/usePath';
@@ -127,7 +127,7 @@ const ToolCard = ({ tool, fav, onStar, current, consent }) => {
         <span className="k-card-ic" aria-hidden="true"><Icon className="k-ico" /></span>
         <h3>{name}</h3>
         <p>{description}</p>
-        <span className="k-cat">{categoryName(tool.category, lang)}{lang === 'nl' && !tool.nl && ' (Engels)'} <ArrowRight className="k-ico" aria-hidden="true" /></span>
+        <span className="k-cat">{categoryName(tool.category, lang)} <ArrowRight className="k-ico" aria-hidden="true" /></span>
       </Link>
       <button
         type="button"
@@ -189,7 +189,9 @@ const ToolsHome = ({ children }) => {
   }, []);
   // nginx answers an unknown address with the homepage, so the page itself tells visitors and search engines.
   useEffect(() => {
-    const path = pathname.replace(/^\/nl(?=\/|$)/, '') || '/';
+    const path = basePath(pathname);
+    // The Dutch pages stood under /nl/ on 21 December 2026.
+    if (/^\/nl(\/|$)/.test(path)) { window.location.replace((path.slice(3) || '/') + window.location.search + window.location.hash); return; }
     const known = toolId || path === '/' || path === '/tools';
     setMissing(known ? null : path.startsWith('/tools/') ? 'tool' : 'page');
   }, [toolId, pathname]);

@@ -1,7 +1,7 @@
 'use client';
 import { createContext, useCallback, useContext } from 'react';
 
-const LangContext = createContext('en');
+const LangContext = createContext('nl');
 
 export const useLang = () => useContext(LangContext);
 

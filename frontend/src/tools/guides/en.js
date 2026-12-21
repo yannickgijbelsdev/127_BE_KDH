@@ -600,4 +600,168 @@ export const EN = {
       ['Which ports should never be open to the internet?', 'Those of databases such as 3306, 5432, 6379 and 27017, and preferably 3389 (RDP) and 445 (SMB) as well. Use a VPN for those.'],
     ],
   },
+  'week-number': {
+    title: 'What week is it? Week numbers of this year',
+    how: ['The week number of today is at the top.', 'Choose a date to see its week number.', 'Go through the years for a list of all weeks.'],
+    faq: [
+      ['Does a year have 52 or 53 weeks?', 'Usually 52. A year that starts on a Thursday has 53, and so does a leap year that starts on a Wednesday. 2026 is such a year.'],
+      ['Why is 1 January sometimes in week 53?', 'Week 1 is the week with the first Thursday of the year. If 1 January is a Friday, Saturday or Sunday, it still belongs to the last week of the year before.'],
+      ['Why does my calendar show another number?', 'In the United States a week starts on Sunday and week 1 is always the week of 1 January. Set your calendar to the European or ISO way of counting.'],
+    ],
+  },
+  'public-holidays': {
+    title: 'Public holidays in Belgium and the Netherlands',
+    how: ['Choose Belgium or the Netherlands.', 'Choose the year.', 'See which holidays become a long weekend with one day off.'],
+    faq: [
+      ['How many public holidays does Belgium have?', 'Ten. When one falls on a Sunday or another day you do not work, employees are entitled to a replacement day.'],
+      ['Is everyone in the Netherlands off on Liberation Day?', 'No, that depends on your employer or collective agreement. Many people are only off every five years, such as in 2025 and 2030.'],
+      ['Why does Easter move every year?', 'Easter is the first Sunday after the first full moon of spring. Ascension Day and Whitsun move along with it.'],
+    ],
+  },
+  'countdown': {
+    title: 'Countdown to a date: how many days left?',
+    how: ['Fill in what you are counting down to.', 'Choose the date and time.', 'Copy the link and send it to the others.'],
+    faq: [
+      ['Does everyone see the same countdown?', 'Yes, whoever opens your link sees your name and date. The time is that of the viewer’s own device.'],
+      ['Where is my countdown kept?', 'In the link itself. Nothing is on our server, so keep the link.'],
+    ],
+  },
+  'unit-converter': {
+    title: 'Unit converter: cm to inches, cups to ml and more',
+    how: ['Choose what to convert, such as weight or temperature.', 'Fill in a value and choose from and to.', 'Read the result. Swap turns the direction around.'],
+    faq: [
+      ['How many ml is a US cup?', 'About 237 ml. Recipes often round it to 240 ml.'],
+      ['How do I convert oven temperatures?', '350 °F is about 177 °C, 400 °F is about 204 °C. Rounding to five degrees is fine.'],
+      ['Is a US gallon the same as a UK gallon?', 'No. A US gallon is 3.79 litres and a UK gallon 4.55. We use the US one.'],
+    ],
+  },
+  'shopping-list': {
+    title: 'Make and share a shopping list, no account needed',
+    how: ['Type what you need. Use commas to add several things at once.', 'Copy the link and open it on your phone.', 'Tick off what you have in the shop.'],
+    faq: [
+      ['Can we work on one list together?', 'Not at the same time. Whoever opens your link gets a copy. Send the new link after a change.'],
+      ['Where is my list?', 'In the address of the page. Bookmark it and you will find the list again.'],
+    ],
+  },
+  'recipe-scaler': {
+    title: 'Scale a recipe up or down',
+    how: ['Fill in how many people the recipe is for and how many you cook for.', 'Paste the ingredients, one per line.', 'Copy the new amounts.'],
+    faq: [
+      ['How do I change a cake to another tin?', 'Compare the area of the tins. From 20 to 26 cm across you need about 1.7 times as much batter.'],
+      ['Do I double the baking time as well?', 'No. A larger dish needs more time, but not twice as much. Test it with a skewer.'],
+      ['What do I do with half an egg?', 'Beat the egg and use half of it, about 25 grams. With large amounts you can simply round.'],
+    ],
+  },
+  'time-zones': {
+    title: 'Time zone converter: what time is it there?',
+    how: ['Choose the city and the time you start from.', 'See what time it is elsewhere at that moment.', 'Add the cities you need.'],
+    faq: [
+      ['How many hours is New York behind Brussels?', 'Usually six. In March and around the end of October it is five for a few weeks, because the clocks change on other days there.'],
+      ['How do I plan a call with three continents?', 'Look at office hours, awake and night for each city, and move the time until nobody is in the night.'],
+    ],
+  },
+  'sleep-calculator': {
+    title: 'What time should I go to bed? Work it out',
+    how: ['Choose whether you know when you get up or when you go to bed.', 'Fill in the time.', 'Choose one of the four times.'],
+    faq: [
+      ['Why count in blocks of 90 minutes?', 'You sleep in cycles from light to deep and back. Many people wake more easily at the end of one. How long a cycle is differs per person and per night.'],
+      ['How many hours of sleep do I need?', 'Most adults 7 to 9 hours, teenagers 8 to 10. If you sleep badly for a long time, talk to your doctor.'],
+    ],
+  },
+  'read-aloud': {
+    title: 'Read text aloud, free and without an app',
+    how: ['Paste a text.', 'Choose a voice and a speed.', 'Click Read aloud.'],
+    faq: [
+      ['Why does the voice sound foreign?', 'There is no English voice on your device then. Add one in the settings, under speech or language.'],
+      ['Can I save the sound as an MP3?', 'No. The browser only plays the voice.'],
+      ['What is it handy for?', 'To check your own writing. You hear a missing word sooner than you see it. And of course when reading is hard.'],
+    ],
+  },
+  'score-keeper': {
+    title: 'Online score keeper for games',
+    how: ['Fill in the names of the players or teams.', 'Choose how many points you count at a time.', 'Tap + or −. Whoever leads gets a yellow edge.'],
+    faq: [
+      ['Do I lose the score when I refresh?', 'No, it is in the address of the page.'],
+      ['How do I give someone 25 points?', 'Type 25 in the box next to the buttons and tap +.'],
+    ],
+  },
+  'bill-split': {
+    title: 'Split costs with friends: who owes whom?',
+    how: ['Fill in who takes part.', 'Add each cost and who paid it.', 'At the bottom you read who pays whom.'],
+    faq: [
+      ['How are the costs shared?', 'Everyone pays the same. Then we look for a way to settle it with few transfers.'],
+      ['What if someone did not take part in something?', 'Make a separate calculation for that, with only the people who were there.'],
+      ['Do you see our expenses?', 'No. Everything is worked out in your browser. A shared link does hold the names and amounts, so only send it to your group.'],
+    ],
+  },
+  'discount-calculator': {
+    title: 'Discount calculator: what do you pay?',
+    how: ['Fill in the price and the discount.', 'Add an extra discount if there is one.', 'Or choose How much discount it is and fill in the old and new price.'],
+    faq: [
+      ['Is 50% and then another 20% the same as 70%?', 'No, it is 60%. The second discount is taken off the price that was already lowered.'],
+      ['How much discount is the second item at half price?', 'If you buy two of the same price, it is 25% on the whole.'],
+    ],
+  },
+  'fuel-cost': {
+    title: 'Trip cost calculator: petrol, diesel or electric',
+    how: ['Choose your kind of car and whether you drive back.', 'Fill in the distance, your consumption and the price.', 'Read what the trip costs, also per person.'],
+    faq: [
+      ['Where do I find my consumption?', 'On the dashboard. Or divide the litres of a full tank by the kilometres you drove on it, and multiply by 100.'],
+      ['Is this what I can ask from someone who rides along?', 'This is only the fuel. A car costs more because of wear, maintenance and insurance. Agree beforehand what you share.'],
+    ],
+  },
+  'energy-cost': {
+    title: 'Electricity cost calculator: what does an appliance cost?',
+    how: ['Pick an example or fill in the power in watt.', 'Fill in how many hours a day it is on.', 'Fill in your own price per kWh and read the cost.'],
+    faq: [
+      ['Where do I find how many watts an appliance uses?', 'On the label at the back or bottom, with a W behind it. That is the maximum. Appliances that switch on and off, such as a fridge, use less on average.'],
+      ['How do I turn watts into kWh?', 'Watts times hours, divided by 1000. A 2000 W heater that runs for three hours uses 6 kWh.'],
+    ],
+  },
+  'loan-calculator': {
+    title: 'Loan calculator: monthly payment and interest',
+    how: ['Fill in the amount, the rate and the number of years.', 'Choose the kind of rate your bank uses.', 'Compare the monthly payment and total interest with a shorter or longer term.'],
+    faq: [
+      ['What is the difference between an effective and a nominal rate?', 'Belgian banks quote the rate over a whole year, which already holds the effect of paying monthly. Dutch mortgage rates are simply divided by twelve. At the same percentage that makes a few euros a month.'],
+      ['Is a longer loan cheaper?', 'Per month yes, in total no. You pay interest for longer, and it adds up.'],
+      ['Does this show how much I can borrow?', 'No. That depends on your income, your other loans and your own money. Ask your bank.'],
+    ],
+  },
+  'speed-test': {
+    title: 'Internet speed test: how fast is your connection?',
+    how: ['Stop downloads and films on other devices.', 'Click Start the speed test and wait until it is done.', 'Test with a cable or close to your router as well, and compare.'],
+    faq: [
+      ['Why do I not get the speed I pay for?', 'Usually it is the Wi-Fi: walls, distance and an old device cost a lot. Test with a network cable. If it is still slow, contact your provider.'],
+      ['What is a good speed?', 'One 4K film needs about 25 Mbps. For a family 100 Mbps is comfortable. For calls and sending large files, upload counts too.'],
+      ['What is ping?', 'The time a small message needs to go there and back. Below 50 ms is fine for games and calls.'],
+      ['Why does another speed test give another number?', 'Every test measures to another server at another moment. Do a few and look at the average.'],
+    ],
+  },
+  'jpg-to-pdf': {
+    title: 'Photos to PDF: turn JPG or PNG into one PDF',
+    how: ['Choose one or more photos.', 'Choose A4 or the size of the photo.', 'Click Make a PDF and download it.'],
+    faq: [
+      ['In which order do the photos come?', 'In the order your device hands them over. If that is wrong, name the files 1, 2 and 3.'],
+      ['Can I scan a document this way?', 'Yes. Lay the sheet flat in good light, take a photo from straight above and convert it. You can not search the text in that PDF.'],
+      ['Does it work with iPhone photos?', 'Always with JPG photos. HEIC only works in Safari. Otherwise choose Most Compatible in the camera settings.'],
+    ],
+  },
+  'pdf-split': {
+    title: 'Split a PDF or take pages out',
+    how: ['Choose your PDF.', 'Type the pages you want, such as 1-3, 5, or choose every page separately.', 'Click Split PDF and download the result.'],
+    faq: [
+      ['How do I remove one page?', 'Type all the pages except that one. To drop page 4 of 10, type 1-3, 5-10.'],
+      ['Can I change the order?', 'Yes. The pages come in the order you type, so 3, 1, 2 works too.'],
+      ['Is my PDF uploaded?', 'No, the splitting happens on your own device.'],
+    ],
+  },
+  'image-resize': {
+    title: 'Resize and crop a photo to an exact size',
+    how: ['Choose a photo.', 'Choose a size, or fill in the pixels yourself.', 'Click Resize photo and download it.'],
+    faq: [
+      ['Does a small photo get sharper when I enlarge it?', 'No. You get more pixels but no more detail. Start from the largest version you have.'],
+      ['Which part stays when it is cropped?', 'The middle. The longest side loses the same amount on both ends.'],
+      ['Which size do I choose for Instagram?', '1080 × 1350 for a portrait post, 1080 × 1080 for a square one and 1080 × 1920 for a story.'],
+    ],
+  },
 };

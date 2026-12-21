@@ -1,6 +1,8 @@
 // Names, descriptions and categories only, so pages can use it without loading the tools.
 // The tools themselves are in toolComponents.jsx.
-// A tool with `nl` also has a Dutch page under /nl/. `words` are extra words the search finds it by.
+// `nl` holds the Dutch name and description. `words` are extra words the search finds it by.
+import { localPath } from '../lib/lang.js';
+
 export const CATEGORIES = ['Everyday', 'Fun', 'Money & Business', 'Testers', 'Files', 'Media', 'JSON', 'Security & Encoding', 'Text', 'Formatter', 'Developer', 'Web', 'Design', 'Network'];
 const CATEGORIES_NL = {
   Everyday: 'Dagelijks', Fun: 'Leuk', 'Money & Business': 'Geld en zaken', Testers: 'Testen', Files: 'Bestanden', Media: 'Audio en video',
@@ -12,10 +14,28 @@ export const TOOLS = [
     nl: { name: 'QR-code maken', description: 'Maak een QR-code voor een link, wifi, contact of tekst. Hij vervalt nooit.' }, words: 'qr generator wifi vcard visitekaartje' },
   { id: 'percentage-calculator', name: 'Percentage Calculator', description: 'Work out a percentage, a discount or a rise and fall.', category: 'Everyday',
     nl: { name: 'Procenten berekenen', description: 'Bereken een percentage, een korting of een stijging en daling.' }, words: 'percent procent korting discount rekenmachine' },
+  { id: 'unit-converter', name: 'Unit Converter', description: 'Convert length, weight, volume, temperature, area and speed.', category: 'Everyday', related: ['recipe-scaler', 'percentage-calculator'],
+    nl: { name: 'Eenheden omrekenen', description: 'Reken lengte, gewicht, inhoud, temperatuur, oppervlakte en snelheid om.' }, words: 'inch cm pond kg fahrenheit celsius cup ml mijl km maten' },
+  { id: 'shopping-list', name: 'Shopping List', description: 'Make a list, tick things off and send it to your phone with a link.', category: 'Everyday', related: ['recipe-scaler', 'bill-split'],
+    nl: { name: 'Boodschappenlijst', description: 'Maak een lijst, vink af en stuur hem met een link naar je telefoon.' }, words: 'boodschappen lijstje todo checklist winkel' },
+  { id: 'recipe-scaler', name: 'Recipe Scaler', description: 'Change a recipe for four into one for six, or any other number.', category: 'Everyday', related: ['unit-converter', 'shopping-list'],
+    nl: { name: 'Recept omrekenen', description: 'Reken een recept voor vier om naar zes, of elk ander aantal personen.' }, words: 'koken personen hoeveelheden ingredienten cooking servings' },
   { id: 'date-calculator', name: 'Date & Age Calculator', description: 'Count the days between two dates, add days or work out an age.', category: 'Everyday',
     nl: { name: 'Dagen en leeftijd berekenen', description: 'Tel de dagen tussen twee datums, tel dagen op of bereken een leeftijd.' }, words: 'datum weeknummer week number birthday verjaardag werkdagen' },
+  { id: 'week-number', name: 'Week Number', description: 'Which week is it? See this week and every week of the year.', category: 'Everyday', related: ['public-holidays', 'date-calculator'],
+    nl: { name: 'Weeknummer', description: 'Welke week is het? Zie deze week en alle weken van het jaar.' }, words: 'week kalender calendar iso weeknummers' },
+  { id: 'public-holidays', name: 'Public Holidays', description: 'Public holidays in Belgium and the Netherlands, with the days to take off for a long weekend.', category: 'Everyday', related: ['week-number', 'countdown'],
+    nl: { name: 'Feestdagen', description: 'Feestdagen in België en Nederland, met de brugdagen voor een lang weekend.' }, words: 'brugdag verlof vakantie holiday pasen hemelvaart pinksteren' },
   { id: 'timer', name: 'Timer & Stopwatch', description: 'A big countdown with an alarm, and a stopwatch with laps.', category: 'Everyday',
     nl: { name: 'Timer en stopwatch', description: 'Een grote afteller met alarm en een stopwatch met rondetijden.' }, words: 'countdown aftellen pomodoro klok clock kookwekker' },
+  { id: 'countdown', name: 'Countdown to a Date', description: 'Count down to a holiday, birthday or party, and share it.', category: 'Everyday', related: ['timer', 'public-holidays'],
+    nl: { name: 'Aftellen naar een datum', description: 'Tel af naar een vakantie, verjaardag of feest, en deel het.' }, words: 'hoeveel dagen tot kerst nieuwjaar countdown afteller' },
+  { id: 'time-zones', name: 'Time Zone Converter', description: 'What time is it there when it is this time here?', category: 'Everyday', related: ['date-calculator', 'countdown'],
+    nl: { name: 'Tijdzones omrekenen', description: 'Hoe laat is het daar als het hier zo laat is?' }, words: 'tijdverschil wereldklok world clock new york tokio uurverschil' },
+  { id: 'sleep-calculator', name: 'Sleep Calculator', description: 'Work out when to go to bed, or when to set your alarm.', category: 'Everyday', related: ['timer', 'countdown'],
+    nl: { name: 'Slaap berekenen', description: 'Bereken wanneer je moet gaan slapen of je wekker moet zetten.' }, words: 'slaapcyclus wekker bedtijd slapen sleep cycle' },
+  { id: 'read-aloud', name: 'Read Text Aloud', description: 'Let your device read a text to you.', category: 'Everyday', related: ['word-counter'],
+    nl: { name: 'Tekst voorlezen', description: 'Laat je toestel een tekst voorlezen.' }, words: 'voorlezen text to speech spraak stem dyslexie tts' },
 
   { id: 'decision-wheel', name: 'Decision Wheel', description: 'Fill in the choices, spin the wheel and share it with friends.', category: 'Fun',
     nl: { name: 'Rad van keuzes', description: 'Vul de keuzes in, draai aan het rad en deel het met vrienden.' }, words: 'wheel spinner random picker rad van fortuin spinwheel naam kiezen' },
@@ -25,6 +45,8 @@ export const TOOLS = [
     nl: { name: 'Teams maken', description: 'Verdeel een lijst namen willekeurig in groepen of teams.' }, words: 'groepen groups indelen willekeurig shuffle' },
   { id: 'dice-coin', name: 'Dice, Coin & Random Number', description: 'Roll dice, flip a coin or pick a random number.', category: 'Fun',
     nl: { name: 'Dobbelsteen, kop of munt', description: 'Gooi dobbelstenen, een munt of kies een willekeurig getal.' }, words: 'random number generator willekeurig getal dobbelen kruis of munt d20' },
+  { id: 'score-keeper', name: 'Score Keeper', description: 'Keep the score of a board game, card game or match.', category: 'Fun', related: ['dice-coin', 'team-maker'],
+    nl: { name: 'Scorebord', description: 'Hou de punten bij van een gezelschapsspel, kaartspel of wedstrijd.' }, words: 'score punten tellen kaarten spel scoreblad teller' },
   { id: 'reaction-test', name: 'Reaction Time Test', description: 'How fast do you click when the colour changes?', category: 'Fun',
     nl: { name: 'Reactietest', description: 'Hoe snel klik jij als de kleur verandert?' }, words: 'reaction speed reactiesnelheid reflex' },
   { id: 'typing-test', name: 'Typing Speed Test', description: 'Measure your words per minute, in English or Dutch.', category: 'Fun', related: ['keyboard-test', 'reaction-test'],
@@ -32,6 +54,16 @@ export const TOOLS = [
 
   { id: 'payment-qr', name: 'Payment QR Code', description: 'Make a QR code that fills in a bank transfer in a banking app.', category: 'Money & Business', related: ['structured-communication', 'iban-check'],
     nl: { name: 'QR-code voor overschrijving', description: 'Maak een QR-code die een overschrijving invult in een bankapp.' }, words: 'epc sepa betaling iban factuur betalen' },
+  { id: 'bill-split', name: 'Split Costs with Friends', description: 'Fill in who paid what and see who owes whom.', category: 'Money & Business', related: ['payment-qr', 'discount-calculator'],
+    nl: { name: 'Kosten delen met vrienden', description: 'Vul in wie wat betaalde en zie wie aan wie moet betalen.' }, words: 'rekening splitsen wie betaalt wat groep reis etentje verrekenen' },
+  { id: 'discount-calculator', name: 'Discount Calculator', description: 'Work out the new price, or how much discount it really is.', category: 'Money & Business', related: ['percentage-calculator', 'vat-calculator'],
+    nl: { name: 'Korting berekenen', description: 'Bereken de nieuwe prijs, of hoeveel korting het echt is.' }, words: 'solden uitverkoop sale procent afprijzing' },
+  { id: 'fuel-cost', name: 'Trip Cost Calculator', description: 'What a car trip costs in fuel or electricity, also per person.', category: 'Money & Business', related: ['bill-split', 'energy-cost'],
+    nl: { name: 'Ritkosten berekenen', description: 'Wat een autorit kost aan brandstof of stroom, ook per persoon.' }, words: 'benzine diesel brandstofkosten carpool elektrisch auto fuel' },
+  { id: 'energy-cost', name: 'Electricity Cost Calculator', description: 'What an appliance costs per day, month and year.', category: 'Money & Business', related: ['fuel-cost', 'loan-calculator'],
+    nl: { name: 'Stroomverbruik berekenen', description: 'Wat een toestel kost per dag, maand en jaar.' }, words: 'energie kwh watt verbruik elektriciteit kosten power' },
+  { id: 'loan-calculator', name: 'Loan Calculator', description: 'Monthly payment and total interest of a loan or mortgage.', category: 'Money & Business', related: ['energy-cost', 'percentage-calculator'],
+    nl: { name: 'Lening berekenen', description: 'Maandbedrag en totale rente van een lening of hypotheek.' }, words: 'hypotheek woonlening rente maandlast afbetaling jkp mortgage woonkrediet' },
   { id: 'vat-calculator', name: 'VAT Calculator', description: 'Add or remove VAT with the Belgian and Dutch rates.', category: 'Money & Business',
     nl: { name: 'Btw berekenen', description: 'Reken btw bij of haal btw eraf, met de Belgische en Nederlandse tarieven.' }, words: 'btw tva inclusief exclusief 21 9 6 12' },
   { id: 'iban-check', name: 'IBAN Checker', description: 'Check an account number for typos before you pay.', category: 'Money & Business',
@@ -51,6 +83,8 @@ export const TOOLS = [
     nl: { name: 'Toetsenbord testen', description: 'Druk op elke toets en zie welke werken.' }, words: 'keyboard toets ghosting azerty qwerty key' },
   { id: 'refresh-rate', name: 'Screen Refresh Rate Test', description: 'Measure how many Hz your screen really runs at.', category: 'Testers', related: ['dead-pixel'],
     nl: { name: 'Hz van je scherm testen', description: 'Meet op hoeveel Hz je scherm echt draait.' }, words: 'hertz fps monitor verversingssnelheid 144hz' },
+  { id: 'speed-test', name: 'Internet Speed Test', description: 'Measure the download, upload and ping of your connection.', category: 'Testers', related: ['dns-lookup', 'refresh-rate'],
+    nl: { name: 'Speedtest', description: 'Meet de download, upload en ping van je internetverbinding.' }, words: 'snelheid internet wifi mbps speedtest snelheidstest ping' },
   { id: 'speaker-test', name: 'Speaker & Headphone Test', description: 'Check left and right, and hear a tone from low to high.', category: 'Testers', related: ['webcam-audio'],
     nl: { name: 'Luidsprekers testen', description: 'Test links en rechts en hoor een toon van laag naar hoog.' }, words: 'geluid audio koptelefoon headphones stereo sound frequency' },
 
@@ -64,8 +98,14 @@ export const TOOLS = [
     nl: { name: 'WEBP naar JPG', description: 'Zet een WEBP-afbeelding om naar JPG, die overal opent.' }, words: 'convert omzetten foto' },
   { id: 'image-compressor', name: 'Image Compressor', description: 'Shrink image file size with quality and resize options.', category: 'Files',
     nl: { name: 'Foto verkleinen', description: 'Maak foto\'s en afbeeldingen kleiner, met kwaliteit en afmeting naar keuze.' }, words: 'afbeelding comprimeren foto kleiner' },
+  { id: 'image-resize', name: 'Resize a Photo', description: 'Give a photo an exact size, such as for a post or a story.', category: 'Files', related: ['image-compressor', 'jpg-to-pdf'],
+    nl: { name: 'Fotoformaat aanpassen', description: 'Geef een foto een precies formaat, zoals voor een post of story.' }, words: 'bijsnijden pixels afmetingen instagram crop vergroten' },
   { id: 'pdf-merge', name: 'PDF Merge', description: 'Combine multiple PDF files into one.', category: 'Files',
     nl: { name: 'PDF samenvoegen', description: 'Voeg meerdere PDF-bestanden samen tot één.' }, words: 'pdf combineren' },
+  { id: 'jpg-to-pdf', name: 'Photos to PDF', description: 'Put one or more photos in a single PDF.', category: 'Files', related: ['pdf-merge', 'pdf-split'],
+    nl: { name: 'Foto naar PDF', description: 'Zet een of meer foto’s in één PDF.' }, words: 'jpg png naar pdf afbeelding scannen image' },
+  { id: 'pdf-split', name: 'Split PDF', description: 'Take pages out of a PDF, or split it into separate pages.', category: 'Files', related: ['pdf-merge', 'pdf-compress'],
+    nl: { name: 'PDF splitsen', description: 'Haal pagina’s uit een PDF, of splits hem in losse pagina’s.' }, words: 'pagina verwijderen uitknippen extract pages' },
   { id: 'pdf-compress', name: 'PDF Compressor', description: 'Optimize and shrink PDF files in your browser.', category: 'Files',
     nl: { name: 'PDF verkleinen', description: 'Maak een PDF-bestand kleiner in je browser.' }, words: 'pdf comprimeren' },
 
@@ -166,20 +206,19 @@ export const TOOLS = [
 ];
 
 // Shown in the hero, and as related tools where a category has too few.
-export const POPULAR = ['qr-code', 'secret-santa', 'pdf-merge', 'password-generator', 'decision-wheel'];
+export const POPULAR = ['qr-code', 'speed-test', 'secret-santa', 'pdf-merge', 'decision-wheel'];
 
 export const getTool = (id) => TOOLS.find((t) => t.id === id);
 
-/** Name and description in the language of the page. Tools without a Dutch page keep their English text. */
-export const toolText = (tool, lang) => (lang === 'nl' && tool.nl) || tool;
+/** Name and description in the language of the page. */
+export const toolText = (tool, lang) => (lang === 'nl' ? tool.nl : tool);
 export const categoryName = (category, lang) => (lang === 'nl' && CATEGORIES_NL[category]) || category;
 
-/** The page of a tool. In Dutch, a tool without a Dutch page links to the English one. */
-export const toolHref = (tool, lang) => `${lang === 'nl' && tool.nl ? '/nl' : ''}/tools/${tool.id}`;
+export const toolHref = (tool, lang) => localPath(lang, `/tools/${tool.id}`);
 
 /** Other tools to try: the same category first, then the popular ones. */
-export const relatedTools = (tool, lang, n = 4) => {
-  const usable = TOOLS.filter((t) => t.id !== tool.id && (lang !== 'nl' || t.nl));
+export const relatedTools = (tool, n = 4) => {
+  const usable = TOOLS.filter((t) => t.id !== tool.id);
   const own = (tool.related || []).map(getTool).filter((t) => usable.includes(t));
   const same = usable.filter((t) => t.category === tool.category);
   return [...new Set([...own, ...same, ...POPULAR.map(getTool).filter((t) => t.id !== tool.id)])].slice(0, n);

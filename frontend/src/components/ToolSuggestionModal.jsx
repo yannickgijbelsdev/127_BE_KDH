@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { useT } from '../lib/i18n';
+import { useLang, useT } from '../lib/i18n';
+import { localPath } from '../lib/lang';
 import { X, Lightbulb, Loader2 } from 'lucide-react';
 
 const ToolSuggestionModal = ({ isOpen, onClose }) => {
   const t = useT();
+  const lang = useLang();
   const [toolName, setToolName] = useState('');
   const [description, setDescription] = useState('');
   const [useCase, setUseCase] = useState('');
@@ -144,7 +146,7 @@ const ToolSuggestionModal = ({ isOpen, onClose }) => {
             <p className="k-dlg-note">
               {t('We store your suggestion together with your browser, operating system and IP address so we can review it and prevent abuse. Please do not include personal data. See our ',
                 'We bewaren je voorstel samen met je browser, besturingssysteem en IP-adres om het te bekijken en misbruik tegen te gaan. Zet er geen persoonsgegevens in. Lees ons ')}
-              <Link href="/privacy" onClick={onClose}>{t('privacy policy', 'privacybeleid (Engels)')}</Link>.
+              <Link href={localPath(lang, '/privacy')} onClick={onClose}>{t('privacy policy', 'privacybeleid')}</Link>.
             </p>
             {error && <p className="k-dlg-err" role="alert">{error}</p>}
             <button type="submit" className="k-pbtn k-pbtn-amber" disabled={isSubmitting || !toolName.trim() || !description.trim()}>

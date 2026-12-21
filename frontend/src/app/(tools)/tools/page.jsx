@@ -1,8 +1,8 @@
 import JsonLd from '@/components/JsonLd';
-import { SEO, languagesOf, pageMetadata, toolListLd } from '@/lib/seo';
+import { pageMetadata, toolListLd } from '@/lib/seo';
 
-export const metadata = pageMetadata('/tools', SEO['/tools'], { languages: languagesOf('/tools') });
+export const metadata = pageMetadata('/tools', 'nl');
 
 export default function AllTools() {
-  return <JsonLd data={toolListLd()} />;
+  return <JsonLd data={toolListLd('nl')} />;
 }

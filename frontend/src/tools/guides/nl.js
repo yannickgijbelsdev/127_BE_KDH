@@ -600,4 +600,168 @@ export const NL = {
       ['Welke poorten zet ik nooit open naar het internet?', 'Poorten van databanken zoals 3306, 5432, 6379 en 27017, en liever ook 3389 (RDP) en 445 (SMB). Gebruik daarvoor een VPN.'],
     ],
   },
+  'week-number': {
+    title: 'Welke week is het? Weeknummers van dit jaar',
+    how: ['Bovenaan staat het weeknummer van vandaag.', 'Kies een datum om het weeknummer daarvan te zien.', 'Blader door de jaren voor een lijst met alle weken.'],
+    faq: [
+      ['Heeft een jaar 52 of 53 weken?', 'Meestal 52. Een jaar dat op een donderdag begint, heeft er 53, en een schrikkeljaar dat op woensdag begint ook. 2026 is zo’n jaar.'],
+      ['Waarom valt 1 januari soms in week 53?', 'Week 1 is de week met de eerste donderdag van het jaar. Valt 1 januari op vrijdag, zaterdag of zondag, dan hoort hij nog bij de laatste week van het vorige jaar.'],
+      ['Waarom toont mijn agenda een ander nummer?', 'In de Verenigde Staten begint een week op zondag en is week 1 altijd de week van 1 januari. Stel je agenda in op de Europese of ISO-telling.'],
+    ],
+  },
+  'public-holidays': {
+    title: 'Feestdagen en brugdagen in België en Nederland',
+    how: ['Kies België of Nederland.', 'Kies het jaar.', 'Bekijk bij welke feestdag je met één vrije dag een lang weekend krijgt.'],
+    faq: [
+      ['Hoeveel wettelijke feestdagen heeft België?', 'Tien. Valt er een op een zondag of op een andere dag waarop je niet werkt, dan heb je als werknemer recht op een vervangende dag.'],
+      ['Heeft iedereen in Nederland vrij op Bevrijdingsdag?', 'Nee, dat hangt af van je cao of werkgever. Veel mensen hebben alleen in een lustrumjaar vrij, zoals in 2025 en 2030.'],
+      ['Waarom verschuift Pasen elk jaar?', 'Pasen valt op de eerste zondag na de eerste volle maan in de lente. Hemelvaart en Pinksteren schuiven mee.'],
+    ],
+  },
+  'countdown': {
+    title: 'Aftellen naar een datum: hoeveel dagen nog?',
+    how: ['Vul in waar je naar aftelt.', 'Kies de datum en het uur.', 'Kopieer de link en stuur hem naar wie meeviert.'],
+    faq: [
+      ['Ziet iedereen dezelfde afteller?', 'Ja, wie je link opent, ziet jouw naam en datum. De tijd is die van het toestel van de kijker.'],
+      ['Waar wordt mijn afteller bewaard?', 'In de link zelf. Er staat niets op onze server, dus bewaar de link.'],
+    ],
+  },
+  'unit-converter': {
+    title: 'Eenheden omrekenen: cm naar inch, cups naar ml en meer',
+    how: ['Kies wat je wilt omrekenen, zoals gewicht of temperatuur.', 'Vul een waarde in en kies van en naar.', 'Lees het resultaat. Met Wissel om draai je de richting om.'],
+    faq: [
+      ['Hoeveel ml is een Amerikaanse cup?', 'Ongeveer 237 ml. In recepten rondt men vaak af naar 240 ml.'],
+      ['Hoe reken ik oventemperaturen om?', '350 °F is ongeveer 177 °C, 400 °F is ongeveer 204 °C. Afronden op vijf graden is prima.'],
+      ['Is een Amerikaans pond hetzelfde als een pond bij de slager?', 'Nee. Een Amerikaans pond is 454 gram. Bij ons is een pond gewoon 500 gram.'],
+    ],
+  },
+  'shopping-list': {
+    title: 'Boodschappenlijst maken en delen, zonder account',
+    how: ['Typ wat je nodig hebt. Met komma’s voeg je meer dingen tegelijk toe.', 'Kopieer de link en open hem op je telefoon.', 'Vink in de winkel af wat je hebt.'],
+    faq: [
+      ['Kunnen we samen aan één lijst werken?', 'Niet tegelijk. Wie je link opent, krijgt een eigen kopie. Stuur na een wijziging de nieuwe link.'],
+      ['Waar staat mijn lijst?', 'In het adres van de pagina. Bewaar dat als bladwijzer, dan vind je de lijst terug.'],
+    ],
+  },
+  'recipe-scaler': {
+    title: 'Recept omrekenen naar meer of minder personen',
+    how: ['Vul in voor hoeveel personen het recept is en voor hoeveel jij kookt.', 'Plak de ingrediënten, één per regel.', 'Kopieer de nieuwe hoeveelheden.'],
+    faq: [
+      ['Hoe reken ik een taart om naar een andere vorm?', 'Vergelijk de oppervlakte van de vormen. Van 20 naar 26 cm doorsnede heb je ongeveer 1,7 keer zoveel deeg nodig.'],
+      ['Moet ik de baktijd ook verdubbelen?', 'Nee. Een groter gerecht heeft wel meer tijd nodig, maar niet dubbel. Prik erin en kijk.'],
+      ['Wat doe ik met een half ei?', 'Klop het ei los en gebruik de helft, ongeveer 25 gram. Bij grote hoeveelheden mag je gewoon afronden.'],
+    ],
+  },
+  'time-zones': {
+    title: 'Tijdverschil berekenen: hoe laat is het daar?',
+    how: ['Kies de stad en het uur waarvan je vertrekt.', 'Bekijk hoe laat het dan elders is.', 'Voeg steden toe die je nodig hebt.'],
+    faq: [
+      ['Hoeveel uur verschil is er met New York?', 'Meestal zes uur: het is daar vroeger. In maart en rond eind oktober is het enkele weken vijf uur, omdat de klok er op andere dagen verspringt.'],
+      ['Hoe plan ik een videogesprek met drie werelddelen?', 'Kijk naar kantooruren, wakker en nacht bij elke stad en schuif met het uur tot niemand in de nacht zit.'],
+    ],
+  },
+  'sleep-calculator': {
+    title: 'Hoe laat moet ik gaan slapen? Bereken het',
+    how: ['Kies of je weet wanneer je opstaat of wanneer je gaat slapen.', 'Vul het uur in.', 'Kies een van de vier tijden.'],
+    faq: [
+      ['Waarom rekenen in blokken van 90 minuten?', 'Je slaapt in cycli van licht naar diep en terug. Veel mensen worden makkelijker wakker aan het einde van een cyclus. Hoe lang die duurt, verschilt per persoon en per nacht.'],
+      ['Hoeveel uur slaap heb ik nodig?', 'De meeste volwassenen 7 tot 9 uur, tieners 8 tot 10. Slaap je lang slecht, praat dan met je huisarts.'],
+    ],
+  },
+  'read-aloud': {
+    title: 'Tekst laten voorlezen, gratis en zonder app',
+    how: ['Plak een tekst.', 'Kies een stem en een tempo.', 'Klik op Lees voor.'],
+    faq: [
+      ['Waarom klinkt de stem Engels?', 'Dan staat er geen Nederlandse stem op je toestel. Voeg er een toe in de instellingen, bij spraak of taal. Op Windows heet dat Spraak, op een Mac Gesproken inhoud.'],
+      ['Kan ik het geluid als MP3 bewaren?', 'Nee. De browser speelt de stem alleen af.'],
+      ['Waarvoor is dit handig?', 'Om je eigen tekst na te lezen. Je hoort een vergeten woord sneller dan je het ziet. En natuurlijk als lezen lastig is.'],
+    ],
+  },
+  'score-keeper': {
+    title: 'Scorebord online: punten bijhouden bij een spel',
+    how: ['Vul de namen van de spelers of ploegen in.', 'Kies hoeveel punten je per keer telt.', 'Tik op + of −. Wie voorop staat, krijgt een gele rand.'],
+    faq: [
+      ['Ben ik de stand kwijt als ik ververs?', 'Nee, ze zit in het adres van de pagina.'],
+      ['Hoe geef ik iemand 25 punten?', 'Typ 25 in het vakje naast de knoppen en tik op +.'],
+    ],
+  },
+  'bill-split': {
+    title: 'Kosten delen met vrienden: wie betaalt wat?',
+    how: ['Vul in wie er meedoet.', 'Zet elke kost erbij en wie ze betaalde.', 'Onderaan lees je wie aan wie moet betalen.'],
+    faq: [
+      ['Hoe worden de kosten verdeeld?', 'Iedereen draagt evenveel bij. Daarna zoeken we met weinig overschrijvingen hoe het weer klopt.'],
+      ['Wat als iemand niet meedeed aan een deel?', 'Maak daar een aparte berekening voor, met alleen de mensen die erbij waren.'],
+      ['Zien jullie onze uitgaven?', 'Nee. Alles wordt in je browser berekend. In een gedeelde link zitten de namen en bedragen wel, dus stuur die alleen naar je groep.'],
+    ],
+  },
+  'discount-calculator': {
+    title: 'Korting berekenen: wat betaal je nog?',
+    how: ['Vul de prijs en de korting in.', 'Zet er een extra korting bij als die er is.', 'Of kies Hoeveel korting het is en vul de oude en de nieuwe prijs in.'],
+    faq: [
+      ['Is 50% en dan nog 20% samen 70%?', 'Nee, het is 60%. De tweede korting gaat af van de prijs die al verlaagd is.'],
+      ['Hoeveel korting is het tweede artikel aan halve prijs?', 'Koop je er twee van dezelfde prijs, dan is dat 25% op het geheel.'],
+    ],
+  },
+  'fuel-cost': {
+    title: 'Ritkosten berekenen: benzine, diesel of elektrisch',
+    how: ['Kies je soort auto en of je ook terugrijdt.', 'Vul de afstand, je verbruik en de prijs in.', 'Lees wat de rit kost, ook per persoon.'],
+    faq: [
+      ['Waar vind ik mijn verbruik?', 'Op de boordcomputer. Of deel de liters van een volle tank door de kilometers die je ermee reed en doe dat maal 100.'],
+      ['Is dit wat ik aan een carpooler mag vragen?', 'Dit is alleen de brandstof. Een auto kost meer door slijtage, onderhoud en verzekering. Spreek op voorhand af wat jullie delen.'],
+    ],
+  },
+  'energy-cost': {
+    title: 'Stroomverbruik berekenen: wat kost een toestel?',
+    how: ['Kies een voorbeeld of vul het vermogen in watt in.', 'Vul in hoeveel uur per dag het aan staat.', 'Vul je eigen prijs per kWh in en lees de kosten.'],
+    faq: [
+      ['Waar vind ik hoeveel watt een toestel gebruikt?', 'Op het plaatje aan de achterkant of onderkant, met een W erachter. Dat is het maximum. Toestellen die af- en aanslaan, zoals een koelkast, gebruiken gemiddeld minder.'],
+      ['Hoe reken ik watt om naar kWh?', 'Watt maal uren, gedeeld door 1000. Een verwarming van 2000 W die drie uur draait, gebruikt 6 kWh.'],
+    ],
+  },
+  'loan-calculator': {
+    title: 'Lening berekenen: maandbedrag en rente',
+    how: ['Vul het bedrag, de rente en het aantal jaar in.', 'Kies de soort rente die je bank gebruikt.', 'Vergelijk het maandbedrag en de totale rente bij een kortere of langere looptijd.'],
+    faq: [
+      ['Wat is het verschil tussen effectieve en nominale rente?', 'Belgische banken geven de rente over een heel jaar, waarin het effect van maandelijks betalen al zit. Nederlandse hypotheekrentes deel je gewoon door twaalf. Bij hetzelfde percentage scheelt dat een paar euro per maand.'],
+      ['Is een langere lening goedkoper?', 'Per maand wel, in totaal niet. Je betaalt langer rente, en die loopt flink op.'],
+      ['Kan ik hiermee zien hoeveel ik mag lenen?', 'Nee. Dat hangt af van je inkomen, je andere leningen en je eigen inbreng. Vraag dat aan je bank.'],
+    ],
+  },
+  'speed-test': {
+    title: 'Speedtest: hoe snel is je internet?',
+    how: ['Stop downloads en films op andere toestellen.', 'Klik op Start de speedtest en wacht tot hij klaar is.', 'Test ook eens met een kabel of vlak bij je router, en vergelijk.'],
+    faq: [
+      ['Waarom haal ik niet de snelheid van mijn abonnement?', 'Meestal ligt het aan de wifi: muren, afstand en een oud toestel kosten veel. Test met een netwerkkabel. Is het dan nog traag, neem dan contact op met je provider.'],
+      ['Wat is een goede snelheid?', 'Voor één 4K-film is ongeveer 25 Mbps genoeg. Met een gezin is 100 Mbps comfortabel. Voor videobellen en grote bestanden versturen telt ook de upload.'],
+      ['Wat is ping?', 'De tijd die een klein bericht nodig heeft om heen en terug te gaan. Onder 50 ms is prima voor games en videobellen.'],
+      ['Waarom geeft een andere speedtest een ander cijfer?', 'Elke test meet naar een andere server en op een ander moment. Doe er een paar en kijk naar het gemiddelde.'],
+    ],
+  },
+  'jpg-to-pdf': {
+    title: 'Foto naar PDF: zet JPG of PNG om naar één PDF',
+    how: ['Kies een of meer foto’s.', 'Kies A4 of het formaat van de foto.', 'Klik op Maak een PDF en download hem.'],
+    faq: [
+      ['In welke volgorde komen de foto’s?', 'In de volgorde waarin je toestel ze doorgeeft. Kloppen ze niet, geef de bestanden dan namen als 1, 2 en 3.'],
+      ['Kan ik zo een document inscannen?', 'Ja. Leg het blad plat bij goed licht, neem een foto van recht erboven en zet die om. Tekst zoeken in de PDF kan dan niet.'],
+      ['Werkt het met foto’s van een iPhone?', 'JPG-foto’s altijd. HEIC werkt alleen in Safari. Kies anders bij de camera-instellingen voor Meest compatibel.'],
+    ],
+  },
+  'pdf-split': {
+    title: 'PDF splitsen of pagina’s eruit halen',
+    how: ['Kies je PDF.', 'Typ de pagina’s die je wilt, zoals 1-3, 5, of kies elke pagina apart.', 'Klik op Splits PDF en download het resultaat.'],
+    faq: [
+      ['Hoe verwijder ik één pagina?', 'Typ alle pagina’s behalve die ene. Wil je pagina 4 van 10 weg, typ dan 1-3, 5-10.'],
+      ['Kan ik de volgorde veranderen?', 'Ja. De pagina’s komen in de volgorde die jij typt, dus 3, 1, 2 mag ook.'],
+      ['Wordt mijn PDF geüpload?', 'Nee, het splitsen gebeurt op je eigen toestel.'],
+    ],
+  },
+  'image-resize': {
+    title: 'Foto bijsnijden en het formaat aanpassen',
+    how: ['Kies een foto.', 'Kies een formaat, of vul zelf de pixels in.', 'Klik op Pas formaat aan en download de foto.'],
+    faq: [
+      ['Wordt een kleine foto scherper als ik hem vergroot?', 'Nee. Er komen pixels bij, maar geen details. Vertrek liever van de grootste versie die je hebt.'],
+      ['Welk stuk blijft over bij het bijsnijden?', 'Het midden. Van de langste kant valt er aan twee zijden evenveel weg.'],
+      ['Welk formaat kies ik voor Instagram?', '1080 × 1350 voor een staande post, 1080 × 1080 voor een vierkante en 1080 × 1920 voor een story.'],
+    ],
+  },
 };

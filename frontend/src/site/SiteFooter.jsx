@@ -29,10 +29,10 @@ const SiteFooter = ({ onSuggest }) => {
       <div className="k-wrap k-ftr-big" aria-hidden="true"><img src="/img/127-on-light.svg" alt="" draggable="false" /></div>
       <div className="k-wrap k-ftr-legal">
         <span>© {new Date().getFullYear()} Koodh</span>
-        <Link href="/privacy" data-testid="footer-privacy-link">{t('Privacy policy', 'Privacybeleid')}</Link>
-        <Link href="/terms" data-testid="footer-terms-link">{t('Terms', 'Voorwaarden')}</Link>
+        <Link href={localPath(lang, '/privacy')} data-testid="footer-privacy-link">{t('Privacy policy', 'Privacybeleid')}</Link>
+        <Link href={localPath(lang, '/terms')} data-testid="footer-terms-link">{t('Terms', 'Voorwaarden')}</Link>
         <button type="button" onClick={openCookieSettings} data-testid="footer-cookie-settings">{t('Cookie settings', 'Cookie-instellingen')}</button>
-        <a className="k-by" href="https://koodh.com" target="_blank" rel="noopener noreferrer" data-testid="footer-koodh-family">A website of the <img src="/img/koodh-wordmark.svg" alt="Koodh" width="282" height="76" /> family</a>
+        <a className="k-by" href="https://koodh.com" target="_blank" rel="noopener noreferrer" data-testid="footer-koodh-family">{t('A website of the', 'Een website van de')} <img src="/img/koodh-wordmark.svg" alt="Koodh" width="282" height="76" /> {t('family', 'familie')}</a>
       </div>
     </footer>
   );

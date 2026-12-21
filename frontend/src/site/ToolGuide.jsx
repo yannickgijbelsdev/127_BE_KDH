@@ -5,7 +5,7 @@ import { NL } from '@/tools/guides/nl';
 import { relatedTools, toolHref, toolText } from '@/tools/registry';
 
 /** The short manual under a tool: steps, questions and related tools. Plain HTML, so search engines read it too. */
-const ToolGuide = ({ tool, lang = 'en' }) => {
+const ToolGuide = ({ tool, lang }) => {
   const t = (en, nl) => (lang === 'nl' ? nl : en);
   const guide = (lang === 'nl' ? NL : EN)[tool.id];
   return (
@@ -30,7 +30,7 @@ const ToolGuide = ({ tool, lang = 'en' }) => {
       <nav aria-labelledby="k-related" className="k-related">
         <h2 id="k-related">{t('Also handy', 'Ook handig')}</h2>
         <ul>
-          {relatedTools(tool, lang).map((x) => (
+          {relatedTools(tool).map((x) => (
             <li key={x.id}><Link href={toolHref(x, lang)} prefetch={false}>{toolText(x, lang).name}</Link></li>
           ))}
         </ul>

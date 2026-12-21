@@ -5,16 +5,10 @@ export const dynamic = 'force-static';
 
 const both = (path) => {
   const { en, nl } = languagesOf(path);
-  const alternates = { languages: { en: ORIGIN + en, nl: ORIGIN + nl } };
-  return [{ url: ORIGIN + en, alternates }, { url: ORIGIN + nl, alternates }];
+  const alternates = { languages: { nl: ORIGIN + nl, en: ORIGIN + en } };
+  return [{ url: ORIGIN + nl, alternates }, { url: ORIGIN + en, alternates }];
 };
 
 export default function sitemap() {
-  return [
-    ...both('/'),
-    ...both('/tools'),
-    ...TOOLS.flatMap((t) => (t.nl ? both(`/tools/${t.id}`) : [{ url: `${ORIGIN}/tools/${t.id}/` }])),
-    { url: `${ORIGIN}/privacy/` },
-    { url: `${ORIGIN}/terms/` },
-  ];
+  return ['/', '/tools', ...TOOLS.map((t) => `/tools/${t.id}`), '/privacy', '/terms'].flatMap(both);
 }

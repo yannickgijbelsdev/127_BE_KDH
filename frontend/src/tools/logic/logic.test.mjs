@@ -7,6 +7,13 @@ import { addDays, daysBetween, isoWeek, parseDate, span, toInput, weekdaysBetwee
 import { cleanDomain, inspectDomain, joinTxt } from './domain.js';
 import { drawNames, makeTeams, readNames } from './draw.js';
 import { parseNumber } from './numbers.js';
+import { EN } from '../guides/en.js';
+import { NL } from '../guides/nl.js';
+import { TOOLS, getTool } from '../registry.js';
+import { convert } from './units.js';
+import { bridgeDay, holidays } from './holidays.js';
+import { momentIn, mondayOf, pageList, scaleRecipe, sleepTimes, weeksIn } from './daily.js';
+import { energyCost, loan, loanLeft, settle } from './household.js';
 
 test('numbers as people type them', () => {
   for (const [s, n] of [['1234.5', 1234.5], ['1234,5', 1234.5], ['1.234,50', 1234.5], ['1,234.50', 1234.5], ['€ 12', 12], ['-3', -3], ['1.234.567,8', 1234567.8]]) assert.equal(parseNumber(s), n, s);
@@ -98,4 +105,63 @@ test('CSV', () => {
   assert.deepEqual(parseCsv('a;b\n1,5;2'), [['a', 'b'], ['1,5', '2']]);
   assert.equal(csvCell('x, "y"'), '"x, ""y"""');
   assert.equal(csvCell(3), '3');
+});
+
+test('units', () => {
+  assert.equal(convert('length', 1, 'mi', 'km'), 1.609344);
+  assert.equal(convert('temperature', 100, 'c', 'f'), 212);
+  assert.equal(convert('temperature', 350, 'f', 'c').toFixed(1), '176.7');
+  assert.equal(convert('volume', 1, 'l', 'dl'), 10);
+  assert.equal(convert('speed', 100, 'kmh', 'mph').toFixed(2), '62.14');
+});
+
+test('holidays', () => {
+  const on = (c, y, name) => holidays(c, y).find((h) => h[2] === name)[0].toISOString().slice(0, 10);
+  assert.equal(on('be', 2027, 'Paasmaandag'), '2027-03-29');
+  assert.equal(on('be', 2026, 'Onze-Lieve-Heer-Hemelvaart'), '2026-05-14');
+  assert.equal(on('nl', 2024, 'Eerste paasdag'), '2024-03-31');
+  assert.equal(on('nl', 2025, 'Koningsdag'), '2025-04-26'); // the 27th was a Sunday
+  assert.equal(on('nl', 2038, 'Eerste paasdag'), '2038-04-25');
+  assert.equal(holidays('be', 2027).length, 10);
+  assert.equal(bridgeDay(new Date('2027-05-06')).toISOString().slice(0, 10), '2027-05-07');
+  assert.equal(bridgeDay(new Date('2027-03-29')), null);
+});
+
+test('weeks and time zones', () => {
+  assert.equal(mondayOf(2027, 1).toISOString().slice(0, 10), '2027-01-04');
+  assert.equal(mondayOf(2026, 53).toISOString().slice(0, 10), '2026-12-28');
+  assert.deepEqual([2026, 2027].map(weeksIn), [53, 52]);
+  assert.equal(new Date(momentIn('America/New_York', '2026-12-21T20:00')).toISOString(), '2026-12-22T01:00:00.000Z');
+  assert.equal(new Date(momentIn('Asia/Kolkata', '2026-07-01T12:00')).toISOString(), '2026-07-01T06:30:00.000Z');
+  assert.equal(new Date(momentIn('Europe/Brussels', '2027-03-28T03:30')).toISOString(), '2027-03-28T01:30:00.000Z');
+});
+
+test('recipe, sleep and pages', () => {
+  const show = (n) => String(Math.round(n * 100) / 100);
+  assert.equal(scaleRecipe('200 g flour\n1 1/2 cup milk\n½ onion\n2-3 eggs\n1 tin (400 g)\n- 0,5 l water\nsalt', 2, show), '400 g flour\n3 cup milk\n1 onion\n4-6 eggs\n2 tin (400 g)\n- 1 l water\nsalt');
+  assert.equal(sleepTimes('wake', 7 * 60)[1].at, 23 * 60 + 15);
+  assert.equal(sleepTimes('bed', 23 * 60)[1].at, 6 * 60 + 45);
+  assert.deepEqual(pageList('1-3, 5', 6), [0, 1, 2, 4]);
+  assert.deepEqual(pageList('5-', 6), [4, 5]);
+  assert.equal(pageList('7', 6), null);
+  assert.equal(pageList('a', 6), null);
+});
+
+test('shared costs, loan and energy', () => {
+  const r = settle(['a', 'b', 'c'], [{ by: 0, cents: 10000 }, { by: 1, cents: 1 }]);
+  assert.equal(r.balance.reduce((x, y) => x + y, 0), 0);
+  assert.deepEqual(settle(['a', 'b'], [{ by: 0, cents: 3000 }]).payments, [{ from: 1, to: 0, cents: 1500 }]);
+  assert.deepEqual(settle(['a', 'b'], []).payments, []);
+  assert.equal(loan(200000, 3, 240, 'nominal').monthly.toFixed(2), '1109.20');
+  assert.equal(loan(1200, 0, 12, 'nominal').monthly, 100);
+  assert.ok(loan(200000, 3, 240, 'effective').monthly < 1109.2);
+  assert.ok(Math.abs(loanLeft(200000, 3, 240, 'effective', 240)) < 0.01);
+  assert.equal(energyCost(2000, 1, 365, 0.35).cost.toFixed(2), '255.50');
+});
+
+test('every tool has a page in both languages', () => {
+  for (const { id, nl, related = [] } of TOOLS) {
+    assert.ok(nl && EN[id] && NL[id], id);
+    for (const r of related) assert.ok(getTool(r), `${id}: ${r}`);
+  }
 });

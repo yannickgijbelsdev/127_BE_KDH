@@ -1,21 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePath } from '@/lib/usePath';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, Globe } from 'lucide-react';
 import { useLang, useT } from '../lib/i18n';
-import { localPath } from '../lib/lang';
+import { basePath, localPath } from '../lib/lang';
 import { CATEGORIES, TOOLS, categoryName, getTool, toolHref, toolText } from '../tools/registry';
 
 // Shown straight in the bar on wide screens; everything is in the Tools menu.
 const QUICK = ['qr-code', 'password-generator', 'pdf-merge', 'image-compressor'];
-
-/** The same page in the other language, or that language's homepage when there is none. */
-const otherLang = (lang, path) => {
-  if (lang === 'nl') return path.replace(/^\/nl/, '') || '/';
-  const id = path.match(/^\/tools\/([^/]+)$/)?.[1];
-  if (id) return getTool(id)?.nl ? `/nl${path}` : '/nl';
-  return path === '/tools' ? '/nl/tools' : '/nl';
-};
 
 /** The header is split like the 127 logo, and its Tools menu lists every tool by category. */
 const SiteHeader = ({ onSuggest }) => {
@@ -24,6 +16,9 @@ const SiteHeader = ({ onSuggest }) => {
   const lang = useLang();
   const t = useT();
   const ref = useRef(null);
+  // The page the language switch stays on, or the homepage when this page does not exist.
+  const base = basePath(pathname);
+  const page = ['/tools', '/privacy', '/terms'].includes(base) || getTool(base.replace('/tools/', '')) ? base : '/';
 
   useEffect(() => setOpen(false), [pathname]);
   useEffect(() => {
@@ -55,7 +50,12 @@ const SiteHeader = ({ onSuggest }) => {
               <Link key={x.id} className="k-quick" href={toolHref(x, lang)} aria-current={pathname === toolHref(x, lang) ? 'page' : undefined}>{toolText(x, lang).name}</Link>
             ))}
           </nav>
-          <Link href={otherLang(lang, pathname)} prefetch={false} className="k-lang" hrefLang={lang === 'nl' ? 'en' : 'nl'} lang={lang === 'nl' ? 'en' : 'nl'} aria-label={lang === 'nl' ? 'English' : 'Nederlands'} data-testid="lang-switch">{lang === 'nl' ? 'EN' : 'NL'}</Link>
+          <div className="k-lang" role="group" aria-label="Taal / Language">
+            <Globe className="k-ico" aria-hidden="true" />
+            {[['nl', 'Nederlands'], ['en', 'English']].map(([l, name]) => (
+              <Link key={l} href={localPath(l, page)} prefetch={false} hrefLang={l} lang={l} title={name} aria-label={name} aria-current={l === lang ? 'true' : undefined} data-testid={`lang-${l}`}>{l.toUpperCase()}</Link>
+            ))}
+          </div>
           <button type="button" className="k-hdr-btn" onClick={onSuggest} data-testid="suggest-tool-button" aria-label={t('Suggest a tool', 'Stel een tool voor')}><span className="k-long">{t('Suggest a tool', 'Stel een tool voor')}</span><span className="k-short">{t('Suggest', 'Voorstel')}</span></button>
         </div>
       </div>
