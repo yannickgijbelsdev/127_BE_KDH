@@ -1,0 +1,312 @@
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import {
+  ArrowLeft, ArrowRight, Braces, Code, FileText, Film, Globe, LayoutGrid, Lock,
+  Monitor, Network, Palette, Search, Star, Terminal, Type,
+} from 'lucide-react';
+import '@fontsource/poppins/400.css';
+import '@fontsource/poppins/500.css';
+import '@fontsource/poppins/600.css';
+import '@fontsource/poppins/700.css';
+import './site.css';
+import { CATEGORIES, TOOLS, getTool } from '../tools/registry';
+import { getFavorites, toggleFavorite } from '../utils/favorites';
+import { hasConsent } from '../utils/consent';
+import { logAction, logPageVisit } from '../utils/analytics';
+import ToolSuggestionModal from '../components/ToolSuggestionModal';
+import SiteHeader from './SiteHeader';
+import SiteFooter from './SiteFooter';
+
+const ICONS = {
+  Testers: Monitor,
+  Files: FileText,
+  Media: Film,
+  JSON: Braces,
+  'Security & Encoding': Lock,
+  Text: Type,
+  Formatter: Code,
+  Developer: Terminal,
+  Web: Globe,
+  Design: Palette,
+  Network,
+};
+const iconFor = (cat) => ICONS[cat] || LayoutGrid;
+const POPULAR = ['password-generator', 'json-yaml', 'pdf-merge', 'image-compressor', 'dns-lookup'];
+
+// Lower-case, without accents, so "jsón" still finds JSON.
+const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+/** Every word of the query must appear in the name, description, category or id. Name hits rank first. */
+const searchTools = (query) => {
+  const words = norm(query).split(/\s+/).filter(Boolean);
+  if (!words.length) return TOOLS;
+  return TOOLS
+    .map((t) => {
+      const name = norm(t.name);
+      const hay = `${name} ${norm(t.description)} ${norm(t.category)} ${t.id.replace(/-/g, ' ')}`;
+      if (!words.every((w) => hay.includes(w))) return null;
+      const score = words.reduce((s, w) => s + (name.startsWith(w) ? 3 : name.includes(w) ? 2 : 0), 0);
+      return { t, score };
+    })
+    .filter(Boolean)
+    .sort((a, b) => b.score - a.score)
+    .map((r) => r.t);
+};
+
+const ToolCard = ({ t, fav, onStar, current }) => {
+  const Icon = iconFor(t.category);
+  return (
+    <li>
+      <Link to={`/tools/${t.id}`} className="k-card" data-testid={`tool-card-${t.id}`} aria-current={current ? 'page' : undefined}>
+        <span className="k-card-ic" aria-hidden="true"><Icon className="k-ico" /></span>
+        <h3>{t.name}</h3>
+        <p>{t.description}</p>
+        <span className="k-cat">{t.category} <ArrowRight className="k-ico" aria-hidden="true" /></span>
+      </Link>
+      <button
+        type="button"
+        className={fav ? 'k-star on' : 'k-star'}
+        data-testid={`fav-toggle-${t.id}`}
+        aria-pressed={fav}
+        aria-label={fav ? `Remove ${t.name} from favorites` : `Add ${t.name} to favorites`}
+        title={hasConsent() ? (fav ? 'Remove from favorites' : 'Add to favorites') : 'Accept toolbox cookies to save favorites'}
+        onClick={() => onStar(t.id)}
+      >
+        <Star className="k-ico" style={{ fill: fav ? 'currentColor' : 'none' }} />
+      </button>
+    </li>
+  );
+};
+
+const ToolsHome = () => {
+  const { toolId } = useParams();
+  const tool = toolId ? getTool(toolId) : null;
+  const navigate = useNavigate();
+  const [query, setQuery] = useState(() => new URLSearchParams(window.location.search).get('q') || '');
+  const [cat, setCat] = useState('All');
+  const [favs, setFavs] = useState([]);
+  const [suggest, setSuggest] = useState(false);
+  const searchRef = useRef(null);
+  const toolsRef = useRef(null);
+
+  const refreshFavs = useCallback(() => setFavs(getFavorites()), []);
+  useEffect(() => {
+    refreshFavs();
+    window.addEventListener('favchange', refreshFavs);
+    window.addEventListener('consentchange', refreshFavs);
+    return () => {
+      window.removeEventListener('favchange', refreshFavs);
+      window.removeEventListener('consentchange', refreshFavs);
+    };
+  }, [refreshFavs]);
+  const onStar = (id) => { toggleFavorite(id); refreshFavs(); };
+
+  // A newly opened tool starts at the top of the page; /tools jumps to the list.
+  useEffect(() => {
+    if (toolId) {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+      logPageVisit(toolId, tool ? tool.name : 'Unknown tool');
+    } else {
+      logPageVisit('home', 'Home');
+      if (window.location.pathname === '/tools' && toolsRef.current) {
+        toolsRef.current.scrollIntoView({ behavior: 'auto' });
+      }
+    }
+  }, [toolId, tool]);
+
+  // "/" or Ctrl/Cmd+K focuses the search from anywhere on the page.
+  useEffect(() => {
+    const onKey = (e) => {
+      const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '') || document.activeElement?.isContentEditable;
+      if ((e.key === '/' && !typing) || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k')) {
+        e.preventDefault();
+        searchRef.current?.focus();
+        searchRef.current?.select();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  const q = query.trim();
+  const found = useMemo(() => searchTools(q), [q]);
+  const shown = cat === 'All' ? found : found.filter((t) => t.category === cat);
+  const counts = useMemo(() => {
+    const c = {};
+    found.forEach((t) => { c[t.category] = (c[t.category] || 0) + 1; });
+    return c;
+  }, [found]);
+
+  // Log searches once the visitor stops typing.
+  useEffect(() => {
+    if (!q) return undefined;
+    const timer = setTimeout(() => logAction('home', 'Home', 'search_query', { query: q, results_count: found.length }), 800);
+    return () => clearTimeout(timer);
+  }, [q, found.length]);
+
+  const onType = (value) => {
+    setQuery(value);
+    // On the homepage the results sit right under the hero; bring them up while typing on small screens.
+    if (!toolId && value && toolsRef.current && toolsRef.current.getBoundingClientRect().top > window.innerHeight * 0.85) {
+      toolsRef.current.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+  const onSearchKey = (e) => {
+    if (e.key === 'Enter' && q && shown.length) {
+      e.preventDefault();
+      navigate(`/tools/${shown[0].id}`);
+      setQuery('');
+    } else if (e.key === 'Escape') {
+      setQuery('');
+    }
+  };
+
+  const favTools = TOOLS.filter((t) => favs.includes(t.id));
+  const grouped = !q && cat === 'All';
+
+  const searchBox = (
+    <div className="k-search" role="search">
+      <Search className="k-ico" aria-hidden="true" />
+      <input
+        ref={searchRef}
+        type="search"
+        value={query}
+        onChange={(e) => onType(e.target.value)}
+        onKeyDown={onSearchKey}
+        placeholder={`Search ${TOOLS.length} tools…`}
+        aria-label="Search tools"
+        aria-controls="tool-list"
+        autoComplete="off"
+        spellCheck={false}
+        data-testid="toolbox-search"
+      />
+      {query
+        ? <button type="button" className="k-clear" onClick={() => { setQuery(''); searchRef.current?.focus(); }}>Clear</button>
+        : <kbd aria-hidden="true">/</kbd>}
+    </div>
+  );
+
+  return (
+    <div className="k-site">
+      <SiteHeader onSuggest={() => setSuggest(true)} />
+
+      <main>
+        {tool ? (
+          <section className="k-frame k-toolview" aria-labelledby="tool-title">
+            <div className="k-pattern" aria-hidden="true" />
+            <div className="k-toolview-in">
+              <Link to="/" className="k-back" data-testid="back-to-toolbox"><ArrowLeft className="k-ico" aria-hidden="true" /> All tools</Link>
+              <div>
+                <span className="k-tag">{tool.category}</span>
+                <h1 id="tool-title" data-testid="tool-title">{tool.name}</h1>
+                <p className="k-desc">{tool.description}</p>
+              </div>
+              <div className="k-toolbox">
+                <tool.Component key={tool.id} />
+              </div>
+            </div>
+          </section>
+        ) : toolId ? (
+          <section className="k-frame k-toolview">
+            <div className="k-pattern" aria-hidden="true" />
+            <div className="k-toolview-in k-notfound">
+              <h1>This tool does not exist</h1>
+              <p className="k-desc">It may have moved. Search below, or go back to all tools.</p>
+              <p style={{ marginTop: 24 }}><Link to="/" className="k-btn k-btn-light">All tools</Link></p>
+            </div>
+          </section>
+        ) : (
+          <section className="k-frame k-hero" aria-labelledby="hero-title">
+            <div className="k-pattern" aria-hidden="true" />
+            <div className="k-hero-copy">
+              <p className="k-kicker k-rise">Free online tools by Koodh. No account, no install, straight in your browser.</p>
+              <h1 id="hero-title" className="k-rise d1">Every tool you need. <em>On one page.</em></h1>
+              <div className="k-rise d2" style={{ width: '100%' }}>{searchBox}</div>
+              <p className="k-facts k-rise d3">
+                <span>{TOOLS.length} tools</span>
+                <span>{CATEGORIES.length} categories</span>
+                <span>Free, without signing up</span>
+              </p>
+            </div>
+            <aside className="k-pop k-rise d3" aria-label="Popular tools">
+              <p className="k-pop-h">Popular right now</p>
+              <ul>
+                {POPULAR.map(getTool).filter(Boolean).map((t) => {
+                  const Icon = iconFor(t.category);
+                  return (
+                    <li key={t.id}>
+                      <Link to={`/tools/${t.id}`}>
+                        <span className="k-pop-ic" aria-hidden="true"><Icon className="k-ico" /></span>
+                        {t.name}
+                        <ArrowRight className="k-ico k-pop-go" aria-hidden="true" />
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </aside>
+          </section>
+        )}
+
+        <section id="tools" ref={toolsRef} className="k-wrap k-tools" aria-labelledby="tools-title">
+          <div className="k-tools-head">
+            <h2 id="tools-title">{q ? `${shown.length} ${shown.length === 1 ? 'result' : 'results'} for "${q}"` : tool ? 'More tools' : 'All tools'}</h2>
+            {tool ? <div style={{ width: 'min(100%, 520px)' }}>{searchBox}</div> : <p>Pick a tool, or search for one above. Press / to search from anywhere.</p>}
+          </div>
+
+          <div className="k-chips" role="group" aria-label="Filter by category">
+            <button type="button" className="k-chip" aria-pressed={cat === 'All'} onClick={() => setCat('All')}>All <small>{found.length}</small></button>
+            {CATEGORIES.map((c) => {
+              const Icon = iconFor(c);
+              const n = counts[c] || 0;
+              if (!n && cat !== c) return null;
+              return (
+                <button type="button" key={c} className="k-chip" aria-pressed={cat === c} onClick={() => setCat(cat === c ? 'All' : c)}>
+                  <Icon className="k-ico" aria-hidden="true" /> {c} <small>{n}</small>
+                </button>
+              );
+            })}
+          </div>
+
+          <div id="tool-list" aria-live="polite">
+            {shown.length === 0 ? (
+              <div className="k-empty" data-testid="toolbox-no-results">
+                <strong>No tools found for "{q}"</strong>
+                Try another word, or tell us which tool you are missing.
+                <div><button type="button" className="k-btn" onClick={() => setSuggest(true)}>Suggest a tool</button></div>
+              </div>
+            ) : grouped ? (
+              <>
+                {favTools.length > 0 && (
+                  <div className="k-group" data-testid="favorites-section">
+                    <h3 className="k-group-h"><Star className="k-ico" style={{ fill: '#e6a700', color: '#e6a700' }} aria-hidden="true" /> Favorites</h3>
+                    <ul className="k-grid">{favTools.map((t) => <ToolCard key={t.id} t={t} fav onStar={onStar} current={t.id === toolId} />)}</ul>
+                  </div>
+                )}
+                {CATEGORIES.map((c) => {
+                  const items = TOOLS.filter((t) => t.category === c);
+                  if (!items.length) return null;
+                  return (
+                    <div className="k-group" key={c}>
+                      <h3 className="k-group-h">{c} <small>{items.length}</small></h3>
+                      <ul className="k-grid">{items.map((t) => <ToolCard key={t.id} t={t} fav={favs.includes(t.id)} onStar={onStar} current={t.id === toolId} />)}</ul>
+                    </div>
+                  );
+                })}
+              </>
+            ) : (
+              <ul className="k-grid" data-testid="toolbox-search-results">
+                {shown.map((t) => <ToolCard key={t.id} t={t} fav={favs.includes(t.id)} onStar={onStar} current={t.id === toolId} />)}
+              </ul>
+            )}
+          </div>
+        </section>
+      </main>
+
+      <SiteFooter onSuggest={() => setSuggest(true)} />
+      <ToolSuggestionModal isOpen={suggest} onClose={() => setSuggest(false)} />
+    </div>
+  );
+};
+
+export default ToolsHome;
