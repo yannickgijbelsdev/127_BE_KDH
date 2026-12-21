@@ -1,0 +1,174 @@
+/* 127, built like koodh.com (Poppins, a light page with white floating cards, rounded
+   frames) in the 127 colours: near-black #0b0f19, off-white #f7f9fd and the amber slash
+   from the logo. The slash leans 55.2 across for every 120 up (about 24.7 degrees);
+   buttons, the header and the hero shapes use that same lean. */
+.k-site {
+  --bg: #eef1f7;
+  --paper: #f7f9fd;
+  --ink: #0b0f19;
+  --soft: #5a6275;
+  --line: #e1e5ee;
+  --amber: #f59e0b;
+  --amber-hi: #ffb224;
+  --amber-text: #a85d00;
+  --amber-soft: #fff3dc;
+  --slash: #ffb224; /* the logo's amber, flat: no gradients anywhere */
+  --deep: #0b0f19;
+  --ease: cubic-bezier(.16, 1, .3, 1);
+  --r: 28px;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 16px/1.6 "Poppins", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+.k-site h1, .k-site h2 { font-weight: 600; letter-spacing: -.02em; line-height: 1.02; text-wrap: balance; }
+.k-site h3 { font-size: 17px; font-weight: 600; letter-spacing: -.015em; line-height: 1.3; }
+.k-site :focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
+.k-wrap { width: 100%; max-width: 1280px; margin-inline: auto; padding-inline: clamp(18px, 4vw, 40px); }
+.k-ico { width: 1em; height: 1em; flex: none; }
+
+/* Buttons. The slanted one is cut along the logo's slash. */
+.k-btn { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; padding: 6px 20px; border: 0; border-radius: 999px; background: var(--ink); color: #fff; font-weight: 600; font-size: 14px; text-decoration: none; cursor: pointer; transition: transform .5s var(--ease), background-color .25s, color .25s; }
+.k-btn:hover { transform: translateY(-2px); background: #232b40; }
+.k-btn:active { transform: scale(.97); }
+.k-btn-light { background: var(--paper); color: var(--ink); }
+.k-btn-light:hover { background: var(--amber-hi); }
+.k-btn-slash { border-radius: 0; padding-inline: 30px; background: var(--slash); color: var(--ink); clip-path: polygon(20px 0, 100% 0, calc(100% - 20px) 100%, 0 100%); }
+.k-btn-slash:hover { background: var(--amber-hi); color: var(--ink); }
+
+/* Header, split like the logo: two dark slanted parts with a narrow slanted gap between
+   them, the way the slash is set apart in the logo. Every edge has the slash's lean
+   (.46 of the height). */
+.k-hdr { position: fixed; z-index: 40; inset: 22px 22px auto; pointer-events: none; --h: 64px; --cut: calc(var(--h) * .46); --gap: 6px; }
+.k-hdr-in { pointer-events: auto; display: flex; align-items: stretch; height: var(--h); color: var(--paper); filter: drop-shadow(0 14px 22px rgba(0, 0, 0, .35)); }
+.k-hdr-part { display: flex; align-items: center; background: #1a2132; backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4); clip-path: polygon(var(--cut) 0, 100% 0, calc(100% - var(--cut)) 100%, 0 100%); }
+.k-hdr-left { flex: none; padding-inline: calc(var(--cut) + 4px) calc(var(--cut) + 22px); }
+.k-hdr-right { flex: 1; margin-left: calc(var(--gap) - var(--cut)); gap: 22px; padding-inline: calc(var(--cut) + 18px) calc(var(--cut) + 8px); }
+.k-logo { display: block; flex: none; }
+.k-logo img { height: 28px; width: auto; display: block; }
+.k-nav { display: flex; align-items: stretch; align-self: stretch; gap: 26px; margin-left: auto; font-size: 14px; font-weight: 500; }
+.k-nav > a { position: relative; display: flex; align-items: center; text-decoration: none; padding: 0 2px; opacity: .82; color: inherit; white-space: nowrap; }
+.k-nav > a:hover, .k-nav > a[aria-current="page"] { opacity: 1; }
+/* A short amber slash under the hovered or current link */
+.k-nav > a::after { content: ""; position: absolute; left: 50%; bottom: 12px; width: 18px; height: 4px; margin-left: -9px; background: var(--slash); clip-path: polygon(2px 0, 100% 0, calc(100% - 2px) 100%, 0 100%); transform: scaleX(0); transition: transform .4s var(--ease); }
+.k-nav > a:hover::after, .k-nav > a[aria-current="page"]::after { transform: scaleX(1); }
+.k-hdr-btn { flex: none; height: 40px; padding: 0 24px; border: 0; background: var(--paper); color: var(--ink); font: 600 14px "Poppins", system-ui, sans-serif; white-space: nowrap; cursor: pointer; clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%); transition: background .25s; }
+.k-hdr-btn:hover { background: var(--amber-hi); }
+@media (max-width: 720px) {
+  .k-hdr { inset: 18px 14px auto; --h: 56px; --gap: 5px; }
+  .k-nav > a.k-hide-s { display: none; }
+  .k-nav { gap: 14px; }
+  .k-hdr-left { padding-inline: calc(var(--cut) - 2px) calc(var(--cut) + 10px); }
+  .k-hdr-right { gap: 12px; padding-inline: calc(var(--cut) + 6px) calc(var(--cut) - 2px); }
+  .k-hdr-btn { height: 36px; padding: 0 16px; font-size: 13px; }
+}
+@media (max-width: 380px) { .k-nav { display: none; } }
+
+/* Rounded dark frames, lit by the slash */
+.k-frame { position: relative; isolation: isolate; margin: 12px; border-radius: var(--r); overflow: clip; color: var(--paper); background: var(--deep); }
+/* Hero, shaped like the logo: a dark block whose right edge leans like the slash, then a
+   gap, then the amber slash itself. Drawn as an SVG measured to the hero's size. */
+.k-hero.k-frame { background: none; overflow: visible; border-radius: 0; }
+@media (max-width: 759px) { .k-site .k-hero { padding-bottom: calc(var(--slant-h, 150px) + 16px); } }
+.k-shape { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.k-shape .dark { fill: var(--deep); }
+.k-shape .amber { fill: var(--slash); animation: k-in 1.2s var(--ease) .2s backwards; }
+@keyframes k-in { from { opacity: 0; transform: translateY(-24px); } }
+
+/* Hero */
+.k-hero { min-height: max(560px, 72svh); display: grid; grid-template-columns: 1fr auto; gap: 40px; align-items: end; padding: 120px clamp(22px, 4vw, 56px) clamp(26px, 4vw, 52px); }
+.k-hero-copy { display: grid; gap: 24px; justify-items: start; max-width: 940px; }
+.k-kicker { font-size: 15px; color: rgba(247, 249, 253, .82); max-width: 46ch; }
+.k-hero h1 { font-size: clamp(44px, 7vw, 104px); line-height: .98; letter-spacing: -.025em; }
+.k-hero h1 em { font-style: normal; color: var(--slash); }
+.k-rise { animation: k-rise 1s var(--ease) backwards; }
+.k-rise.d1 { animation-delay: .1s; } .k-rise.d2 { animation-delay: .22s; } .k-rise.d3 { animation-delay: .34s; }
+@keyframes k-rise { from { opacity: 0; transform: translateY(24px); } }
+@media (prefers-reduced-motion: reduce) { .k-rise, .k-shape .amber { animation: none; } }
+
+/* Search */
+.k-search { position: relative; width: min(100%, 720px); }
+.k-search input { width: 100%; height: 64px; padding: 0 120px 0 58px; border: 0; border-radius: 999px; background: var(--paper); color: var(--ink); font: 500 17px "Poppins", system-ui, sans-serif; box-shadow: 0 24px 50px -24px rgba(0, 0, 0, .55); outline: none; }
+.k-search input::placeholder { color: #8a91a3; }
+.k-search input:focus { box-shadow: 0 0 0 4px rgba(255, 178, 36, .55), 0 24px 50px -24px rgba(0, 0, 0, .55); }
+.k-tools-head .k-search input { background: #fff; box-shadow: 0 0 0 1px var(--line); }
+.k-tools-head .k-search input:focus { box-shadow: 0 0 0 4px rgba(255, 178, 36, .45); }
+.k-search .k-ico { position: absolute; left: 22px; top: 50%; transform: translateY(-50%); width: 22px; height: 22px; color: var(--amber); }
+.k-search kbd, .k-search .k-clear { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); }
+.k-search kbd { display: grid; place-items: center; min-width: 32px; height: 32px; padding: 0 10px; border-radius: 10px; background: var(--bg); color: var(--soft); font: 600 13px "Poppins", sans-serif; }
+.k-search .k-clear { height: 40px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--bg); color: var(--ink); font-weight: 600; font-size: 13px; cursor: pointer; }
+.k-search .k-clear:hover { background: var(--amber-hi); }
+.k-facts { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 14px; color: rgba(247, 249, 253, .82); }
+.k-facts span { display: inline-flex; align-items: center; gap: 8px; }
+.k-facts span::before { content: ""; width: 8px; height: 12px; background: var(--slash); clip-path: polygon(65.5% 0, 100% 0, 34.5% 100%, 0 100%); }
+
+/* Tools section */
+.k-tools { padding-block: clamp(48px, 7vw, 96px) clamp(64px, 9vw, 120px); scroll-margin-top: 80px; }
+.k-tools-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px 32px; }
+.k-tools-head h2 { font-size: clamp(34px, 4.2vw, 60px); }
+.k-tools-head p { color: var(--soft); max-width: 44ch; }
+.k-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 32px 0 28px; }
+.k-chip { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border: 1px solid transparent; border-radius: 999px; background: #fff; color: var(--ink); font: 500 14px "Poppins", sans-serif; cursor: pointer; transition: background-color .25s, color .25s, border-color .25s; }
+.k-chip small { font-size: 12px; color: var(--soft); }
+.k-chip:hover { border-color: var(--amber); }
+.k-chip[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.k-chip[aria-pressed="true"] small { color: var(--amber-hi); }
+.k-group + .k-group { margin-top: 44px; }
+.k-group-h { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; font-size: 20px; }
+.k-group-h small { font-size: 14px; font-weight: 500; color: var(--soft); }
+.k-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.k-grid > li { position: relative; }
+.k-card { position: relative; display: flex; flex-direction: column; gap: 8px; height: 100%; padding: 22px; border-radius: 22px; background: #fff; color: var(--ink); text-decoration: none; border: 1px solid transparent; transition: border-color .3s, transform .5s var(--ease), box-shadow .5s var(--ease); }
+.k-card:hover { border-color: var(--amber); transform: translateY(-3px); box-shadow: 0 24px 40px -28px rgba(11, 15, 25, .45); }
+.k-card[aria-current="page"] { border-color: var(--amber); box-shadow: inset 0 0 0 1px var(--amber); }
+.k-card-ic { display: grid; place-items: center; width: 40px; height: 40px; margin-bottom: 6px; border-radius: 12px; background: var(--ink); color: var(--paper); font-size: 18px; transition: background .3s, color .3s; }
+.k-card:hover .k-card-ic { background: var(--slash); color: var(--ink); }
+.k-card p { color: var(--soft); font-size: 14px; line-height: 1.5; }
+.k-card .k-cat { margin-top: auto; padding-top: 8px; display: inline-flex; align-items: center; gap: 6px; color: var(--amber-text); font-weight: 600; font-size: 13px; }
+.k-card .k-cat .k-ico { transition: transform .5s var(--ease); }
+.k-card:hover .k-cat .k-ico { transform: translateX(4px); }
+.k-star { position: absolute; top: 16px; right: 16px; display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 50%; background: none; color: #b8bfcf; cursor: pointer; }
+.k-star:hover { background: var(--bg); color: var(--ink); }
+.k-star.on { color: var(--amber); }
+.k-empty { padding: 48px 24px; border-radius: 22px; background: #fff; text-align: center; color: var(--soft); }
+.k-empty strong { display: block; color: var(--ink); font-size: 20px; margin-bottom: 6px; }
+.k-empty .k-btn { margin-top: 18px; }
+
+/* Open tool */
+.k-toolview { padding: 100px clamp(18px, 4vw, 56px) clamp(24px, 4vw, 48px); }
+.k-toolview-in { max-width: 960px; margin: 0 auto; }
+.k-back { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 18px; padding: 8px 16px 8px 12px; border-radius: 999px; background: rgba(247, 249, 253, .1); color: var(--paper); font-size: 14px; font-weight: 500; text-decoration: none; transition: background-color .25s; }
+.k-back:hover { background: rgba(247, 249, 253, .2); }
+.k-toolview h1 { font-size: clamp(32px, 4.4vw, 56px); }
+.k-toolview .k-desc { margin-top: 10px; color: rgba(247, 249, 253, .78); max-width: 60ch; }
+.k-toolview .k-tag { display: inline-block; margin-bottom: 14px; padding: 4px 14px 4px 16px; background: var(--slash); color: var(--ink); font-size: 13px; font-weight: 600; clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
+.k-toolbox { margin-top: 28px; padding: clamp(18px, 3vw, 32px); border-radius: 22px; background: rgba(5, 7, 13, .6); border: 1px solid rgba(247, 249, 253, .08); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; accent-color: var(--amber); }
+.k-notfound { padding: 40px 0; }
+
+/* Popular tools card, floating in the hero on wide screens */
+.k-pop { align-self: end; width: 320px; padding: 10px; border-radius: 22px; background: var(--paper); color: var(--ink); box-shadow: 0 30px 60px -24px rgba(0, 0, 0, .7); }
+.k-pop-h { padding: 10px 12px 6px; font-size: 13px; font-weight: 600; color: var(--soft); }
+.k-pop ul { list-style: none; margin: 0; padding: 0; }
+.k-pop a { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px; font-size: 14px; font-weight: 500; text-decoration: none; color: var(--ink); transition: background-color .25s; }
+.k-pop a:hover { background: var(--amber-soft); }
+.k-pop-ic { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; background: var(--ink); color: var(--paper); font-size: 15px; transition: background .25s, color .25s; }
+.k-pop a:hover .k-pop-ic { background: var(--slash); color: var(--ink); }
+.k-pop-go { margin-left: auto; color: var(--soft); }
+@media (max-width: 1080px) { .k-hero { grid-template-columns: 1fr; } .k-pop { display: none; } }
+@media (max-width: 600px) { .k-search kbd { display: none; } .k-search input { height: 58px; padding-right: 90px; font-size: 16px; } }
+
+/* Footer */
+.k-ftr { margin: 12px; padding: clamp(40px, 6vw, 72px) 0 28px; border-radius: var(--r); background: var(--paper); }
+.k-ftr-in { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 32px; }
+.k-ftr-tag { font-size: clamp(22px, 2.4vw, 30px); font-weight: 600; letter-spacing: -.02em; line-height: 1.2; max-width: 22ch; }
+.k-ftr ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; align-content: start; font-weight: 500; font-size: 15px; }
+.k-ftr a, .k-ftr button { color: var(--ink); text-decoration: none; background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }
+.k-ftr a:hover, .k-ftr button:hover { color: var(--amber-text); }
+.k-ftr-big { margin-top: clamp(36px, 6vw, 72px); }
+.k-ftr-big img { width: 100%; height: auto; display: block; }
+.k-ftr-legal { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; margin-top: 24px; font-size: 13px; color: var(--soft); }
+.k-by { display: inline-flex; align-items: center; gap: 8px; }
+.k-by img { height: 18px; width: auto; }
+@media (max-width: 760px) { .k-ftr-in { grid-template-columns: 1fr 1fr; } .k-ftr-in > div:first-child { grid-column: 1 / -1; } }

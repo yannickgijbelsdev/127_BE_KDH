@@ -1,9 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import './App.css';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
-import LandingPage from './components/LandingPage';
-import ToolboxHome from './tools/ToolboxHome';
-import ToolPage from './tools/ToolPage';
+import ToolsHome from './site/ToolsHome';
 import RouteSeo from './components/RouteSeo';
 import CookieBanner from './components/CookieBanner';
 import { PrivacyPolicy, Terms } from './pages/LegalPages';
@@ -140,9 +138,9 @@ function AppContent() {
       <RouteSeo />
       <CookieBanner />
       <Routes>
-        <Route path="/" element={<LandingPage />} />
-        <Route path="/tools" element={<ToolboxHome />} />
-        <Route path="/tools/:toolId" element={<ToolPage />} />
+        <Route path="/" element={<ToolsHome />} />
+        <Route path="/tools" element={<ToolsHome />} />
+        <Route path="/tools/:toolId" element={<ToolsHome />} />
         <Route path="/privacy" element={<PrivacyPolicy />} />
         <Route path="/terms" element={<Terms />} />
         <Route path="/dpd" element={<Navigate to="/tools/dead-pixel" replace />} />
