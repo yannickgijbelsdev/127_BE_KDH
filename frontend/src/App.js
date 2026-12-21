@@ -10,7 +10,6 @@ import AdminLogin from './components/admin/AdminLogin';
 import AdminSetup from './components/admin/AdminSetup';
 import AdminDashboard from './components/admin/AdminDashboard';
 import UserManagement from './components/admin/UserManagement';
-import ToolEditor from './components/admin/ToolEditor';
 import Analytics from './components/admin/Analytics';
 import FeedbackAdmin from './components/admin/FeedbackAdmin';
 import ToolSuggestionsAdmin from './components/admin/ToolSuggestionsAdmin';
@@ -164,14 +163,6 @@ function AppContent() {
           element={
             <ProtectedRoute>
               <UserManagement />
-            </ProtectedRoute>
-          } 
-        />
-        <Route 
-          path="/localhost/tool/:toolId" 
-          element={
-            <ProtectedRoute>
-              <ToolEditor />
             </ProtectedRoute>
           } 
         />

@@ -1,6 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Search, Printer, CheckCircle, Clock, Trash2, History, Plus, Laptop, Monitor, Apple, Smartphone, TabletSmartphone, X, CheckCircle2, AlertCircle } from 'lucide-react';
 
+const escapeHtml = (value) =>
+  String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
 const AutosoftDashboard = () => {
   const [barcode, setBarcode] = useState('');
   const [notification, setNotification] = useState(null); // { type: 'success'|'error'|'info', message: '' }
@@ -300,7 +303,7 @@ const AutosoftDashboard = () => {
     printWindow.document.write(`
       <html>
         <head>
-          <title>Autosoft Checklist - ${selectedDevice.barcode}</title>
+          <title>Autosoft Checklist - ${escapeHtml(selectedDevice.barcode)}</title>
           <style>
             @media print {
               @page { 
@@ -463,18 +466,18 @@ const AutosoftDashboard = () => {
             </div>
 
             <!-- Document Title -->
-            <div class="document-title">Checklist # ${selectedDevice.barcode}</div>
+            <div class="document-title">Checklist # ${escapeHtml(selectedDevice.barcode)}</div>
 
             <!-- Device Info Section -->
             <div style="background: #f0f8ff; padding: 15px; border-radius: 5px; margin: 20px 0; border-left: 4px solid #2596be;">
               ${selectedDevice.device_type ? `
-                <p style="margin: 5px 0;"><strong>Type:</strong> ${selectedDevice.device_type}</p>
+                <p style="margin: 5px 0;"><strong>Type:</strong> ${escapeHtml(selectedDevice.device_type)}</p>
               ` : ''}
               ${selectedDevice.serial_number ? `
-                <p style="margin: 5px 0;"><strong>${checklistToPrint.device_platform === 'iOS' || checklistToPrint.device_platform === 'Android' ? 'IMEI nummer' : 'Serienummer'}:</strong> ${selectedDevice.serial_number}</p>
+                <p style="margin: 5px 0;"><strong>${checklistToPrint.device_platform === 'iOS' || checklistToPrint.device_platform === 'Android' ? 'IMEI nummer' : 'Serienummer'}:</strong> ${escapeHtml(selectedDevice.serial_number)}</p>
               ` : ''}
               ${checklistToPrint.device_platform && checklistToPrint.os_version ? `
-                <p style="margin: 5px 0;"><strong>Platform:</strong> ${checklistToPrint.device_platform} - ${checklistToPrint.os_version}</p>
+                <p style="margin: 5px 0;"><strong>Platform:</strong> ${escapeHtml(checklistToPrint.device_platform)} - ${escapeHtml(checklistToPrint.os_version)}</p>
               ` : ''}
               <p style="margin: 5px 0;"><strong>Datum Controle:</strong> ${checkDate.toLocaleDateString('nl-NL', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</p>
               <p style="margin: 5px 0;"><strong>Status:</strong> Gecontroleerd</p>
@@ -497,9 +500,9 @@ const AutosoftDashboard = () => {
                 </tr>
                 ${checklistToPrint.device_platform && checklistToPrint.os_version ? `
                 <tr>
-                  <td>${checklistToPrint.device_platform} versie</td>
+                  <td>${escapeHtml(checklistToPrint.device_platform)} versie</td>
                   <td style="text-align: center;" class="status-ok">
-                    ${checklistToPrint.os_version}
+                    ${escapeHtml(checklistToPrint.os_version)}
                   </td>
                 </tr>
                 ` : ''}
@@ -530,7 +533,7 @@ const AutosoftDashboard = () => {
               <div style="margin: 20px 0;">
                 <h3 style="color: #000; font-size: 11pt; font-weight: bold; margin-bottom: 10px;">Accessoires:</h3>
                 ${checklistToPrint.has_bag ? '<p style="margin: 5px 0;">✓ Tas</p>' : ''}
-                ${checklistToPrint.other_accessories ? `<p style="margin: 5px 0;">• ${checklistToPrint.other_accessories}</p>` : ''}
+                ${checklistToPrint.other_accessories ? `<p style="margin: 5px 0;">• ${escapeHtml(checklistToPrint.other_accessories)}</p>` : ''}
               </div>
             ` : ''}
             
@@ -548,7 +551,7 @@ const AutosoftDashboard = () => {
             ${checklistToPrint.notes ? `
               <div class="notes-section">
                 <h3>Notities:</h3>
-                <p>${checklistToPrint.notes}</p>
+                <p>${escapeHtml(checklistToPrint.notes)}</p>
               </div>
             ` : ''}
 

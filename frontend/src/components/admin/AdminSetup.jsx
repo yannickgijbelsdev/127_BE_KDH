@@ -7,7 +7,8 @@ const AdminSetup = ({ onSetupComplete }) => {
     username: '',
     email: '',
     password: '',
-    confirmPassword: ''
+    confirmPassword: '',
+    setupToken: ''
   });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -23,8 +24,8 @@ const AdminSetup = ({ onSetupComplete }) => {
       return;
     }
 
-    if (formData.password.length < 8) {
-      setError('Wachtwoord moet minimaal 8 karakters zijn');
+    if (formData.password.length < 12) {
+      setError('Wachtwoord moet minimaal 12 karakters zijn');
       return;
     }
 
@@ -37,14 +38,15 @@ const AdminSetup = ({ onSetupComplete }) => {
         body: JSON.stringify({
           username: formData.username,
           email: formData.email,
-          password: formData.password
+          password: formData.password,
+          setup_token: formData.setupToken
         })
       });
 
       const data = await response.json();
 
       if (!response.ok) {
-        setError(data.detail || 'Setup mislukt');
+        setError(typeof data.detail === 'string' ? data.detail : 'Setup mislukt. Controleer je gegevens.');
         setLoading(false);
         return;
       }
@@ -126,7 +128,7 @@ const AdminSetup = ({ onSetupComplete }) => {
                 value={formData.password}
                 onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                 required
-                minLength="8"
+                minLength="12"
                 className="w-full bg-[#202124] text-[#e8eaed] px-4 py-3 rounded-lg border border-[#5f6368] focus:border-[#8ab4f8] focus:outline-none"
                 placeholder="••••••••"
               />
@@ -142,9 +144,23 @@ const AdminSetup = ({ onSetupComplete }) => {
                 value={formData.confirmPassword}
                 onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })}
                 required
-                minLength="8"
+                minLength="12"
                 className="w-full bg-[#202124] text-[#e8eaed] px-4 py-3 rounded-lg border border-[#5f6368] focus:border-[#8ab4f8] focus:outline-none"
                 placeholder="••••••••"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-[#9aa0a6] mb-2">
+                <Shield className="w-4 h-4 inline mr-2" />
+                Setup-code (ADMIN_SETUP_TOKEN op de server)
+              </label>
+              <input
+                type="password"
+                value={formData.setupToken}
+                onChange={(e) => setFormData({ ...formData, setupToken: e.target.value })}
+                required
+                className="w-full bg-[#202124] text-[#e8eaed] px-4 py-3 rounded-lg border border-[#5f6368] focus:border-[#8ab4f8] focus:outline-none"
               />
             </div>
 
