@@ -4,9 +4,11 @@ import Link from 'next/link';
 import { useRouter, useParams } from 'next/navigation';
 import {
   ArrowLeft, ArrowRight, Braces, Code, FileText, Film, Globe, LayoutGrid, Lock,
-  Monitor, Network, Palette, Search, Star, Terminal, Type,
+  CalendarDays, Check, Dices, Monitor, Network, Palette, Search, Share2, Star, Terminal, Type, Wallet,
 } from 'lucide-react';
-import { CATEGORIES, TOOLS, getTool } from '../tools/registry';
+import { useLang, useT } from '../lib/i18n';
+import { localPath } from '../lib/lang';
+import { CATEGORIES, POPULAR, TOOLS, categoryName, getTool, toolHref, toolText } from '../tools/registry';
 import { TOOL_COMPONENTS } from '../tools/toolComponents';
 import { usePath } from '../lib/usePath';
 import { getFavorites, toggleFavorite } from '../utils/favorites';
@@ -17,6 +19,9 @@ import SiteHeader from './SiteHeader';
 import SiteFooter from './SiteFooter';
 
 const ICONS = {
+  Everyday: CalendarDays,
+  Fun: Dices,
+  'Money & Business': Wallet,
   Testers: Monitor,
   Files: FileText,
   Media: Film,
@@ -30,19 +35,18 @@ const ICONS = {
   Network,
 };
 const iconFor = (cat) => ICONS[cat] || LayoutGrid;
-const POPULAR = ['password-generator', 'json-yaml', 'pdf-merge', 'image-compressor', 'dns-lookup'];
 
 // Lower-case, without accents, so "jsón" still finds JSON.
 const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
-/** Every word of the query must appear in the name, description, category or id. Name hits rank first. */
-const searchTools = (query) => {
+/** Every word of the query must appear in the name, description, category or id, in English or Dutch. Name hits rank first. */
+const searchTools = (query, lang) => {
   const words = norm(query).split(/\s+/).filter(Boolean);
   if (!words.length) return TOOLS;
   return TOOLS
     .map((t) => {
-      const name = norm(t.name);
-      const hay = `${name} ${norm(t.description)} ${norm(t.category)} ${t.id.replace(/-/g, ' ')}`;
+      const name = norm(toolText(t, lang).name);
+      const hay = norm([t.name, t.description, t.category, t.id.replace(/-/g, ' '), t.words, t.nl?.name, t.nl?.description, categoryName(t.category, 'nl')].join(' '));
       if (!words.every((w) => hay.includes(w))) return null;
       const score = words.reduce((s, w) => s + (name.startsWith(w) ? 3 : name.includes(w) ? 2 : 0), 0);
       return { t, score };
@@ -111,24 +115,27 @@ const HeroShape = () => {
   );
 };
 
-const ToolCard = ({ t, fav, onStar, current, consent }) => {
-  const Icon = iconFor(t.category);
+const ToolCard = ({ tool, fav, onStar, current, consent }) => {
+  const lang = useLang();
+  const t = useT();
+  const { name, description } = toolText(tool, lang);
+  const Icon = iconFor(tool.category);
   return (
     <li>
-      <Link href={`/tools/${t.id}`} prefetch={false} className="k-card" data-testid={`tool-card-${t.id}`} aria-current={current ? 'page' : undefined}>
+      <Link href={toolHref(tool, lang)} prefetch={false} className="k-card" data-testid={`tool-card-${tool.id}`} aria-current={current ? 'page' : undefined}>
         <span className="k-card-ic" aria-hidden="true"><Icon className="k-ico" /></span>
-        <h3>{t.name}</h3>
-        <p>{t.description}</p>
-        <span className="k-cat">{t.category} <ArrowRight className="k-ico" aria-hidden="true" /></span>
+        <h3>{name}</h3>
+        <p>{description}</p>
+        <span className="k-cat">{categoryName(tool.category, lang)}{lang === 'nl' && !tool.nl && ' (Engels)'} <ArrowRight className="k-ico" aria-hidden="true" /></span>
       </Link>
       <button
         type="button"
         className={fav ? 'k-star on' : 'k-star'}
-        data-testid={`fav-toggle-${t.id}`}
+        data-testid={`fav-toggle-${tool.id}`}
         aria-pressed={fav}
-        aria-label={fav ? `Remove ${t.name} from favorites` : `Add ${t.name} to favorites`}
-        title={consent ? (fav ? 'Remove from favorites' : 'Add to favorites') : 'Accept toolbox cookies to save favorites'}
-        onClick={() => onStar(t.id)}
+        aria-label={fav ? t(`Remove ${name} from favorites`, `${name} uit favorieten halen`) : t(`Add ${name} to favorites`, `${name} aan favorieten toevoegen`)}
+        title={consent ? (fav ? t('Remove from favorites', 'Uit favorieten halen') : t('Add to favorites', 'Aan favorieten toevoegen')) : t('Accept toolbox cookies to save favorites', 'Sta toolboxcookies toe om favorieten te bewaren')}
+        onClick={() => onStar(tool.id)}
       >
         <Star className="k-ico" style={{ fill: fav ? 'currentColor' : 'none' }} />
       </button>
@@ -136,7 +143,30 @@ const ToolCard = ({ t, fav, onStar, current, consent }) => {
   );
 };
 
-const ToolsHome = () => {
+/** Opens the phone's share menu; elsewhere it copies the address. */
+const ShareButton = ({ name }) => {
+  const t = useT();
+  const [copied, setCopied] = useState(false);
+  const share = async () => {
+    const url = window.location.origin + window.location.pathname;
+    if (navigator.share && window.matchMedia('(pointer: coarse)').matches) {
+      try { await navigator.share({ title: `${name} | 127`, url }); } catch { /* closed without sharing */ }
+      return;
+    }
+    try { await navigator.clipboard.writeText(url); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { window.prompt(t('Copy this link', 'Kopieer deze link'), url); }
+  };
+  return (
+    <button type="button" className="k-back k-share" onClick={share} data-testid="share-tool">
+      {copied ? <Check className="k-ico" aria-hidden="true" /> : <Share2 className="k-ico" aria-hidden="true" />}
+      <span aria-live="polite">{copied ? t('Link copied', 'Link gekopieerd') : t('Share this tool', 'Deel deze tool')}</span>
+    </button>
+  );
+};
+
+/** children: what the page itself adds under the open tool, such as its guide. */
+const ToolsHome = ({ children }) => {
+  const lang = useLang();
+  const t = useT();
   const { toolId } = useParams();
   const tool = toolId ? getTool(toolId) : null;
   const Tool = tool ? TOOL_COMPONENTS[tool.id] : null;
@@ -158,8 +188,9 @@ const ToolsHome = () => {
   }, []);
   // nginx answers an unknown address with the homepage, so the page itself tells visitors and search engines.
   useEffect(() => {
-    const known = toolId || pathname === '/' || pathname === '/tools';
-    setMissing(known ? null : pathname.startsWith('/tools/') ? 'tool' : 'page');
+    const path = pathname.replace(/^\/nl(?=\/|$)/, '') || '/';
+    const known = toolId || path === '/' || path === '/tools';
+    setMissing(known ? null : path.startsWith('/tools/') ? 'tool' : 'page');
   }, [toolId, pathname]);
 
   const refreshFavs = useCallback(() => { setFavs(getFavorites()); setConsent(hasConsent()); }, []);
@@ -181,7 +212,7 @@ const ToolsHome = () => {
       logPageVisit(toolId, tool ? tool.name : 'Unknown tool');
     } else {
       logPageVisit('home', 'Home');
-      if (pathname === '/tools' && toolsRef.current) {
+      if (pathname.endsWith('/tools') && toolsRef.current) {
         toolsRef.current.scrollIntoView({ behavior: 'auto' });
       }
     }
@@ -202,7 +233,7 @@ const ToolsHome = () => {
   }, []);
 
   const q = query.trim();
-  const found = useMemo(() => searchTools(q), [q]);
+  const found = useMemo(() => searchTools(q, lang), [q, lang]);
   const shown = cat === 'All' ? found : found.filter((t) => t.category === cat);
   const counts = useMemo(() => {
     const c = {};
@@ -227,7 +258,7 @@ const ToolsHome = () => {
   const onSearchKey = (e) => {
     if (e.key === 'Enter' && q && shown.length) {
       e.preventDefault();
-      router.push(`/tools/${shown[0].id}`);
+      router.push(toolHref(shown[0], lang));
       setQuery('');
     } else if (e.key === 'Escape') {
       setQuery('');
@@ -246,21 +277,21 @@ const ToolsHome = () => {
         value={query}
         onChange={(e) => onType(e.target.value)}
         onKeyDown={onSearchKey}
-        placeholder={`Search ${TOOLS.length} tools…`}
-        aria-label="Search tools"
+        placeholder={t(`Search ${TOOLS.length} tools…`, `Zoek in ${TOOLS.length} tools…`)}
+        aria-label={t('Search tools', 'Tools zoeken')}
         aria-controls="tool-list"
         autoComplete="off"
         spellCheck={false}
         data-testid="toolbox-search"
       />
       {query
-        ? <button type="button" className="k-clear" onClick={() => { setQuery(''); searchRef.current?.focus(); }}>Clear</button>
+        ? <button type="button" className="k-clear" onClick={() => { setQuery(''); searchRef.current?.focus(); }}>{t('Clear', 'Wissen')}</button>
         : <kbd aria-hidden="true">/</kbd>}
     </div>
   );
 
   return (
-    <div className="k-site">
+    <div className="k-site" lang={lang}>
       {missing && <meta name="robots" content="noindex" />}
       <SiteHeader onSuggest={() => setSuggest(true)} />
 
@@ -268,11 +299,14 @@ const ToolsHome = () => {
         {tool ? (
           <section className="k-frame k-toolview" aria-labelledby="tool-title">
             <div className="k-toolview-in">
-              <Link href="/" className="k-back" data-testid="back-to-toolbox"><ArrowLeft className="k-ico" aria-hidden="true" /> All tools</Link>
+              <div className="k-toolbar">
+                <Link href={localPath(lang, '/')} className="k-back" data-testid="back-to-toolbox"><ArrowLeft className="k-ico" aria-hidden="true" /> {t('All tools', 'Alle tools')}</Link>
+                <ShareButton key={tool.id} name={toolText(tool, lang).name} />
+              </div>
               <div>
-                <span className="k-tag">{tool.category}</span>
-                <h1 id="tool-title" data-testid="tool-title">{tool.name}</h1>
-                <p className="k-desc">{tool.description}</p>
+                <span className="k-tag">{categoryName(tool.category, lang)}</span>
+                <h1 id="tool-title" data-testid="tool-title">{toolText(tool, lang).name}</h1>
+                <p className="k-desc">{toolText(tool, lang).description}</p>
               </div>
               <div className="k-toolbox">
                 <Tool key={tool.id} />
@@ -282,33 +316,33 @@ const ToolsHome = () => {
         ) : missing ? (
           <section className="k-frame k-toolview">
             <div className="k-toolview-in k-notfound">
-              <h1>This {missing} does not exist</h1>
-              <p className="k-desc">It may have moved. Search below, or go back to all tools.</p>
-              <p style={{ marginTop: 24 }}><Link href="/" className="k-btn k-btn-light">All tools</Link></p>
+              <h1>{missing === 'tool' ? t('This tool does not exist', 'Deze tool bestaat niet') : t('This page does not exist', 'Deze pagina bestaat niet')}</h1>
+              <p className="k-desc">{t('It may have moved. Search below, or go back to all tools.', 'Misschien is ze verhuisd. Zoek hieronder of ga terug naar alle tools.')}</p>
+              <p style={{ marginTop: 24 }}><Link href={localPath(lang, '/')} className="k-btn k-btn-light">{t('All tools', 'Alle tools')}</Link></p>
             </div>
           </section>
         ) : (
           <section className="k-frame k-hero" aria-labelledby="hero-title">
             <HeroShape />
             <div className="k-hero-copy">
-              <h1 id="hero-title" className="k-rise d1">Every tool you need. <em>On one page.</em></h1>
+              <h1 id="hero-title" className="k-rise d1">{t('Every tool you need.', 'Elke tool die je nodig hebt.')} <em>{t('On one page.', 'Op één pagina.')}</em></h1>
               <div className="k-rise d2" style={{ width: '100%' }}>{searchBox}</div>
               <p className="k-facts k-rise d3">
                 <span>{TOOLS.length} tools</span>
-                <span>{CATEGORIES.length} categories</span>
-                <span>Free, without signing up</span>
+                <span>{t(`${CATEGORIES.length} categories`, `${CATEGORIES.length} categorieën`)}</span>
+                <span>{t('Free, without signing up', 'Gratis, zonder account')}</span>
               </p>
             </div>
-            <aside className="k-pop k-rise d3" aria-label="Popular tools">
-              <p className="k-pop-h">Popular right now</p>
+            <aside className="k-pop k-rise d3" aria-label={t('Popular tools', 'Populaire tools')}>
+              <p className="k-pop-h">{t('Popular right now', 'Nu populair')}</p>
               <ul>
-                {POPULAR.map(getTool).filter(Boolean).map((t) => {
-                  const Icon = iconFor(t.category);
+                {POPULAR.map(getTool).map((x) => {
+                  const Icon = iconFor(x.category);
                   return (
-                    <li key={t.id}>
-                      <Link href={`/tools/${t.id}`}>
+                    <li key={x.id}>
+                      <Link href={toolHref(x, lang)}>
                         <span className="k-pop-ic" aria-hidden="true"><Icon className="k-ico" /></span>
-                        {t.name}
+                        {toolText(x, lang).name}
                         <ArrowRight className="k-ico k-pop-go" aria-hidden="true" />
                       </Link>
                     </li>
@@ -319,21 +353,23 @@ const ToolsHome = () => {
           </section>
         )}
 
+        {children}
+
         <section id="tools" ref={toolsRef} className="k-wrap k-tools" aria-labelledby="tools-title">
           <div className="k-tools-head">
-            <h2 id="tools-title">{q ? `${shown.length} ${shown.length === 1 ? 'result' : 'results'} for "${q}"` : tool ? 'More tools' : 'All tools'}</h2>
-            {tool ? <div style={{ width: 'min(100%, 520px)' }}>{searchBox}</div> : <p>Pick a tool, or search for one above. Press / to search from anywhere.</p>}
+            <h2 id="tools-title">{q ? `${shown.length} ${shown.length === 1 ? t('result for', 'resultaat voor') : t('results for', 'resultaten voor')} "${q}"` : tool ? t('More tools', 'Meer tools') : t('All tools', 'Alle tools')}</h2>
+            {tool ? <div style={{ width: 'min(100%, 520px)' }}>{searchBox}</div> : <p>{t('Pick a tool, or search for one above. Press / to search from anywhere.', 'Kies een tool of zoek er hierboven een. Druk op / om overal te zoeken.')}</p>}
           </div>
 
-          <div className="k-chips" role="group" aria-label="Filter by category">
-            <button type="button" className="k-chip" aria-pressed={cat === 'All'} onClick={() => setCat('All')}>All <small>{found.length}</small></button>
+          <div className="k-chips" role="group" aria-label={t('Filter by category', 'Filter op categorie')}>
+            <button type="button" className="k-chip" aria-pressed={cat === 'All'} onClick={() => setCat('All')}>{t('All', 'Alles')} <small>{found.length}</small></button>
             {CATEGORIES.map((c) => {
               const Icon = iconFor(c);
               const n = counts[c] || 0;
               if (!n && cat !== c) return null;
               return (
                 <button type="button" key={c} className="k-chip" aria-pressed={cat === c} onClick={() => setCat(cat === c ? 'All' : c)}>
-                  <Icon className="k-ico" aria-hidden="true" /> {c} <small>{n}</small>
+                  <Icon className="k-ico" aria-hidden="true" /> {categoryName(c, lang)} <small>{n}</small>
                 </button>
               );
             })}
@@ -342,16 +378,16 @@ const ToolsHome = () => {
           <div id="tool-list" aria-live="polite">
             {shown.length === 0 ? (
               <div className="k-empty" data-testid="toolbox-no-results">
-                <strong>No tools found for "{q}"</strong>
-                Try another word, or tell us which tool you are missing.
-                <div><button type="button" className="k-btn" onClick={() => setSuggest(true)}>Suggest a tool</button></div>
+                <strong>{t('No tools found for', 'Geen tools gevonden voor')} "{q}"</strong>
+                {t('Try another word, or tell us which tool you are missing.', 'Probeer een ander woord, of laat ons weten welke tool je mist.')}
+                <div><button type="button" className="k-btn" onClick={() => setSuggest(true)}>{t('Suggest a tool', 'Stel een tool voor')}</button></div>
               </div>
             ) : grouped ? (
               <>
                 {favTools.length > 0 && (
                   <div className="k-group" data-testid="favorites-section">
-                    <h3 className="k-group-h"><Star className="k-ico" style={{ fill: '#e6a700', color: '#e6a700' }} aria-hidden="true" /> Favorites</h3>
-                    <ul className="k-grid">{favTools.map((t) => <ToolCard key={t.id} t={t} fav onStar={onStar} consent={consent} current={t.id === toolId} />)}</ul>
+                    <h3 className="k-group-h"><Star className="k-ico" style={{ fill: '#e6a700', color: '#e6a700' }} aria-hidden="true" /> {t('Favorites', 'Favorieten')}</h3>
+                    <ul className="k-grid">{favTools.map((x) => <ToolCard key={x.id} tool={x} fav onStar={onStar} consent={consent} current={x.id === toolId} />)}</ul>
                   </div>
                 )}
                 {CATEGORIES.map((c) => {
@@ -359,15 +395,15 @@ const ToolsHome = () => {
                   if (!items.length) return null;
                   return (
                     <div className="k-group" key={c}>
-                      <h3 className="k-group-h">{c} <small>{items.length}</small></h3>
-                      <ul className="k-grid">{items.map((t) => <ToolCard key={t.id} t={t} fav={favs.includes(t.id)} onStar={onStar} consent={consent} current={t.id === toolId} />)}</ul>
+                      <h3 className="k-group-h">{categoryName(c, lang)} <small>{items.length}</small></h3>
+                      <ul className="k-grid">{items.map((x) => <ToolCard key={x.id} tool={x} fav={favs.includes(x.id)} onStar={onStar} consent={consent} current={x.id === toolId} />)}</ul>
                     </div>
                   );
                 })}
               </>
             ) : (
               <ul className="k-grid" data-testid="toolbox-search-results">
-                {shown.map((t) => <ToolCard key={t.id} t={t} fav={favs.includes(t.id)} onStar={onStar} consent={consent} current={t.id === toolId} />)}
+                {shown.map((x) => <ToolCard key={x.id} tool={x} fav={favs.includes(x.id)} onStar={onStar} consent={consent} current={x.id === toolId} />)}
               </ul>
             )}
           </div>

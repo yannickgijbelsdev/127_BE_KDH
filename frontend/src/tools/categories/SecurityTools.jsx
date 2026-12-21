@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Field, TextArea, Input, Btn, Output, CopyBtn, Label, sub } from '../ui';
+import { useT } from '../../lib/i18n';
 
 const Wrap = ({ children }) => <div className="space-y-4">{children}</div>;
 const b64url = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -136,6 +137,7 @@ export const PasswordStrength = () => {
 };
 
 export const PasswordGeneratorTool = () => {
+  const t = useT();
   const [len, setLen] = useState(16);
   const [opts, setOpts] = useState({ upper: true, lower: true, num: true, sym: true });
   const [pw, setPw] = useState('');
@@ -149,13 +151,13 @@ export const PasswordGeneratorTool = () => {
   return (
     <div className="space-y-4">
       <div className="rounded-xl p-4 flex items-center justify-between gap-3" style={sub}><span className="text-[#cfe1ff] font-mono break-all" data-testid="pw-output">{pw}</span><CopyBtn text={pw} testid="pw-output-copy" /></div>
-      <Field label={`Length: ${len}`}><input type="range" min="4" max="64" value={len} onChange={(e) => setLen(+e.target.value)} className="w-full" data-testid="pw-length" /></Field>
+      <Field label={`${t('Length', 'Lengte')}: ${len}`}><input type="range" min="4" max="64" value={len} onChange={(e) => setLen(+e.target.value)} className="w-full" data-testid="pw-length" /></Field>
       <div className="flex flex-wrap gap-4 text-sm text-white">
         {['upper', 'lower', 'num', 'sym'].map((k) => (
-          <label key={k} className="flex items-center gap-2"><input type="checkbox" checked={opts[k]} onChange={(e) => setOpts({ ...opts, [k]: e.target.checked })} data-testid={`pw-${k}`} />{{ upper: 'A-Z', lower: 'a-z', num: '0-9', sym: 'Symbols' }[k]}</label>
+          <label key={k} className="flex items-center gap-2"><input type="checkbox" checked={opts[k]} onChange={(e) => setOpts({ ...opts, [k]: e.target.checked })} data-testid={`pw-${k}`} />{{ upper: 'A-Z', lower: 'a-z', num: '0-9', sym: t('Symbols', 'Leestekens') }[k]}</label>
         ))}
       </div>
-      <Btn onClick={gen} testid="pw-generate">Regenerate</Btn>
+      <Btn onClick={gen} testid="pw-generate">{t('Regenerate', 'Nieuw wachtwoord')}</Btn>
     </div>
   );
 };

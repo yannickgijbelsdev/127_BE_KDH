@@ -1,11 +1,39 @@
 'use client';
 import dynamic from 'next/dynamic';
+import { useT } from '../lib/i18n';
 
-const Loading = () => <p className="text-white text-opacity-60 text-sm" role="status">Loading the tool…</p>;
+const Loading = () => {
+  const t = useT();
+  return <p className="text-white text-opacity-60 text-sm" role="status">{t('Loading the tool…', 'De tool wordt geladen…')}</p>;
+};
 
 // Tools read the screen, camera, clock or browser while rendering, so they only run in the browser.
 // Each category is its own download, fetched when one of its tools is opened.
 export const TOOL_COMPONENTS = {
+  'qr-code': dynamic(() => import('./categories/EverydayTools').then((m) => m.QrCode), { ssr: false, loading: Loading }),
+  'percentage-calculator': dynamic(() => import('./categories/EverydayTools').then((m) => m.PercentageCalculator), { ssr: false, loading: Loading }),
+  'date-calculator': dynamic(() => import('./categories/EverydayTools').then((m) => m.DateCalculator), { ssr: false, loading: Loading }),
+  timer: dynamic(() => import('./categories/EverydayTools').then((m) => m.Timer), { ssr: false, loading: Loading }),
+  'decision-wheel': dynamic(() => import('./categories/FunTools').then((m) => m.DecisionWheel), { ssr: false, loading: Loading }),
+  'secret-santa': dynamic(() => import('./categories/FunTools').then((m) => m.SecretSanta), { ssr: false, loading: Loading }),
+  'team-maker': dynamic(() => import('./categories/FunTools').then((m) => m.TeamMaker), { ssr: false, loading: Loading }),
+  'dice-coin': dynamic(() => import('./categories/FunTools').then((m) => m.DiceCoin), { ssr: false, loading: Loading }),
+  'reaction-test': dynamic(() => import('./categories/FunTools').then((m) => m.ReactionTest), { ssr: false, loading: Loading }),
+  'typing-test': dynamic(() => import('./categories/FunTools').then((m) => m.TypingTest), { ssr: false, loading: Loading }),
+  'payment-qr': dynamic(() => import('./categories/MoneyTools').then((m) => m.PaymentQr), { ssr: false, loading: Loading }),
+  'vat-calculator': dynamic(() => import('./categories/MoneyTools').then((m) => m.VatCalculator), { ssr: false, loading: Loading }),
+  'iban-check': dynamic(() => import('./categories/MoneyTools').then((m) => m.IbanCheck), { ssr: false, loading: Loading }),
+  'structured-communication': dynamic(() => import('./categories/MoneyTools').then((m) => m.StructuredCommunication), { ssr: false, loading: Loading }),
+  'company-number': dynamic(() => import('./categories/MoneyTools').then((m) => m.CompanyNumber), { ssr: false, loading: Loading }),
+  'keyboard-test': dynamic(() => import('./categories/TesterTools').then((m) => m.KeyboardTest), { ssr: false, loading: Loading }),
+  'refresh-rate': dynamic(() => import('./categories/TesterTools').then((m) => m.RefreshRate), { ssr: false, loading: Loading }),
+  'speaker-test': dynamic(() => import('./categories/TesterTools').then((m) => m.SpeakerTest), { ssr: false, loading: Loading }),
+  'domain-check': dynamic(() => import('./categories/DomainCheck').then((m) => m.DomainCheck), { ssr: false, loading: Loading }),
+  'json-formatter': dynamic(() => import('./categories/JsonTools').then((m) => m.JsonFormatter), { ssr: false, loading: Loading }),
+  base64: dynamic(() => import('./categories/EncodingTools').then((m) => m.Base64Tool), { ssr: false, loading: Loading }),
+  'url-encoder': dynamic(() => import('./categories/EncodingTools').then((m) => m.UrlEncoder), { ssr: false, loading: Loading }),
+  'jwt-decoder': dynamic(() => import('./categories/EncodingTools').then((m) => m.JwtDecoder), { ssr: false, loading: Loading }),
+  'text-diff': dynamic(() => import('./categories/DiffTool').then((m) => m.TextDiff), { ssr: false, loading: Loading }),
   'dead-pixel': dynamic(() => import('./categories/HardwareTools').then((m) => m.DeadPixelDetector), { ssr: false, loading: Loading }),
   'printer-test': dynamic(() => import('./categories/HardwareTools').then((m) => m.PrinterTester), { ssr: false, loading: Loading }),
   'webcam-audio': dynamic(() => import('./categories/HardwareTools').then((m) => m.WebcamAudioTester), { ssr: false, loading: Loading }),

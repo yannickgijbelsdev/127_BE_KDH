@@ -11,13 +11,19 @@ yarn build                                                # writes build/
 
 | What | File |
 | --- | --- |
-| Tool names, descriptions, categories | `src/tools/registry.js` |
+| Tool names, descriptions, categories, in English and Dutch | `src/tools/registry.js` |
+| Titles, steps and questions under a tool | `src/tools/guides/en.js`, `src/tools/guides/nl.js` |
 | The tools themselves | `src/tools/categories/`, linked in `src/tools/toolComponents.jsx` |
+| Calculations and checks of the tools, with tests (`yarn test`) | `src/tools/logic/` |
 | Homepage, header, footer | `src/site/` |
 | Titles, descriptions, structured data | `src/lib/seo.js` |
 | Privacy and terms | `src/legal/LegalPages.jsx` |
 
 A new tool needs a line in `registry.js` and one in `toolComponents.jsx`. Its page and sitemap entry follow from that.
+
+## Dutch
+
+Pages under `/nl/` are Dutch. A tool gets a Dutch page when it has `nl` in `registry.js`; add its text to both guides. In a component, `const t = useT()` gives `t('English', 'Nederlands')`. Tools without `nl` are listed on the Dutch pages with a link to the English page.
 
 ## 127 Autosoft
 

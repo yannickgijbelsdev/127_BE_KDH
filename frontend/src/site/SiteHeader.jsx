@@ -2,15 +2,27 @@ import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePath } from '@/lib/usePath';
 import { ChevronDown } from 'lucide-react';
-import { CATEGORIES, TOOLS, getTool } from '../tools/registry';
+import { useLang, useT } from '../lib/i18n';
+import { localPath } from '../lib/lang';
+import { CATEGORIES, TOOLS, categoryName, getTool, toolHref, toolText } from '../tools/registry';
 
 // Shown straight in the bar on wide screens; everything is in the Tools menu.
-const QUICK = ['password-generator', 'pdf-merge', 'json-yaml', 'image-compressor'];
+const QUICK = ['qr-code', 'password-generator', 'pdf-merge', 'image-compressor'];
+
+/** The same page in the other language, or that language's homepage when there is none. */
+const otherLang = (lang, path) => {
+  if (lang === 'nl') return path.replace(/^\/nl/, '') || '/';
+  const id = path.match(/^\/tools\/([^/]+)$/)?.[1];
+  if (id) return getTool(id)?.nl ? `/nl${path}` : '/nl';
+  return path === '/tools' ? '/nl/tools' : '/nl';
+};
 
 /** The header is split like the 127 logo, and its Tools menu lists every tool by category. */
 const SiteHeader = ({ onSuggest }) => {
   const [open, setOpen] = useState(false);
   const pathname = usePath();
+  const lang = useLang();
+  const t = useT();
   const ref = useRef(null);
 
   useEffect(() => setOpen(false), [pathname]);
@@ -30,7 +42,7 @@ const SiteHeader = ({ onSuggest }) => {
     <header className="k-hdr" ref={ref}>
       <div className="k-hdr-in">
         <div className="k-hdr-part k-hdr-left">
-          <Link href="/" className="k-logo" aria-label="127, home">
+          <Link href={localPath(lang, '/')} className="k-logo" aria-label="127, home">
             <img src="/img/127-on-dark.svg" alt="" width="53" height="28" draggable="false" />
           </Link>
         </div>
@@ -39,11 +51,12 @@ const SiteHeader = ({ onSuggest }) => {
             <button type="button" className="k-nav-tools" aria-expanded={open} aria-controls="k-menu" onClick={() => setOpen(!open)}>
               Tools <ChevronDown className="k-ico" aria-hidden="true" />
             </button>
-            {QUICK.map(getTool).filter(Boolean).map((t) => (
-              <Link key={t.id} className="k-quick" href={`/tools/${t.id}`} aria-current={pathname === `/tools/${t.id}` ? 'page' : undefined}>{t.name}</Link>
+            {QUICK.map(getTool).map((x) => (
+              <Link key={x.id} className="k-quick" href={toolHref(x, lang)} aria-current={pathname === toolHref(x, lang) ? 'page' : undefined}>{toolText(x, lang).name}</Link>
             ))}
           </nav>
-          <button type="button" className="k-hdr-btn" onClick={onSuggest} data-testid="suggest-tool-button">Suggest a tool</button>
+          <Link href={otherLang(lang, pathname)} prefetch={false} className="k-lang" hrefLang={lang === 'nl' ? 'en' : 'nl'} lang={lang === 'nl' ? 'en' : 'nl'} aria-label={lang === 'nl' ? 'English' : 'Nederlands'} data-testid="lang-switch">{lang === 'nl' ? 'EN' : 'NL'}</Link>
+          <button type="button" className="k-hdr-btn" onClick={onSuggest} data-testid="suggest-tool-button" aria-label={t('Suggest a tool', 'Stel een tool voor')}><span className="k-long">{t('Suggest a tool', 'Stel een tool voor')}</span><span className="k-short">{t('Suggest', 'Voorstel')}</span></button>
         </div>
       </div>
 
@@ -51,21 +64,21 @@ const SiteHeader = ({ onSuggest }) => {
         <div id="k-menu" className="k-menu">
           <div className="k-menu-grid">
             {CATEGORIES.map((c) => {
-              const items = TOOLS.filter((t) => t.category === c);
+              const items = TOOLS.filter((x) => x.category === c);
               if (!items.length) return null;
               return (
                 <div key={c}>
-                  <p className="k-menu-h">{c}</p>
+                  <p className="k-menu-h">{categoryName(c, lang)}</p>
                   <ul>
-                    {items.map((t) => (
-                      <li key={t.id}><Link prefetch={false} href={`/tools/${t.id}`} aria-current={pathname === `/tools/${t.id}` ? 'page' : undefined}>{t.name}</Link></li>
+                    {items.map((x) => (
+                      <li key={x.id}><Link prefetch={false} href={toolHref(x, lang)} aria-current={pathname === toolHref(x, lang) ? 'page' : undefined}>{toolText(x, lang).name}</Link></li>
                     ))}
                   </ul>
                 </div>
               );
             })}
           </div>
-          <p className="k-menu-foot"><Link href="/tools">See all {TOOLS.length} tools on one page</Link></p>
+          <p className="k-menu-foot"><Link href={localPath(lang, '/tools')}>{t(`See all ${TOOLS.length} tools on one page`, `Bekijk alle ${TOOLS.length} tools op één pagina`)}</Link></p>
         </div>
       )}
     </header>

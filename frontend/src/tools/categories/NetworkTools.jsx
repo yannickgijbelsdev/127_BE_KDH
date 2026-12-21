@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { Field, Input, Output, sub, CopyBtn } from '../ui';
+import { useT } from '../../lib/i18n';
 
 const ipToLong = (ip) => ip.split('.').reduce((a, o) => (a << 8) + (parseInt(o, 10) & 255), 0) >>> 0;
 const longToIp = (n) => [24, 16, 8, 0].map((s) => (n >>> s) & 255).join('.');
@@ -12,12 +13,17 @@ const calc = (ip, cidr) => {
   return { Netmask: longToIp(mask), Network: longToIp(net), Broadcast: longToIp(bc), 'First host': longToIp(cidr >= 31 ? net : net + 1), 'Last host': longToIp(cidr >= 31 ? bc : bc - 1), 'Usable hosts': hosts, 'Total addresses': Math.pow(2, 32 - cidr) };
 };
 
-const Res = ({ rows }) => (
-  <div className="space-y-3">
-    <div className="flex justify-end"><CopyBtn text={Object.entries(rows).map(([k, v]) => `${k}: ${v}`).join('\n')} testid="net-copy" /></div>
-    <div className="grid grid-cols-2 gap-3">{Object.entries(rows).map(([k, v]) => <div key={k} className="rounded-xl p-3" style={sub}><p className="text-xs text-white text-opacity-60">{k}</p><p className="text-sm text-[#cfe1ff] font-mono" data-testid={`net-${k}`}>{String(v)}</p></div>)}</div>
-  </div>
-);
+const NL = { Netmask: 'Netmasker', Network: 'Netwerk', 'First host': 'Eerste host', 'Last host': 'Laatste host', 'Usable hosts': 'Bruikbare hosts', 'Total addresses': 'Totaal aantal adressen' };
+
+const Res = ({ rows }) => {
+  const t = useT();
+  return (
+    <div className="space-y-3">
+      <div className="flex justify-end"><CopyBtn text={Object.entries(rows).map(([k, v]) => `${k}: ${v}`).join('\n')} testid="net-copy" /></div>
+      <div className="grid grid-cols-2 gap-3">{Object.entries(rows).map(([k, v]) => <div key={k} className="rounded-xl p-3" style={sub}><p className="text-xs text-white text-opacity-60">{t(k, NL[k] || k)}</p><p className="text-sm text-[#cfe1ff] font-mono" data-testid={`net-${k}`}>{String(v)}</p></div>)}</div>
+    </div>
+  );
+};
 
 export const IpCalculator = () => {
   const [ip, setIp] = useState('192.168.1.10'); const [cidr, setCidr] = useState('24');
@@ -31,12 +37,13 @@ export const IpCalculator = () => {
 };
 
 export const SubnetCalculator = () => {
+  const t = useT();
   const [input, setInput] = useState('10.0.0.0/22');
   const rows = useMemo(() => { try { const [ip, c] = input.split('/'); return calc(ip.trim(), parseInt(c, 10)); } catch (e) { return null; } }, [input]);
   return (
     <div className="space-y-4">
-      <Field label="CIDR notation"><Input value={input} onChange={setInput} placeholder="10.0.0.0/22" testid="subnet-input" /></Field>
-      {rows ? <Res rows={rows} /> : <p className="text-red-300 text-sm">Invalid CIDR</p>}
+      <Field label={t('CIDR notation', 'CIDR-notatie')}><Input value={input} onChange={setInput} placeholder="10.0.0.0/22" testid="subnet-input" /></Field>
+      {rows ? <Res rows={rows} /> : <p className="text-red-300 text-sm">{t('Invalid CIDR', 'Ongeldige CIDR')}</p>}
     </div>
   );
 };

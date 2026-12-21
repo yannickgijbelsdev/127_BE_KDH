@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { UAParser } from 'ua-parser-js';
 import { Field, Input, Btn, Output, sub, CopyBtn } from '../ui';
+import { useT } from '../../lib/i18n';
 
 const HTTP = { 200: 'OK', 201: 'Created', 204: 'No Content', 301: 'Moved Permanently', 302: 'Found', 304: 'Not Modified', 400: 'Bad Request', 401: 'Unauthorized', 403: 'Forbidden', 404: 'Not Found', 405: 'Method Not Allowed', 409: 'Conflict', 418: "I'm a teapot", 422: 'Unprocessable Entity', 429: 'Too Many Requests', 500: 'Internal Server Error', 502: 'Bad Gateway', 503: 'Service Unavailable', 504: 'Gateway Timeout' };
 export const HttpStatus = () => {
@@ -41,27 +42,28 @@ export const UserAgentParser = () => {
 };
 
 export const DnsLookup = () => {
+  const t = useT();
   const [domain, setDomain] = useState('example.com');
   const [type, setType] = useState('A');
   const [out, setOut] = useState(''); const [err, setErr] = useState(false); const [loading, setLoading] = useState(false);
   const ALL_TYPES = ['A', 'AAAA', 'MX', 'TXT', 'NS', 'CNAME', 'SOA', 'SRV', 'CAA'];
-  const queryType = async (t) => {
-    const res = await fetch(`https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(domain)}&type=${t}`, { headers: { Accept: 'application/dns-json' } });
+  const queryType = async (kind) => {
+    const res = await fetch(`https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(domain)}&type=${kind}`, { headers: { Accept: 'application/dns-json' } });
     const d = await res.json();
-    return (d.Answer || []).map((a) => `${a.name}  ${t}  ${a.data}  (TTL ${a.TTL})`);
+    return (d.Answer || []).map((a) => `${a.name}  ${kind}  ${a.data}  (TTL ${a.TTL})`);
   };
   const run = async () => {
     setLoading(true);
     try {
       if (type === 'ALL') {
-        const results = await Promise.all(ALL_TYPES.map(async (t) => {
-          try { return { t, lines: await queryType(t) }; } catch { return { t, lines: [] }; }
+        const results = await Promise.all(ALL_TYPES.map(async (kind) => {
+          try { return { kind, lines: await queryType(kind) }; } catch { return { kind, lines: [] }; }
         }));
-        const blocks = results.filter((r) => r.lines.length).map((r) => `── ${r.t} ──\n${r.lines.join('\n')}`);
-        setOut(blocks.join('\n\n') || 'No records found'); setErr(false);
+        const blocks = results.filter((r) => r.lines.length).map((r) => `── ${r.kind} ──\n${r.lines.join('\n')}`);
+        setOut(blocks.join('\n\n') || t('No records found', 'Geen records gevonden')); setErr(false);
       } else {
         const lines = await queryType(type);
-        setOut(lines.join('\n') || 'No records found'); setErr(false);
+        setOut(lines.join('\n') || t('No records found', 'Geen records gevonden')); setErr(false);
       }
     } catch (e) { setOut(e.message); setErr(true); }
     setLoading(false);
@@ -69,10 +71,10 @@ export const DnsLookup = () => {
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-3 gap-3">
-        <div className="col-span-2"><Field label="Domain"><Input value={domain} onChange={setDomain} testid="dns-domain" /></Field></div>
+        <div className="col-span-2"><Field label={t('Domain', 'Domein')}><Input value={domain} onChange={setDomain} testid="dns-domain" /></Field></div>
         <Field label="Type"><select value={type} onChange={(e) => setType(e.target.value)} data-testid="dns-type" className="w-full rounded-full px-5 py-3 text-sm text-white outline-none" style={sub}>{['ALL', ...ALL_TYPES].map((t) => <option key={t} className="bg-[#11151f]">{t}</option>)}</select></Field>
       </div>
-      <Btn onClick={run} testid="dns-run">{loading ? 'Looking up...' : (type === 'ALL' ? 'Show all records' : 'Lookup')}</Btn>
+      <Btn onClick={run} testid="dns-run">{loading ? t('Looking up...', 'Bezig met opzoeken…') : (type === 'ALL' ? t('Show all records', 'Toon alle records') : t('Lookup', 'Zoek op'))}</Btn>
       <Field label="Records"><Output value={out} error={err} testid="dns-output" /></Field>
     </div>
   );

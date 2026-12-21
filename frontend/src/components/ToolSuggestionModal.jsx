@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { useT } from '../lib/i18n';
 import { X, Lightbulb, Loader2 } from 'lucide-react';
 
 const ToolSuggestionModal = ({ isOpen, onClose }) => {
+  const t = useT();
   const [toolName, setToolName] = useState('');
   const [description, setDescription] = useState('');
   const [useCase, setUseCase] = useState('');
@@ -98,11 +100,11 @@ const ToolSuggestionModal = ({ isOpen, onClose }) => {
           onClose();
         }, 2000);
       } else {
-        setError('Sending failed. Please try again in a moment.');
+        setError(t('Sending failed. Please try again in a moment.', 'Versturen is mislukt. Probeer het zo meteen opnieuw.'));
       }
     } catch (err) {
       console.error('Error submitting tool suggestion:', err);
-      setError('Sending failed. Please check your connection and try again.');
+      setError(t('Sending failed. Please check your connection and try again.', 'Versturen is mislukt. Controleer je verbinding en probeer opnieuw.'));
     } finally {
       setIsSubmitting(false);
     }
@@ -113,39 +115,40 @@ const ToolSuggestionModal = ({ isOpen, onClose }) => {
   return (
     <div className="k-dlg-back" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }} data-testid="suggest-modal">
       <div className="k-dlg" role="dialog" aria-modal="true" aria-labelledby="k-suggest-title">
-        <button type="button" className="k-dlg-x" onClick={onClose} aria-label="Close"><X size={18} /></button>
+        <button type="button" className="k-dlg-x" onClick={onClose} aria-label={t('Close', 'Sluiten')}><X size={18} /></button>
         <div className="k-dlg-head">
-          <h2 id="k-suggest-title">{submitted ? 'Thank you!' : 'Suggest a tool'}</h2>
-          <p>{submitted ? 'Your suggestion is in.' : 'Missing a tool? Tell us and we may build it.'}</p>
+          <h2 id="k-suggest-title">{submitted ? t('Thank you!', 'Bedankt!') : t('Suggest a tool', 'Stel een tool voor')}</h2>
+          <p>{submitted ? t('Your suggestion is in.', 'Je voorstel is binnen.') : t('Missing a tool? Tell us and we may build it.', 'Mis je een tool? Laat het weten, misschien bouwen we hem.')}</p>
         </div>
 
         {submitted ? (
           <div className="k-dlg-done">
             <Lightbulb aria-hidden="true" />
-            <h3>Suggestion received</h3>
-            <p>We read every suggestion. Popular ideas end up on 127.</p>
+            <h3>{t('Suggestion received', 'Voorstel ontvangen')}</h3>
+            <p>{t('We read every suggestion. Popular ideas end up on 127.', 'We lezen elk voorstel. Goede ideeën komen op 127.')}</p>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="k-dlg-body">
             <label>
-              Tool name
-              <input type="text" value={toolName} onChange={(e) => setToolName(e.target.value)} placeholder="E.g. WiFi speed tester" required autoFocus maxLength={120} />
+              {t('Tool name', 'Naam van de tool')}
+              <input type="text" value={toolName} onChange={(e) => setToolName(e.target.value)} placeholder={t('E.g. WiFi speed tester', 'Bv. wifisnelheid testen')} required autoFocus maxLength={120} />
             </label>
             <label>
-              What should it do?
-              <textarea value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Describe the tool in a sentence or two" required rows={3} maxLength={2000} />
+              {t('What should it do?', 'Wat moet hij doen?')}
+              <textarea value={description} onChange={(e) => setDescription(e.target.value)} placeholder={t('Describe the tool in a sentence or two', 'Beschrijf de tool in een paar zinnen')} required rows={3} maxLength={2000} />
             </label>
             <label>
-              <span>When would you use it? <small>(optional)</small></span>
-              <textarea value={useCase} onChange={(e) => setUseCase(e.target.value)} placeholder="A short example" rows={2} maxLength={2000} />
+              <span>{t('When would you use it?', 'Wanneer zou je hem gebruiken?')} <small>({t('optional', 'mag leeg')})</small></span>
+              <textarea value={useCase} onChange={(e) => setUseCase(e.target.value)} placeholder={t('A short example', 'Een kort voorbeeld')} rows={2} maxLength={2000} />
             </label>
             <p className="k-dlg-note">
-              We store your suggestion together with your browser, operating system and IP address so we can review it and prevent abuse.
-              Please do not include personal data. See our <Link href="/privacy" onClick={onClose}>privacy policy</Link>.
+              {t('We store your suggestion together with your browser, operating system and IP address so we can review it and prevent abuse. Please do not include personal data. See our ',
+                'We bewaren je voorstel samen met je browser, besturingssysteem en IP-adres om het te bekijken en misbruik tegen te gaan. Zet er geen persoonsgegevens in. Lees ons ')}
+              <Link href="/privacy" onClick={onClose}>{t('privacy policy', 'privacybeleid (Engels)')}</Link>.
             </p>
             {error && <p className="k-dlg-err" role="alert">{error}</p>}
             <button type="submit" className="k-pbtn k-pbtn-amber" disabled={isSubmitting || !toolName.trim() || !description.trim()}>
-              {isSubmitting ? (<><Loader2 size={18} className="animate-spin" /> Sending…</>) : 'Send suggestion'}
+              {isSubmitting ? (<><Loader2 size={18} className="animate-spin" /> {t('Sending…', 'Versturen…')}</>) : t('Send suggestion', 'Verstuur voorstel')}
             </button>
           </form>
         )}

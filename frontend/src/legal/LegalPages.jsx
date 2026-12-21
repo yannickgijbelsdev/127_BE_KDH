@@ -143,6 +143,7 @@ export const PrivacyPolicy = () => (
       <p>A few tools need an outside service to work. When you use them, your browser contacts that service directly:</p>
       <ul>
         <li><strong>DNS Lookup</strong> sends the domain you look up to Cloudflare's public DNS service (cloudflare-dns.com).</li>
+        <li><strong>Domain &amp; E-mail Check</strong> sends the domain you check to the same Cloudflare service, and your browser contacts the website on that domain to test its certificate.</li>
         <li><strong>WHOIS Lookup</strong> sends the domain you look up to rdap.org, which forwards it to the registry of that domain.</li>
       </ul>
       <p>
@@ -319,7 +320,7 @@ export const Terms = () => (
 
     <Section n={10} title="Third-party services">
       <p>
-        Some tools use an outside service, such as DNS Lookup (Cloudflare) and WHOIS Lookup (rdap.org).
+        Some tools use an outside service, such as DNS Lookup and Domain &amp; E-mail Check (Cloudflare) and WHOIS Lookup (rdap.org).
         We are not responsible for those services, their availability or the data they return. Links to
         other websites are for convenience; we are not responsible for their content.
       </p>

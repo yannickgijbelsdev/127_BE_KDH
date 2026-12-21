@@ -7,11 +7,11 @@ import '@fontsource/poppins/700.css';
 import '@/site/site.css';
 import '@/site/popups.css';
 import SiteEffects from '@/components/SiteEffects';
-import { ORIGIN, SEO, pageMetadata } from '@/lib/seo';
+import { ORIGIN, SEO, languagesOf, pageMetadata } from '@/lib/seo';
 
 export const metadata = {
   metadataBase: new URL(ORIGIN),
-  ...pageMetadata('/', SEO['/']),
+  ...pageMetadata('/', SEO['/'], { languages: languagesOf('/') }),
   icons: {
     icon: [
       { url: '/img/127-icon-dark.svg', type: 'image/svg+xml' },

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { Btn, sub } from '../ui';
+import { useT } from '../../lib/i18n';
 
 /* ================= Dead Pixel Detector ================= */
 const COLORS = [
@@ -30,6 +31,7 @@ const InfoRow = ({ k, v, testid }) => (
 );
 
 export const DeadPixelDetector = () => {
+  const t = useT();
   const [active, setActive] = useState(false);
   const [idx, setIdx] = useState(0);
   const gpu = useRef(getGpuInfo());
@@ -59,15 +61,15 @@ export const DeadPixelDetector = () => {
 
   return (
     <div className="space-y-4">
-      <p className="text-white text-opacity-70 text-sm">Cycle through full-screen solid colours and look closely for pixels that stay dark (dead) or a fixed colour (stuck). Click or press → to change colour, Esc to exit.</p>
+      <p className="text-white text-opacity-70 text-sm">{t('Cycle through full-screen solid colours and look closely for pixels that stay dark (dead) or a fixed colour (stuck). Click or press → to change colour, Esc to exit.', 'Bekijk effen kleuren op het hele scherm en zoek pixels die donker blijven (dood) of één kleur houden (vastzittend). Klik of druk op → voor de volgende kleur, Esc om te stoppen.')}</p>
 
       <div className="rounded-xl p-4" style={sub} data-testid="dpd-gpu-info">
-        <p className="text-white text-opacity-50 text-xs uppercase tracking-wide mb-2 font-semibold">System / GPU info</p>
-        <InfoRow k="GPU renderer" v={gpu.current.renderer} testid="dpd-gpu-renderer" />
-        <InfoRow k="GPU vendor" v={gpu.current.vendor} testid="dpd-gpu-vendor" />
-        <InfoRow k="Screen resolution" v={`${window.screen.width} × ${window.screen.height}`} testid="dpd-screen-res" />
-        <InfoRow k="Device pixel ratio" v={String(window.devicePixelRatio)} testid="dpd-dpr" />
-        <InfoRow k="Colour depth" v={`${window.screen.colorDepth}-bit`} testid="dpd-color-depth" />
+        <p className="text-white text-opacity-50 text-xs uppercase tracking-wide mb-2 font-semibold">{t('System / GPU info', 'Je scherm en videokaart')}</p>
+        <InfoRow k={t('GPU renderer', 'Videokaart')} v={gpu.current.renderer} testid="dpd-gpu-renderer" />
+        <InfoRow k={t('GPU vendor', 'Fabrikant')} v={gpu.current.vendor} testid="dpd-gpu-vendor" />
+        <InfoRow k={t('Screen resolution', 'Schermresolutie')} v={`${window.screen.width} × ${window.screen.height}`} testid="dpd-screen-res" />
+        <InfoRow k={t('Device pixel ratio', 'Pixelverhouding')} v={String(window.devicePixelRatio)} testid="dpd-dpr" />
+        <InfoRow k={t('Colour depth', 'Kleurdiepte')} v={`${window.screen.colorDepth}-bit`} testid="dpd-color-depth" />
       </div>
 
       <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
@@ -76,7 +78,7 @@ export const DeadPixelDetector = () => {
             className="rounded-lg h-12 transition-transform hover:scale-105" style={{ background: c.v, border: '1px solid rgba(255,255,255,0.15)' }} />
         ))}
       </div>
-      <Btn onClick={() => launch(0)} testid="dpd-start">Start fullscreen test</Btn>
+      <Btn onClick={() => launch(0)} testid="dpd-start">{t('Start fullscreen test', 'Start test op volledig scherm')}</Btn>
 
       {active && createPortal(
         <div
@@ -146,6 +148,11 @@ const PATTERNS = {
   text: 'Text sharpness',
 };
 
+const PATTERNS_NL = {
+  full: 'Volledige test', 'color-bars': 'Kleurbalken (RGB/CMY)', cmyk: 'CMYK-vlakken', grayscale: 'Grijstinten',
+  gradient: 'RGB-verloop', alignment: 'Uitlijning en paskruisen', resolution: 'Fijne lijnen', text: 'Scherpte van tekst',
+};
+
 const pageBody = (type) => {
   const cx = PAD, cw = W - PAD * 2, top = HEAD + 20;
   if (type === 'color-bars') return `${label(cx, top, 'Colour bars')}${barsSvg(cx, top + 12, cw, H - top - 70)}`;
@@ -179,28 +186,30 @@ const pageBody = (type) => {
 const pageSvg = (type) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" fill="#ffffff"/>${header(PATTERNS[type])}${pageBody(type)}${footer()}</svg>`;
 
 export const PrinterTester = () => {
+  const t = useT();
   const [type, setType] = useState('full');
   const svg = pageSvg(type);
   const print = () => {
     const w = window.open('', '_blank');
-    if (!w) { alert('Please allow pop-ups to print the test page.'); return; }
+    if (!w) { alert(t('Please allow pop-ups to print the test page.', 'Sta pop-ups toe om de testpagina te printen.')); return; }
     w.document.write(`<html><head><title>127 Printer Test</title><style>@page{margin:0}html,body{margin:0;padding:0}body{padding:6mm}svg{width:100%;height:auto;display:block}</style></head><body>${svg}<script>window.onload=function(){setTimeout(function(){window.print();},300);}<\/script></body></html>`);
     w.document.close();
   };
   return (
     <div className="space-y-4">
-      <p className="text-white text-opacity-70 text-sm">Advanced printer test with the 127 logo, colour bars, CMYK, grayscale, gradients, line-resolution, text sharpness and registration marks. Print it to check colours, alignment and clogged nozzles.</p>
+      <p className="text-white text-opacity-70 text-sm">{t('Advanced printer test with the 127 logo, colour bars, CMYK, grayscale, gradients, line-resolution, text sharpness and registration marks. Print it to check colours, alignment and clogged nozzles.', 'Een testpagina met kleurbalken, CMYK, grijstinten, verlopen, fijne lijnen, tekst en paskruisen. Print ze om kleuren, uitlijning en verstopte spuitmonden te controleren.')}</p>
       <select value={type} onChange={(e) => setType(e.target.value)} data-testid="printer-pattern" className="w-full rounded-full px-5 py-3 text-sm text-white outline-none" style={sub}>
-        {Object.entries(PATTERNS).map(([v, l]) => <option key={v} value={v} className="bg-[#11151f]">{l}</option>)}
+        {Object.entries(PATTERNS).map(([v, l]) => <option key={v} value={v} className="bg-[#11151f]">{t(l, PATTERNS_NL[v])}</option>)}
       </select>
       <div className="rounded-xl overflow-hidden bg-white mx-auto" data-testid="printer-preview" style={{ aspectRatio: '210 / 297', maxWidth: 380 }} dangerouslySetInnerHTML={{ __html: svg }} />
-      <Btn onClick={print} testid="printer-print">Print test page</Btn>
+      <Btn onClick={print} testid="printer-print">{t('Print test page', 'Print testpagina')}</Btn>
     </div>
   );
 };
 
 /* ================= Webcam & Audio Tester ================= */
 export const WebcamAudioTester = () => {
+  const t = useT();
   const videoRef = useRef(null);
   const streamRef = useRef(null);
   const rafRef = useRef(null);
@@ -232,25 +241,25 @@ export const WebcamAudioTester = () => {
       const data = new Uint8Array(analyser.frequencyBinCount);
       const tick = () => { analyser.getByteFrequencyData(data); const avg = data.reduce((a, b) => a + b, 0) / data.length; setLevel(Math.min(100, Math.round(avg * 1.6))); rafRef.current = requestAnimationFrame(tick); };
       tick();
-    } catch (e) { setErr('Could not access camera/microphone. Please allow permission in your browser.'); }
+    } catch (e) { setErr(t('Could not access camera/microphone. Please allow permission in your browser.', 'Geen toegang tot je camera of microfoon. Geef toestemming in je browser.')); }
   };
 
   return (
     <div className="space-y-4">
-      <p className="text-white text-opacity-70 text-sm">Preview your webcam and check your microphone level. Nothing is recorded or uploaded — it all stays in your browser.</p>
+      <p className="text-white text-opacity-70 text-sm">{t('Preview your webcam and check your microphone level. Nothing is recorded or uploaded, it all stays in your browser.', 'Bekijk je webcam en test je microfoon. Er wordt niets opgenomen of verstuurd, alles blijft in je browser.')}</p>
       {err && <p className="text-red-300 text-sm" data-testid="wea-error">{err}</p>}
       <div className="rounded-xl overflow-hidden bg-black flex items-center justify-center" style={{ aspectRatio: '16 / 9' }}>
         <video ref={videoRef} autoPlay playsInline muted data-testid="wea-video" className="w-full h-full object-cover" />
       </div>
       <div>
-        <p className="text-white text-opacity-60 text-sm mb-2">Microphone level</p>
+        <p className="text-white text-opacity-60 text-sm mb-2">{t('Microphone level', 'Geluidsniveau van je microfoon')}</p>
         <div className="w-full h-3 rounded-full overflow-hidden" data-testid="wea-mic-bar" style={sub}>
           <div data-testid="wea-mic-level" style={{ width: `${level}%`, height: '100%', background: '#8ab4f8', transition: 'width .1s' }} />
         </div>
       </div>
       {running
         ? <Btn variant="secondary" onClick={stop} testid="wea-stop">Stop</Btn>
-        : <Btn onClick={start} testid="wea-start">Start camera & microphone</Btn>}
+        : <Btn onClick={start} testid="wea-start">{t('Start camera & microphone', 'Start camera en microfoon')}</Btn>}
     </div>
   );
 };
