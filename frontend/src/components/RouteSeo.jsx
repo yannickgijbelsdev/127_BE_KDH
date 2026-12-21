@@ -2,19 +2,20 @@ import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { TOOLS, getTool } from '../tools/registry';
 
-const SITE = '127 | Yannick Tools';
+const SITE = '127';
 const ORIGIN = 'https://127.be';
+const N = TOOLS.length;
 
 const STATIC_SEO = {
   '/': {
-    title: '127 | Fast, privacy-first developer tools',
+    title: '127 | Every tool you need. On one page.',
     description:
-      'A free toolbox of fast, privacy-first developer utilities that run entirely in your browser. Screen, printer and webcam testers, a password generator and 31+ developer tools.',
+      `Every tool you need. On one page. ${N} free online tools that run in your browser: converters, PDF and image tools, password generator, screen, printer and webcam testers. Made by Koodh.`,
   },
   '/tools': {
-    title: 'Developer Toolbox | 127',
+    title: `All ${N} tools | 127`,
     description:
-      '31+ fast, privacy-first developer utilities that run entirely in your browser: JSON/YAML, JWT, hashing, formatters, regex, network and design tools. Nothing you type ever leaves your device.',
+      `All ${N} free tools of 127 on one page: JSON/YAML, JWT, hashing, formatters, regex, PDF, image, network and design tools. Most run entirely in your browser.`,
   },
   '/dpd': {
     title: 'Dead Pixel Detector | 127',
@@ -30,15 +31,15 @@ const STATIC_SEO = {
   },
   '/password': {
     title: 'Password Generator | 127',
-    description: 'Generate strong, random passwords instantly. Fully client-side — your passwords never leave your browser.',
+    description: 'Generate strong, random passwords instantly. Fully client-side, your passwords never leave your browser.',
   },
   '/privacy': {
-    title: 'Privacy Policy | 127',
-    description: 'How 127 handles your privacy: all tools run locally in your browser and your files never leave your device.',
+    title: 'Privacy policy | 127',
+    description: 'What 127 does with your data, why, and what you can do about it.',
   },
   '/terms': {
-    title: 'Terms & Conditions | 127',
-    description: 'The terms and conditions for using 127, a product of Koodh.',
+    title: 'Terms of use | 127',
+    description: 'The terms for using 127, a website of the Koodh family.',
   },
 };
 
