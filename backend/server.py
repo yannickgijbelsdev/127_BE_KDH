@@ -7,8 +7,13 @@ from motor.motor_asyncio import AsyncIOMotorClient
 import os
 import logging
 from pathlib import Path
-from pydantic import BaseModel, Field, ConfigDict, EmailStr
-from typing import List, Optional
+from pydantic import BaseModel, Field, ConfigDict, EmailStr, field_validator
+from typing import List, Literal, Optional
+from collections import defaultdict, deque
+import hashlib
+import hmac
+import json
+import time
 import uuid
 from datetime import datetime, timezone, timedelta
 import bcrypt
@@ -17,7 +22,6 @@ from jwt.exceptions import ExpiredSignatureError, InvalidTokenError
 import pyotp
 import qrcode
 import io
-import httpx
 
 
 ROOT_DIR = Path(__file__).parent
@@ -28,9 +32,12 @@ SECRET_KEY = os.environ['JWT_SECRET_KEY']
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24  # 24 hours
 
-# 2FA Configuration
-ADMIN_EMAIL = os.environ.get('ADMIN_EMAIL', 'admin@127.be')
-TOTP_SECRET = os.environ.get('TOTP_SECRET', '')
+# First-admin setup is closed unless this is set in the environment
+ADMIN_SETUP_TOKEN = os.environ.get('ADMIN_SETUP_TOKEN', '')
+
+# bcrypt only looks at the first 72 bytes
+MIN_PASSWORD_LENGTH = 12
+MAX_PASSWORD_BYTES = 72
 
 security = HTTPBearer()
 
@@ -59,11 +66,24 @@ class User(BaseModel):
     twofa_secret: Optional[str] = None
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
+def check_password_policy(password: Optional[str]) -> Optional[str]:
+    if password:
+        if len(password) < MIN_PASSWORD_LENGTH:
+            raise ValueError(f"Password must be at least {MIN_PASSWORD_LENGTH} characters")
+        if len(password.encode('utf-8')) > MAX_PASSWORD_BYTES:
+            raise ValueError(f"Password must be at most {MAX_PASSWORD_BYTES} bytes")
+    return password
+
 class UserCreate(BaseModel):
     email: EmailStr
-    username: str
-    password: str
-    role: str = "user"
+    username: str = Field(min_length=1, max_length=100)
+    password: str = Field(min_length=1)
+    role: Literal["admin", "user"] = "user"
+
+    _password_policy = field_validator("password")(check_password_policy)
+
+class AdminSetupRequest(UserCreate):
+    setup_token: str = Field(default="", max_length=200)
 
 class UserUpdate(BaseModel):
     email: Optional[EmailStr] = None
@@ -71,10 +91,12 @@ class UserUpdate(BaseModel):
     password: Optional[str] = None
     is2FAEnabled: Optional[bool] = None
 
+    _password_policy = field_validator("password")(check_password_policy)
+
 class UserLogin(BaseModel):
     email: EmailStr
-    password: str
-    totp_code: Optional[str] = None
+    password: str = Field(max_length=1024)
+    totp_code: Optional[str] = Field(default=None, max_length=10)
 
 class Token(BaseModel):
     access_token: str
@@ -104,21 +126,25 @@ class AnalyticsEvent(BaseModel):
     ip_address: Optional[str] = None
     timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
+class ToolUpdate(BaseModel):
+    """The only tool fields an admin can change over the API."""
+    model_config = ConfigDict(extra="forbid")
+
+    name: Optional[str] = Field(default=None, min_length=1, max_length=200)
+    enabled: Optional[bool] = None
+
 class AnalyticsEventCreate(BaseModel):
-    tool_id: str
-    tool_name: str
-    event_type: str
+    tool_id: str = Field(max_length=100)
+    tool_name: str = Field(max_length=200)
+    event_type: str = Field(max_length=50)
     event_data: dict = {}
 
-class StatusCheck(BaseModel):
-    model_config = ConfigDict(extra="ignore")  # Ignore MongoDB's _id field
-    
-    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    client_name: str
-    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
-
-class StatusCheckCreate(BaseModel):
-    client_name: str
+    @field_validator("event_data")
+    @classmethod
+    def limit_event_data(cls, value):
+        if len(json.dumps(value, default=str)) > 4096:
+            raise ValueError("event_data is too large")
+        return value
 
 class Feedback(BaseModel):
     model_config = ConfigDict(extra="ignore")
@@ -140,18 +166,18 @@ class Feedback(BaseModel):
     timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 class FeedbackCreate(BaseModel):
-    rating: int
-    feedback_text: str
-    suggestions: Optional[str] = None
-    browser_name: Optional[str] = None
-    browser_version: Optional[str] = None
-    operating_system: Optional[str] = None
-    gpu_vendor: Optional[str] = None
-    gpu_renderer: Optional[str] = None
+    rating: int = Field(ge=1, le=10)
+    feedback_text: str = Field(max_length=5000)
+    suggestions: Optional[str] = Field(default=None, max_length=5000)
+    browser_name: Optional[str] = Field(default=None, max_length=300)
+    browser_version: Optional[str] = Field(default=None, max_length=300)
+    operating_system: Optional[str] = Field(default=None, max_length=300)
+    gpu_vendor: Optional[str] = Field(default=None, max_length=300)
+    gpu_renderer: Optional[str] = Field(default=None, max_length=300)
     cpu_cores: Optional[int] = None
-    cpu_info: Optional[str] = None
-    user_agent: Optional[str] = None
-    screen_resolution: Optional[str] = None
+    cpu_info: Optional[str] = Field(default=None, max_length=300)
+    user_agent: Optional[str] = Field(default=None, max_length=1000)
+    screen_resolution: Optional[str] = Field(default=None, max_length=300)
 
 class ToolSuggestion(BaseModel):
     model_config = ConfigDict(extra="ignore")
@@ -168,21 +194,66 @@ class ToolSuggestion(BaseModel):
     status: str = "new"  # new, reviewed, implemented, rejected
     timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
+class SuggestionStatusUpdate(BaseModel):
+    status: Literal["new", "reviewed", "implemented", "rejected"]
+
 class ToolSuggestionCreate(BaseModel):
-    tool_name: str
-    description: str
-    use_case: Optional[str] = None
-    browser_name: Optional[str] = None
-    browser_version: Optional[str] = None
-    operating_system: Optional[str] = None
-    user_agent: Optional[str] = None
+    tool_name: str = Field(max_length=200)
+    description: str = Field(max_length=5000)
+    use_case: Optional[str] = Field(default=None, max_length=5000)
+    browser_name: Optional[str] = Field(default=None, max_length=300)
+    browser_version: Optional[str] = Field(default=None, max_length=300)
+    operating_system: Optional[str] = Field(default=None, max_length=300)
+    user_agent: Optional[str] = Field(default=None, max_length=1000)
 
 # Helper Functions
 def hash_password(password: str) -> str:
     return bcrypt.hashpw(password.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
 
 def verify_password(password: str, hashed: str) -> bool:
-    return bcrypt.checkpw(password.encode('utf-8'), hashed.encode('utf-8'))
+    return bcrypt.checkpw(password.encode('utf-8')[:MAX_PASSWORD_BYTES], hashed.encode('utf-8'))
+
+# Compared against when the account does not exist, so timing does not reveal it
+DUMMY_PASSWORD_HASH = hash_password(uuid.uuid4().hex)
+
+def password_fingerprint(password_hash: str) -> str:
+    """Ties a token to the current password: changing it ends existing sessions."""
+    return hmac.new(SECRET_KEY.encode(), password_hash.encode(), hashlib.sha256).hexdigest()[:16]
+
+class FailureLimiter:
+    """Counts failed attempts per key in memory (per worker process)."""
+
+    def __init__(self, max_failures: int, window_seconds: int):
+        self.max_failures = max_failures
+        self.window = window_seconds
+        self.failures = defaultdict(deque)
+
+    def _prune(self, now: float):
+        for key in list(self.failures):
+            entries = self.failures[key]
+            while entries and now - entries[0] > self.window:
+                entries.popleft()
+            if not entries:
+                del self.failures[key]
+
+    def check(self, key: str):
+        self._prune(time.monotonic())
+        if len(self.failures.get(key, ())) >= self.max_failures:
+            raise HTTPException(
+                status_code=429,
+                detail="Too many failed attempts. Try again later.",
+                headers={"Retry-After": str(self.window)},
+            )
+
+    def fail(self, key: str):
+        self.failures[key].append(time.monotonic())
+
+    def reset(self, key: str):
+        self.failures.pop(key, None)
+
+# Per account, not per IP: X-Forwarded-For can be set by the client
+login_limiter = FailureLimiter(max_failures=10, window_seconds=15 * 60)
+setup_limiter = FailureLimiter(max_failures=10, window_seconds=15 * 60)
 
 def create_access_token(data: dict):
     to_encode = data.copy()
@@ -205,23 +276,11 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(s
     except Exception as e:
         raise HTTPException(status_code=401, detail=f"Authentication error: {str(e)}")
     
-    # Handle new 2FA-only admin token
-    if user_id == "admin":
-        email = payload.get("email", ADMIN_EMAIL)
-        return User(
-            id="admin",
-            email=email,
-            username="Admin",
-            password_hash="",  # Not used in 2FA-only mode
-            role="admin",
-            is2FAEnabled=True,
-            twofa_secret=""
-        )
-    
-    # Handle old user system
     user = await db.users.find_one({"id": user_id}, {"_id": 0})
     if user is None:
         raise HTTPException(status_code=401, detail="User not found")
+    if not hmac.compare_digest(str(payload.get("pwd", "")), password_fingerprint(user["password_hash"])):
+        raise HTTPException(status_code=401, detail="Session is no longer valid")
     return User(**user)
 
 async def get_current_admin(current_user: User = Depends(get_current_user)):
@@ -290,184 +349,17 @@ async def create_default_admin():
 async def root():
     return {"message": "Hello World"}
 
-@api_router.get("/pexels/videos")
-async def get_pexels_videos(query: str, orientation: str = "landscape", per_page: int = 10, page: int = 1):
-    """Proxy endpoint for Pexels video API to keep API key secure"""
-    pexels_api_key = os.environ.get('PEXELS_API_KEY')
-    if not pexels_api_key:
-        raise HTTPException(status_code=500, detail="Pexels API key not configured")
-    
-    async with httpx.AsyncClient() as client:
-        try:
-            response = await client.get(
-                "https://api.pexels.com/videos/search",
-                params={
-                    "query": query,
-                    "orientation": orientation,
-                    "per_page": per_page,
-                    "page": page
-                },
-                headers={"Authorization": pexels_api_key},
-                timeout=10.0
-            )
-            response.raise_for_status()
-            return response.json()
-        except httpx.HTTPError as e:
-            raise HTTPException(status_code=500, detail=f"Pexels API error: {str(e)}")
-
-@api_router.get("/pexels/photos")
-async def get_pexels_photos(query: str, orientation: str = "landscape", per_page: int = 15, page: int = 1):
-    """Proxy endpoint for Pexels photo API to keep API key secure"""
-    pexels_api_key = os.environ.get('PEXELS_API_KEY')
-    if not pexels_api_key:
-        raise HTTPException(status_code=500, detail="Pexels API key not configured")
-    
-    async with httpx.AsyncClient() as client:
-        try:
-            response = await client.get(
-                "https://api.pexels.com/v1/search",
-                params={
-                    "query": query,
-                    "orientation": orientation,
-                    "per_page": per_page,
-                    "page": page
-                },
-                headers={"Authorization": pexels_api_key},
-                timeout=10.0
-            )
-            response.raise_for_status()
-            return response.json()
-        except httpx.HTTPError as e:
-            raise HTTPException(status_code=500, detail=f"Pexels API error: {str(e)}")
-
-@api_router.post("/status", response_model=StatusCheck)
-async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.model_dump()
-    status_obj = StatusCheck(**status_dict)
-    
-    # Convert to dict and serialize datetime to ISO string for MongoDB
-    doc = status_obj.model_dump()
-    doc['timestamp'] = doc['timestamp'].isoformat()
-    
-    _ = await db.status_checks.insert_one(doc)
-    return status_obj
-
-@api_router.get("/status", response_model=List[StatusCheck])
-async def get_status_checks():
-    # Exclude MongoDB's _id field from the query results
-    status_checks = await db.status_checks.find({}, {"_id": 0}).to_list(1000)
-    
-    # Convert ISO string timestamps back to datetime objects
-    for check in status_checks:
-        if isinstance(check['timestamp'], str):
-            check['timestamp'] = datetime.fromisoformat(check['timestamp'])
-    
-    return status_checks
-
 # ==================== ADMIN AUTH ROUTES ====================
-
-# New 2FA-only login models
-class TwoFALoginRequest(BaseModel):
-    email: str
-    totp_code: str
-
-@api_router.post("/admin/2fa-login", response_model=Token)
-async def admin_2fa_login(credentials: TwoFALoginRequest):
-    """Login with email + TOTP code only (no password)"""
-    # Check if email matches admin email
-    if credentials.email.lower() != ADMIN_EMAIL.lower():
-        raise HTTPException(status_code=401, detail="Invalid email")
-    
-    # Check if TOTP secret is configured
-    if not TOTP_SECRET:
-        raise HTTPException(status_code=500, detail="2FA not configured. Please run setup first.")
-    
-    # Verify TOTP code
-    totp = pyotp.TOTP(TOTP_SECRET)
-    if not totp.verify(credentials.totp_code, valid_window=1):
-        raise HTTPException(status_code=401, detail="Invalid 2FA code")
-    
-    # Create token
-    access_token = create_access_token({"sub": "admin", "email": ADMIN_EMAIL})
-    
-    return {
-        "access_token": access_token,
-        "token_type": "bearer",
-        "user": {
-            "id": "admin",
-            "email": ADMIN_EMAIL,
-            "username": "Admin",
-            "role": "admin"
-        }
-    }
-
-@api_router.get("/admin/2fa-setup-status")
-async def check_2fa_setup_status():
-    """Check if 2FA is already configured"""
-    return {
-        "is_configured": bool(TOTP_SECRET),
-        "admin_email": ADMIN_EMAIL
-    }
-
-@api_router.post("/admin/2fa-setup")
-async def setup_2fa():
-    """Generate TOTP secret and QR code for initial setup"""
-    # Generate new secret if not exists
-    secret = TOTP_SECRET if TOTP_SECRET else pyotp.random_base32()
-    
-    # Generate QR code URI
-    totp = pyotp.TOTP(secret)
-    provisioning_uri = totp.provisioning_uri(
-        name=ADMIN_EMAIL,
-        issuer_name="127 | Yannick Tools Admin"
-    )
-    
-    # Generate QR code image
-    qr = qrcode.QRCode(version=1, box_size=10, border=5)
-    qr.add_data(provisioning_uri)
-    qr.make(fit=True)
-    
-    img = qr.make_image(fill_color="black", back_color="white")
-    
-    # Convert to bytes
-    img_byte_arr = io.BytesIO()
-    img.save(img_byte_arr, format='PNG')
-    img_byte_arr.seek(0)
-    
-    return {
-        "secret": secret,
-        "qr_code_uri": provisioning_uri,
-        "message": "Scan QR code with authenticator app, then save secret to .env file as TOTP_SECRET"
-    }
-
-@api_router.get("/admin/2fa-qr-code")
-async def get_2fa_qr_code():
-    """Get QR code image for 2FA setup"""
-    if not TOTP_SECRET:
-        raise HTTPException(status_code=400, detail="TOTP secret not configured")
-    
-    totp = pyotp.TOTP(TOTP_SECRET)
-    provisioning_uri = totp.provisioning_uri(
-        name=ADMIN_EMAIL,
-        issuer_name="127 | Yannick Tools Admin"
-    )
-    
-    # Generate QR code
-    qr = qrcode.QRCode(version=1, box_size=10, border=5)
-    qr.add_data(provisioning_uri)
-    qr.make(fit=True)
-    
-    img = qr.make_image(fill_color="black", back_color="white")
-    img_byte_arr = io.BytesIO()
-    img.save(img_byte_arr, format='PNG')
-    img_byte_arr.seek(0)
-    
-    return StreamingResponse(img_byte_arr, media_type="image/png")
 
 @api_router.post("/admin/login", response_model=Token)
 async def admin_login(credentials: UserLogin):
+    limit_key = credentials.email.lower()
+    login_limiter.check(limit_key)
+
     user = await db.users.find_one({"email": credentials.email}, {"_id": 0})
-    if not user or not verify_password(credentials.password, user['password_hash']):
+    password_ok = verify_password(credentials.password, user['password_hash'] if user else DUMMY_PASSWORD_HASH)
+    if not user or not password_ok:
+        login_limiter.fail(limit_key)
         raise HTTPException(status_code=401, detail="Invalid email or password")
     
     # Check 2FA if enabled
@@ -477,9 +369,11 @@ async def admin_login(credentials: UserLogin):
         
         totp = pyotp.TOTP(user['twofa_secret'])
         if not totp.verify(credentials.totp_code):
+            login_limiter.fail(limit_key)
             raise HTTPException(status_code=401, detail="Invalid 2FA code")
     
-    access_token = create_access_token({"sub": user['id']})
+    login_limiter.reset(limit_key)
+    access_token = create_access_token({"sub": user['id'], "pwd": password_fingerprint(user['password_hash'])})
     return {
         "access_token": access_token,
         "token_type": "bearer",
@@ -507,13 +401,18 @@ async def get_current_user_info(current_user: User = Depends(get_current_user)):
 async def check_needs_setup():
     """Check if initial admin setup is needed"""
     admin_count = await db.users.count_documents({"role": "admin"})
-    needs_setup = admin_count == 0
-    logger.info(f"Admin count: {admin_count}, needs_setup: {needs_setup}")
-    return {"needs_setup": needs_setup}
+    return {"needs_setup": admin_count == 0}
 
 @api_router.post("/admin/setup")
-async def setup_admin(user_data: UserCreate):
-    """Create the first admin user (only works if no admin exists)"""
+async def setup_admin(user_data: AdminSetupRequest):
+    """Create the first admin user (needs ADMIN_SETUP_TOKEN, only if no admin exists)"""
+    if not ADMIN_SETUP_TOKEN:
+        raise HTTPException(status_code=403, detail="Setup is closed. Set ADMIN_SETUP_TOKEN on the server first.")
+    setup_limiter.check("setup")
+    if not hmac.compare_digest(user_data.setup_token.encode(), ADMIN_SETUP_TOKEN.encode()):
+        setup_limiter.fail("setup")
+        raise HTTPException(status_code=403, detail="Invalid setup code")
+
     # Check if admin already exists
     existing_admin = await db.users.find_one({"role": "admin"})
     if existing_admin:
@@ -717,15 +616,9 @@ async def get_tool(tool_id: str, current_admin: User = Depends(get_current_admin
     return tool
 
 @api_router.put("/admin/tools/{tool_id}")
-async def update_tool(tool_id: str, tool_data: dict, current_admin: User = Depends(get_current_admin)):
-    update_dict = tool_data.copy()
+async def update_tool(tool_id: str, tool_data: ToolUpdate, current_admin: User = Depends(get_current_admin)):
+    update_dict = tool_data.model_dump(exclude_none=True)
     update_dict['updated_at'] = datetime.now(timezone.utc).isoformat()
-    
-    # Save code to file if provided
-    if 'code' in update_dict and 'file_path' in update_dict:
-        file_path = Path(update_dict['file_path'])
-        if file_path.exists():
-            file_path.write_text(update_dict['code'])
     
     result = await db.tools.update_one({"id": tool_id}, {"$set": update_dict})
     if result.modified_count == 0:
@@ -1091,13 +984,13 @@ async def get_tool_suggestions_stats(current_admin: User = Depends(get_current_a
 @api_router.put("/admin/tool-suggestions/{suggestion_id}/status")
 async def update_suggestion_status(
     suggestion_id: str,
-    status_data: dict,
+    status_data: SuggestionStatusUpdate,
     current_admin: User = Depends(get_current_admin)
 ):
     """Update tool suggestion status"""
     result = await db.tool_suggestions.update_one(
         {"id": suggestion_id},
-        {"$set": {"status": status_data.get("status")}}
+        {"$set": {"status": status_data.status}}
     )
     
     if result.modified_count == 0:
@@ -1302,10 +1195,17 @@ async def delete_device(
 # Include the router in the main app
 app.include_router(api_router)
 
+# Same-origin needs no CORS. '*' is ignored: it must not be combined with credentials.
+CORS_ORIGINS = [
+    origin.strip()
+    for origin in os.environ.get('CORS_ORIGINS', '').split(',')
+    if origin.strip() and origin.strip() != '*'
+]
+
 app.add_middleware(
     CORSMiddleware,
     allow_credentials=True,
-    allow_origins=os.environ.get('CORS_ORIGINS', '*').split(','),
+    allow_origins=CORS_ORIGINS,
     allow_methods=["*"],
     allow_headers=["*"],
 )
