@@ -39,22 +39,22 @@
 .k-btn-slash { border-radius: 0; padding-inline: 30px; background: var(--slash); color: var(--ink); clip-path: polygon(20px 0, 100% 0, calc(100% - 20px) 100%, 0 100%); }
 .k-btn-slash:hover { background: var(--amber-hi); color: var(--ink); }
 
-/* Header: a solid dark bar that carries the logo, with the amber slash as its button. */
-.k-hdr { position: fixed; z-index: 40; inset: 22px 22px auto; pointer-events: none; transition: transform .5s var(--ease); }
-.k-hdr-in { pointer-events: auto; position: relative; margin: 0 auto; display: flex; align-items: center; gap: 22px; min-height: 64px; padding-inline: clamp(18px, 3vw, 26px) 0; border-radius: 18px; color: var(--paper); transition: background-color .4s, box-shadow .4s; overflow: clip; }
-.k-hdr-in { background: rgba(11, 15, 25, .86); backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4); box-shadow: 0 16px 36px -18px rgba(11, 15, 25, .6), inset 0 0 0 1px rgba(255, 255, 255, .06); }
+/* Header, drawn like the logo: a dark bar for "127" and, a small gap later, the amber
+   slash as the button. Both are parallelograms with the slash's lean (.46 of the height). */
+.k-hdr { position: fixed; z-index: 40; inset: 22px 22px auto; pointer-events: none; --h: 64px; --cut: calc(var(--h) * .46); }
+.k-hdr-in { pointer-events: auto; display: flex; align-items: stretch; gap: 7px; height: var(--h); color: var(--paper); filter: drop-shadow(0 14px 22px rgba(0, 0, 0, .35)); }
+.k-hdr-bar { flex: 1; display: flex; align-items: center; gap: 22px; padding-inline: calc(var(--cut) + 4px) calc(var(--cut) + 18px); background: rgba(11, 15, 25, .9); backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4); clip-path: polygon(var(--cut) 0, 100% 0, calc(100% - var(--cut)) 100%, 0 100%); }
 .k-logo { display: block; flex: none; }
 .k-logo img { height: 28px; width: auto; display: block; }
 .k-nav { display: flex; align-items: stretch; align-self: stretch; gap: 26px; margin-left: auto; font-size: 14px; font-weight: 500; }
-.k-nav > a:not(.k-btn), .k-nav > button:not(.k-btn) { position: relative; display: flex; align-items: center; text-decoration: none; padding: 0 2px; opacity: .82; background: none; border: 0; color: inherit; cursor: pointer; font: inherit; white-space: nowrap; }
-.k-nav > a:not(.k-btn):hover, .k-nav > a[aria-current="page"] { opacity: 1; }
+.k-nav > a { position: relative; display: flex; align-items: center; text-decoration: none; padding: 0 2px; opacity: .82; color: inherit; white-space: nowrap; }
+.k-nav > a:hover, .k-nav > a[aria-current="page"] { opacity: 1; }
 /* A short amber slash under the hovered or current link */
-.k-nav > a:not(.k-btn)::after { content: ""; position: absolute; left: 50%; bottom: 12px; width: 18px; height: 4px; margin-left: -9px; background: var(--slash); clip-path: polygon(2px 0, 100% 0, calc(100% - 2px) 100%, 0 100%); transform: scaleX(0); transition: transform .4s var(--ease); }
-.k-nav > a:not(.k-btn):hover::after, .k-nav > a[aria-current="page"]::after { transform: scaleX(1); }
-/* The button fills the right end of the bar, its left edge cut like the slash */
-.k-hdr .k-btn-slash { white-space: nowrap; align-self: stretch; min-height: 64px; padding: 0 26px 0 40px; clip-path: polygon(30px 0, 100% 0, 100% 100%, 0 100%); }
-.k-hdr .k-btn-slash:hover { transform: none; }
-@media (max-width: 720px) { .k-nav > a.k-hide-s { display: none; } .k-hdr { inset: 18px 18px auto; } .k-nav { gap: 14px; } .k-hdr .k-btn-slash { padding: 0 18px 0 34px; } }
+.k-nav > a::after { content: ""; position: absolute; left: 50%; bottom: 12px; width: 18px; height: 4px; margin-left: -9px; background: var(--slash); clip-path: polygon(2px 0, 100% 0, calc(100% - 2px) 100%, 0 100%); transform: scaleX(0); transition: transform .4s var(--ease); }
+.k-nav > a:hover::after, .k-nav > a[aria-current="page"]::after { transform: scaleX(1); }
+.k-hdr-slash { flex: none; display: flex; align-items: center; padding: 0 calc(var(--cut) + 10px) 0 calc(var(--cut) + 14px); margin-left: calc(var(--cut) * -1); border: 0; background: var(--slash); color: var(--ink); font: 600 14px "Poppins", system-ui, sans-serif; white-space: nowrap; cursor: pointer; clip-path: polygon(var(--cut) 0, 100% 0, calc(100% - var(--cut)) 100%, 0 100%); transition: background .25s; }
+.k-hdr-slash:hover { background: var(--amber-hi); }
+@media (max-width: 720px) { .k-hdr { inset: 18px 14px auto; --h: 56px; } .k-nav > a.k-hide-s { display: none; } .k-nav { gap: 14px; } .k-hdr-bar { gap: 12px; padding-inline: calc(var(--cut) - 4px) calc(var(--cut) + 6px); } .k-hdr-slash { padding: 0 calc(var(--cut) + 2px) 0 calc(var(--cut) + 6px); font-size: 13px; } }
 
 /* Rounded dark frames, lit by the slash */
 .k-frame { position: relative; isolation: isolate; margin: 12px; border-radius: var(--r); overflow: clip; color: var(--paper); background: var(--deep-grad); }
