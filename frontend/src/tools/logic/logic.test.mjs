@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { checkIban, formatIban, makeOgm, paymentQrText, readOgm } from './banking.js';
+import { csvCell, parseCsv } from './csv.js';
 import { checkCompany } from './company.js';
 import { addDays, daysBetween, isoWeek, parseDate, span, toInput, weekdaysBetween } from './dates.js';
 import { cleanDomain, inspectDomain, joinTxt } from './domain.js';
@@ -90,4 +91,11 @@ test('domain names and records', async () => {
   assert.equal(r.dmarc.records.length, 1);
   assert.equal((await inspectDomain('sub.x.be', '', query, async () => true)).dmarc.at, 'x.be');
   assert.equal(await inspectDomain('x.be', '', async () => ({ status: 3, data: [] })), null);
+});
+
+test('CSV', () => {
+  assert.deepEqual(parseCsv('a,b\r\n1,"x, ""y""\nz"\n'), [['a', 'b'], ['1', 'x, "y"\nz']]);
+  assert.deepEqual(parseCsv('a;b\n1,5;2'), [['a', 'b'], ['1,5', '2']]);
+  assert.equal(csvCell('x, "y"'), '"x, ""y"""');
+  assert.equal(csvCell(3), '3');
 });

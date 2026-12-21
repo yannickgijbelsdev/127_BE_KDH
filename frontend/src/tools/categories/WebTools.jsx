@@ -4,13 +4,36 @@ import { Field, Input, Btn, Output, sub, CopyBtn } from '../ui';
 import { useT } from '../../lib/i18n';
 
 const HTTP = { 200: 'OK', 201: 'Created', 204: 'No Content', 301: 'Moved Permanently', 302: 'Found', 304: 'Not Modified', 400: 'Bad Request', 401: 'Unauthorized', 403: 'Forbidden', 404: 'Not Found', 405: 'Method Not Allowed', 409: 'Conflict', 418: "I'm a teapot", 422: 'Unprocessable Entity', 429: 'Too Many Requests', 500: 'Internal Server Error', 502: 'Bad Gateway', 503: 'Service Unavailable', 504: 'Gateway Timeout' };
+// [English, Dutch]
+const HTTP_MEANING = {
+  200: ['The request worked.', 'Het verzoek is gelukt.'],
+  201: ['Something new was made.', 'Er is iets nieuws aangemaakt.'],
+  204: ['It worked, and there is nothing to send back.', 'Het is gelukt en er valt niets terug te sturen.'],
+  301: ['The page has moved for good.', 'De pagina is voorgoed verhuisd.'],
+  302: ['The page is somewhere else for now.', 'De pagina staat tijdelijk ergens anders.'],
+  304: ['Nothing changed, use the copy you have.', 'Er is niets veranderd, gebruik de kopie die je hebt.'],
+  400: ['The server does not understand the request.', 'De server begrijpt het verzoek niet.'],
+  401: ['You need to sign in first.', 'Je moet je eerst aanmelden.'],
+  403: ['You are not allowed to see this.', 'Je mag dit niet bekijken.'],
+  404: ['There is nothing at this address.', 'Op dit adres staat niets.'],
+  405: ['This address does not accept this kind of request.', 'Dit adres aanvaardt dit soort verzoek niet.'],
+  409: ['The request clashes with something that is already there.', 'Het verzoek botst met iets wat er al is.'],
+  418: ['An April Fools’ joke from 1998.', 'Een aprilgrap uit 1998.'],
+  422: ['The request is readable, but its content is not right.', 'Het verzoek is leesbaar, maar de inhoud klopt niet.'],
+  429: ['You sent too many requests, wait a moment.', 'Je stuurde te veel verzoeken, wacht even.'],
+  500: ['Something went wrong on the server.', 'Er ging iets mis op de server.'],
+  502: ['A server behind this one gave a wrong answer.', 'Een server erachter gaf een verkeerd antwoord.'],
+  503: ['The server is overloaded or being worked on.', 'De server is overbelast of in onderhoud.'],
+  504: ['A server behind this one did not answer in time.', 'Een server erachter antwoordde niet op tijd.'],
+};
 export const HttpStatus = () => {
+  const tr = useT();
   const [q, setQ] = useState('');
-  const list = Object.entries(HTTP).filter(([c, t]) => !q || c.includes(q) || t.toLowerCase().includes(q.toLowerCase()));
+  const list = Object.entries(HTTP).filter(([c, t]) => !q || [c, t, tr(...HTTP_MEANING[c])].some((x) => x.toLowerCase().includes(q.toLowerCase())));
   return (
     <div className="space-y-4">
       <Field label="Search code or text"><Input value={q} onChange={setQ} placeholder="404, teapot..." testid="http-search" /></Field>
-      <div className="space-y-2">{list.map(([c, t]) => <div key={c} className="rounded-xl p-3 flex gap-4" style={sub}><span className="text-[#8ab4f8] font-mono font-bold">{c}</span><span className="text-white">{t}</span></div>)}</div>
+      <div className="space-y-2">{list.map(([c, t]) => <div key={c} className="rounded-xl p-3 flex gap-4" style={sub}><span className="text-[#8ab4f8] font-mono font-bold">{c}</span><span className="text-white">{t}<span className="block text-sm text-white text-opacity-70">{tr(...HTTP_MEANING[c])}</span></span></div>)}</div>
     </div>
   );
 };
@@ -145,6 +168,7 @@ const parseRdap = (d, domain) => {
 const roleLabels = { registrant: 'Registrant', administrative: 'Administrative', technical: 'Technical', billing: 'Billing' };
 
 export const WhoisLookup = () => {
+  const t = useT();
   const [domain, setDomain] = useState('example.com');
   const [data, setData] = useState(null);
   const [err, setErr] = useState('');
@@ -154,10 +178,10 @@ export const WhoisLookup = () => {
     setLoading(true); setErr(''); setData(null);
     try {
       const res = await fetch(`https://rdap.org/domain/${encodeURIComponent(domain.trim())}`);
-      if (!res.ok) throw new Error('Domain not found, or WHOIS/RDAP is not supported for this TLD.');
+      if (!res.ok) throw new Error(t('Domain not found, or WHOIS/RDAP is not supported for this TLD.', 'Domein niet gevonden, of deze extensie wordt niet ondersteund.'));
       const d = await res.json();
       setData(parseRdap(d, domain.trim()));
-    } catch (e) { setErr(e.message || 'Lookup failed. Check the domain and try again.'); }
+    } catch (e) { setErr(e.message || t('Lookup failed. Check the domain and try again.', 'De opzoeking is mislukt. Controleer het domein en probeer opnieuw.')); }
     setLoading(false);
   };
 
@@ -200,43 +224,43 @@ export const WhoisLookup = () => {
               ].join('\n')}
             />
           </div>
-          <CardSection title="Domain" testid="whois-overview">
-            <Kv k="Domain" v={data.domain} testid="whois-domain-name" />
+          <CardSection title={t('Domain', 'Domein')} testid="whois-overview">
+            <Kv k={t('Domain', 'Domein')} v={data.domain} testid="whois-domain-name" />
             <Kv k="DNSSEC" v={data.dnssec} testid="whois-dnssec" />
             <Kv k="Status" v={data.status.join(', ')} testid="whois-status" />
           </CardSection>
 
-          <CardSection title="Dates" testid="whois-dates">
-            {Object.entries(data.dates).map(([k, v]) => <Kv key={k} k={k} v={v ? new Date(v).toUTCString() : ''} testid={`whois-date-${k.toLowerCase()}`} />)}
+          <CardSection title={t('Dates', 'Datums')} testid="whois-dates">
+            {Object.entries(data.dates).map(([k, v]) => <Kv key={k} k={t(k, { Registered: 'Geregistreerd', Updated: 'Gewijzigd', Expires: 'Vervalt' }[k] || k)} v={v ? new Date(v).toUTCString() : ''} testid={`whois-date-${k.toLowerCase()}`} />)}
           </CardSection>
 
           <CardSection title="Registrar" testid="whois-registrar">
-            <Kv k="Name" v={data.registrar.name} testid="whois-registrar-name" />
+            <Kv k={t('Name', 'Naam')} v={data.registrar.name} testid="whois-registrar-name" />
             <Kv k="IANA ID" v={data.registrar.ianaId} testid="whois-registrar-iana" />
-            <Kv k="Abuse email" v={data.registrar.abuseEmail} testid="whois-registrar-abuse-email" />
-            <Kv k="Abuse phone" v={data.registrar.abusePhone} testid="whois-registrar-abuse-phone" />
+            <Kv k={t('Abuse email', 'E-mail voor misbruik')} v={data.registrar.abuseEmail} testid="whois-registrar-abuse-email" />
+            <Kv k={t('Abuse phone', 'Telefoon voor misbruik')} v={data.registrar.abusePhone} testid="whois-registrar-abuse-phone" />
           </CardSection>
 
-          <CardSection title={`Name servers (${data.nameservers.length})`} testid="whois-nameservers">
+          <CardSection title={`${t('Name servers', 'Nameservers')} (${data.nameservers.length})`} testid="whois-nameservers">
             {data.nameservers.length
               ? <div className="space-y-1">{data.nameservers.map((ns, i) => <p key={i} className="text-[#cfe1ff] text-sm font-mono" data-testid={`whois-ns-${i}`}>{ns}</p>)}</div>
-              : <p className="text-white text-opacity-50 text-sm">No name servers listed.</p>}
+              : <p className="text-white text-opacity-50 text-sm">{t('No name servers listed.', 'Geen nameservers vermeld.')}</p>}
           </CardSection>
 
-          <CardSection title="Contacts" testid="whois-contacts">
-            {data.contacts.length === 0 && <p className="text-white text-opacity-50 text-sm">No contact information published.</p>}
+          <CardSection title={t('Contacts', 'Contacten')} testid="whois-contacts">
+            {data.contacts.length === 0 && <p className="text-white text-opacity-50 text-sm">{t('No contact information published.', 'Er zijn geen contactgegevens gepubliceerd.')}</p>}
             {data.contacts.map((c) => (
               <div key={c.role} className="mb-3 last:mb-0" data-testid={`whois-contact-${c.role}`}>
                 <p className="text-white text-sm font-medium mb-1">{roleLabels[c.role] || c.role}</p>
                 {c.redacted ? (
-                  <p className="text-white text-opacity-40 text-xs">Redacted for privacy (GDPR).</p>
+                  <p className="text-white text-opacity-40 text-xs">{t('Redacted for privacy (GDPR).', 'Afgeschermd vanwege privacy (AVG).')}</p>
                 ) : (
                   <>
-                    {c.name && <Kv k="Name" v={c.name} />}
-                    {c.org && <Kv k="Organization" v={c.org} />}
+                    {c.name && <Kv k={t('Name', 'Naam')} v={c.name} />}
+                    {c.org && <Kv k={t('Organization', 'Organisatie')} v={c.org} />}
                     {c.email && <Kv k="Email" v={c.email} />}
-                    {c.phone && <Kv k="Phone" v={c.phone} />}
-                    {c.address && <Kv k="Address" v={c.address} />}
+                    {c.phone && <Kv k={t('Phone', 'Telefoon')} v={c.phone} />}
+                    {c.address && <Kv k={t('Address', 'Adres')} v={c.address} />}
                   </>
                 )}
               </div>

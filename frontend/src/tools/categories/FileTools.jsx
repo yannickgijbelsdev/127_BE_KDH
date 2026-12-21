@@ -29,15 +29,15 @@ const IMG_FORMATS = [
   { value: 'image/webp', label: 'WEBP', ext: 'webp' },
 ];
 
-export const ImageConverter = () => {
+export const ImageConverter = ({ from = 'image/*', to = 'image/webp' }) => {
   const t = useT();
-  const [format, setFormat] = useState('image/webp');
+  const [format, setFormat] = useState(to);
   const [quality, setQuality] = useState(90);
   const lossy = format !== 'image/png';
   return (
     <FileToolShell
       testid="image-converter"
-      accept="image/*"
+      accept={from}
       cta={t('Convert image', 'Zet afbeelding om')}
       note={t('Converts between PNG, JPG and WEBP entirely in your browser.', 'Zet om tussen PNG, JPG en WEBP, helemaal in je browser.')}
       options={
@@ -134,3 +134,7 @@ export const PdfCompress = () => {
     />
   );
 };
+
+export const WebpToJpg = () => <ImageConverter from="image/webp" to="image/jpeg" />;
+export const PngToJpg = () => <ImageConverter from="image/png" to="image/jpeg" />;
+export const JpgToPng = () => <ImageConverter from="image/jpeg" to="image/png" />;

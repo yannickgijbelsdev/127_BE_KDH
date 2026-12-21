@@ -3,37 +3,44 @@ import { Upload, Download, Trash2, Clock, X } from 'lucide-react';
 import { Btn } from './ui';
 import { saveFile, listFiles, deleteFile, clearAll } from '../utils/fileStore';
 import { hasConsent } from '../utils/consent';
-import { useT } from '../lib/i18n';
+import { useLang, useT } from '../lib/i18n';
+import { word } from './labels';
 
-export const Select = ({ label, value, onChange, options, testid }) => (
-  <div>
-    {label && <label className="block text-sm text-white text-opacity-70 mb-2">{label}</label>}
-    <select
-      data-testid={testid}
-      value={value}
-      onChange={(e) => onChange(e.target.value)}
-      className="w-full rounded-full px-5 py-3 text-sm text-white outline-none focus:ring-2 focus:ring-[#8ab4f8]"
-      style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)' }}
-    >
-      {options.map((o) => (
-        <option key={o.value} value={o.value} style={{ background: '#11151f' }}>{o.label}</option>
-      ))}
-    </select>
-  </div>
-);
-
-export const Range = ({ label, value, min, max, step = 1, onChange, suffix = '', testid }) => (
-  <div>
-    <div className="flex justify-between items-center mb-2">
-      <label className="text-sm text-white text-opacity-70">{label}</label>
-      <span className="text-sm font-semibold text-white">{value}{suffix}</span>
+export const Select = ({ label, value, onChange, options, testid }) => {
+  const lang = useLang();
+  return (
+    <div>
+      {label && <label className="block text-sm text-white text-opacity-70 mb-2">{word(label, lang)}</label>}
+      <select
+        data-testid={testid}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="w-full rounded-full px-5 py-3 text-sm text-white outline-none focus:ring-2 focus:ring-[#8ab4f8]"
+        style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)' }}
+      >
+        {options.map((o) => (
+          <option key={o.value} value={o.value} style={{ background: '#11151f' }}>{o.label}</option>
+        ))}
+      </select>
     </div>
-    <input type="range" min={min} max={max} step={step} value={value} data-testid={testid}
-      onChange={(e) => onChange(Number(e.target.value))}
-      className="w-full h-2 rounded-lg appearance-none cursor-pointer accent-[#8ab4f8]"
-      style={{ background: 'rgba(255,255,255,0.15)' }} />
-  </div>
-);
+  );
+};
+
+export const Range = ({ label, value, min, max, step = 1, onChange, suffix = '', testid }) => {
+  const lang = useLang();
+  return (
+    <div>
+      <div className="flex justify-between items-center mb-2">
+        <label className="text-sm text-white text-opacity-70">{word(label, lang)}</label>
+        <span className="text-sm font-semibold text-white">{value}{suffix}</span>
+      </div>
+      <input type="range" min={min} max={max} step={step} value={value} data-testid={testid}
+        onChange={(e) => onChange(Number(e.target.value))}
+        className="w-full h-2 rounded-lg appearance-none cursor-pointer accent-[#8ab4f8]"
+        style={{ background: 'rgba(255,255,255,0.15)' }} />
+    </div>
+  );
+};
 
 export const formatBytes = (b) => {
   if (b === 0 || b == null) return '0 B';

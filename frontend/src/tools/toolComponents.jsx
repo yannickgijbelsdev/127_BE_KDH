@@ -10,6 +10,11 @@ const Loading = () => {
 // Tools read the screen, camera, clock or browser while rendering, so they only run in the browser.
 // Each category is its own download, fetched when one of its tools is opened.
 export const TOOL_COMPONENTS = {
+  'webp-to-jpg': dynamic(() => import('./categories/FileTools').then((m) => m.WebpToJpg), { ssr: false, loading: Loading }),
+  'png-to-jpg': dynamic(() => import('./categories/FileTools').then((m) => m.PngToJpg), { ssr: false, loading: Loading }),
+  'jpg-to-png': dynamic(() => import('./categories/FileTools').then((m) => m.JpgToPng), { ssr: false, loading: Loading }),
+  'mp4-to-mp3': dynamic(() => import('./categories/MediaTools').then((m) => m.Mp4ToMp3), { ssr: false, loading: Loading }),
+  'video-to-gif': dynamic(() => import('./categories/MediaTools').then((m) => m.VideoToGif), { ssr: false, loading: Loading }),
   'qr-code': dynamic(() => import('./categories/EverydayTools').then((m) => m.QrCode), { ssr: false, loading: Loading }),
   'percentage-calculator': dynamic(() => import('./categories/EverydayTools').then((m) => m.PercentageCalculator), { ssr: false, loading: Loading }),
   'date-calculator': dynamic(() => import('./categories/EverydayTools').then((m) => m.DateCalculator), { ssr: false, loading: Loading }),

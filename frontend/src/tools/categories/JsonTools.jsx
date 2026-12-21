@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import * as yaml from 'js-yaml';
 import { Field, TextArea, Btn, Output, CopyBtn, Choice, Labeled } from '../ui';
 import { useT } from '../../lib/i18n';
+import { csvCell, parseCsv } from '../logic/csv';
 
 const Wrap = ({ children }) => <div className="space-y-4">{children}</div>;
 
@@ -57,16 +58,16 @@ export const CsvJson = () => {
   const [err, setErr] = useState(false);
   const toJson = () => {
     try {
-      const [head, ...rows] = input.trim().split(/\r?\n/);
-      const keys = head.split(',').map((s) => s.trim());
-      const arr = rows.map((r) => { const cells = r.split(','); return Object.fromEntries(keys.map((k, i) => [k, (cells[i] || '').trim()])); });
+      const [head, ...rows] = parseCsv(input);
+      const keys = head.map((s) => s.trim());
+      const arr = rows.map((cells) => { return Object.fromEntries(keys.map((k, i) => [k, (cells[i] || '').trim()])); });
       setOut(JSON.stringify(arr, null, 2)); setErr(false);
     } catch (e) { setOut(e.message); setErr(true); }
   };
   const toCsv = () => {
     try {
       const arr = JSON.parse(input); const keys = [...new Set(arr.flatMap((o) => Object.keys(o)))];
-      setOut([keys.join(','), ...arr.map((o) => keys.map((k) => o[k] ?? '').join(','))].join('\n')); setErr(false);
+      setOut([keys.map(csvCell).join(','), ...arr.map((o) => keys.map((k) => csvCell(o[k] ?? '')).join(','))].join('\n')); setErr(false);
     } catch (e) { setOut(e.message); setErr(true); }
   };
   return (

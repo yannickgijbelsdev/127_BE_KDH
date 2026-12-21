@@ -17,6 +17,7 @@ import { logAction, logPageVisit } from '../utils/analytics';
 import ToolSuggestionModal from '../components/ToolSuggestionModal';
 import SiteHeader from './SiteHeader';
 import SiteFooter from './SiteFooter';
+import SiteAbout from './SiteAbout';
 
 const ICONS = {
   Everyday: CalendarDays,
@@ -408,6 +409,8 @@ const ToolsHome = ({ children }) => {
             )}
           </div>
         </section>
+
+        {!tool && !missing && <SiteAbout />}
       </main>
 
       <SiteFooter onSuggest={() => setSuggest(true)} />

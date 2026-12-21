@@ -295,4 +295,309 @@ export const EN = {
       ['Which ranges are for a private network?', '10.0.0.0/8, 172.16.0.0/12 and 192.168.0.0/16. These addresses are not used on the internet.'],
     ],
   },
+  'webp-to-jpg': {
+    title: 'Convert WEBP to JPG without uploading',
+    how: ['Choose or drop your WEBP file.', 'Choose the quality. 90% is a good start.', 'Click Convert image and download the JPG.'],
+    faq: [
+      ['Why do I always get WEBP when I save a picture from a website?', 'Websites use WEBP because the file is smaller. Not every program opens it, so JPG can be handier.'],
+      ['What happens to a transparent background?', 'JPG has no transparency, so the background becomes white. Choose PNG if it must stay transparent.'],
+      ['Is my photo uploaded?', 'No, your photo stays on your device.'],
+    ],
+  },
+  'png-to-jpg': {
+    title: 'Convert PNG to JPG without uploading',
+    how: ['Choose or drop your PNG.', 'Choose the quality.', 'Click Convert image and download the JPG.'],
+    faq: [
+      ['When is JPG better than PNG?', 'For photos. A photo saved as JPG is often much smaller than the same photo as PNG. For logos, text and screenshots PNG stays sharper.'],
+      ['What happens to transparent parts?', 'They become white, because JPG has no transparency.'],
+    ],
+  },
+  'jpg-to-png': {
+    title: 'Convert JPG to PNG without uploading',
+    how: ['Choose or drop your JPG.', 'Click Convert image.', 'Download the PNG.'],
+    faq: [
+      ['Does my photo get sharper as a PNG?', 'No. What was lost when it was saved as JPG does not come back. You do lose nothing more when you save the PNG again later.'],
+      ['Why is the PNG so much larger?', 'PNG stores every pixel exactly. For photos that makes large files.'],
+      ['Do I get a transparent background?', 'No, the background of the JPG stays. You need a photo editor to take it out.'],
+    ],
+  },
+  'mp4-to-mp3': {
+    title: 'Convert MP4 to MP3: take the sound out of a video',
+    how: ['Choose or drop your video.', 'Leave MP3 selected, or pick another format.', 'Click Convert audio and download the sound.'],
+    faq: [
+      ['Can I convert a YouTube video?', 'No, you need the file itself. Only convert videos you have the rights to.'],
+      ['How long does it take?', 'That depends on your device and the length of the video. A few minutes of video usually goes quickly, a full film may need too much memory.'],
+      ['Is my video uploaded?', 'No, the conversion runs on your own device, so you do not have to send large files either.'],
+    ],
+  },
+  'video-to-gif': {
+    title: 'Convert a video to GIF, free in your browser',
+    how: ['Choose a short clip, ideally under ten seconds.', 'Leave GIF selected and click Convert video.', 'Download the GIF and share it.'],
+    faq: [
+      ['Why is my GIF so large?', 'GIF is an old format that compresses badly. We make it 480 pixels wide with 12 frames per second to keep it small. A shorter clip helps most.'],
+      ['Does a GIF have sound?', 'No, the format can not hold it. If you need sound, choose MP4.'],
+    ],
+  },
+  'audio-converter': {
+    title: 'Audio converter: MP3, WAV, FLAC, OGG and M4A',
+    how: ['Choose an audio file or a video.', 'Choose the format.', 'Convert it and download the result.'],
+    faq: [
+      ['Which format should I choose?', 'MP3 works everywhere. WAV and FLAC keep everything but are large. M4A often sounds slightly better than MP3 at the same size.'],
+      ['Does an MP3 sound better as a WAV?', 'No. What was left out when the MP3 was made does not come back.'],
+    ],
+  },
+  'audio-compressor': {
+    title: 'Audio compressor: make an MP3 or recording smaller',
+    how: ['Choose an audio file.', 'Choose the bitrate. Lower is smaller.', 'Compress it and download the MP3.'],
+    faq: [
+      ['Which bitrate is good?', 'For music 128 to 192 kbps is fine. For speech or a podcast 64 kbps is enough.'],
+      ['Why did my file get larger?', 'It already had a lower bitrate than the one you chose. Pick a lower one.'],
+    ],
+  },
+  'video-converter': {
+    title: 'Video converter: MP4, WEBM, MKV and GIF',
+    how: ['Choose a video.', 'Choose the format. MP4 works on nearly every device.', 'Convert the video and download it.'],
+    faq: [
+      ['How large can my video be?', 'There is no fixed limit, but your browser must be able to hold it in memory. Clips of a few minutes work best.'],
+      ['Why does it take so long?', 'Your own device does the work, not a server. That is slower, but your video stays with you.'],
+    ],
+  },
+  'video-compressor': {
+    title: 'Compress a video for e-mail or WhatsApp',
+    how: ['Choose a video.', 'Choose how much smaller it may get and, if you like, a lower resolution.', 'Compress the video and compare the size.'],
+    faq: [
+      ['How do I get a video small enough for e-mail?', 'Choose 480p and a higher CRF, such as 30. Many mailboxes accept up to 20 or 25 MB. If it is still too large, share it with a link.'],
+      ['What is CRF?', 'A measure of compression. 23 is good quality, 28 is clearly smaller and from 32 you see the loss.'],
+    ],
+  },
+  'json-yaml': {
+    title: 'JSON to YAML converter, and YAML to JSON',
+    how: ['Paste your JSON or YAML.', 'Click the direction you need.', 'Copy the result.'],
+    faq: [
+      ['Are comments in my YAML kept?', 'No. JSON has no comments, so they are lost in the conversion.'],
+      ['Why do I get an error in my YAML?', 'Usually the indent is wrong. Use spaces instead of tabs, and put a space after every colon.'],
+    ],
+  },
+  'json-xml': {
+    title: 'JSON to XML converter, and XML to JSON',
+    how: ['Paste your JSON or XML.', 'Click the direction you need.', 'Copy the result.'],
+    faq: [
+      ['What happens to attributes in XML?', 'They are not taken over. Only the elements and their content end up in the JSON.'],
+      ['Does a number become text?', 'Yes, from XML to JSON every value becomes text, because XML makes no difference between text and numbers.'],
+    ],
+  },
+  'csv-json': {
+    title: 'CSV to JSON converter, and JSON to CSV',
+    how: ['Paste your CSV with the column names on the first line.', 'Click CSV → JSON, or paste JSON and click the other button.', 'Copy the result.'],
+    faq: [
+      ['Does it work with a CSV from Excel?', 'Yes. In many European countries Excel puts semicolons between the columns. We recognise those too.'],
+      ['Can a cell hold a comma?', 'Yes, if the cell is between double quotes. Excel does that by itself.'],
+    ],
+  },
+  'jwt-generator': {
+    title: 'JWT generator: create and sign a token',
+    how: ['Fill in the payload as JSON.', 'Fill in the secret and choose the algorithm.', 'Generate the token and copy it.'],
+    faq: [
+      ['Can I make tokens for my real site here?', 'Use this for testing. A real token belongs on your server, made with a key that is kept nowhere else.'],
+      ['Which claims do I use?', 'Common ones are sub (the user), iat (issued at) and exp (expires at). The times are Unix time in seconds.'],
+    ],
+  },
+  'hash-generator': {
+    title: 'Hash generator: MD5, SHA-1, SHA-256 and SHA-512',
+    how: ['Type or paste a text.', 'The four hashes appear at once.', 'Copy the one you need.'],
+    faq: [
+      ['Can I turn a hash back into the text?', 'No, that is the point of it. Short or well-known texts can be guessed by trying them all, though.'],
+      ['Which hash should I choose?', 'SHA-256 for nearly everything. MD5 and SHA-1 are no longer secure and only serve to compare files. For passwords, use a slow hash such as bcrypt or Argon2.'],
+    ],
+  },
+  'password-strength': {
+    title: 'How strong is my password? Test it',
+    how: ['Type a password that resembles yours.', 'Read the strength and the number of bits.', 'Make it longer until it is strong enough.'],
+    faq: [
+      ['Is it safe to type a password here?', 'It stays in your browser and is not sent. It is still a good habit to test one that resembles yours instead of the real one.'],
+      ['What do the bits mean?', 'How hard it is to guess. Every bit doubles the work. From 70 we call it strong.'],
+      ['My password scores well, but is it good?', 'Not always. We look at length and kinds of characters, not at whether it is a known word. Welcome2026! scores high and is still a bad choice.'],
+    ],
+  },
+  'uuid-generator': {
+    title: 'UUID and GUID generator (version 4)',
+    how: ['Five UUIDs are ready at once.', 'Click the button for five new ones.', 'Copy one or all of them.'],
+    faq: [
+      ['Can the same UUID come up twice?', 'In theory yes, in practice no. There are 2 to the power of 122 possibilities.'],
+      ['What is the difference with a GUID?', 'None. GUID is the name Microsoft uses.'],
+    ],
+  },
+  'case-converter': {
+    title: 'Case converter: upper case, lower case, camelCase and more',
+    how: ['Type or paste your text.', 'You see it written in eight ways.', 'Copy the line you need.'],
+    faq: [
+      ['I typed a whole text with Caps Lock on. Can I fix it?', 'Yes. Paste the text and copy the lower case line. You only need to put back the capitals at the start of sentences.'],
+      ['What are camelCase and snake_case for?', 'For names in code, where spaces are not allowed. Which one you use depends on the language and the habits of your team.'],
+    ],
+  },
+  'remove-duplicate-lines': {
+    title: 'Remove duplicate lines from a list',
+    how: ['Paste your list, with one item per line.', 'Click Remove duplicates.', 'Copy the list without duplicates.'],
+    faq: [
+      ['Does the order stay the same?', 'Yes. The first of each line stays where it was.'],
+      ['Why are two equal lines still there?', 'Probably a capital differs or there is a space at the end. To a computer those are different lines.'],
+    ],
+  },
+  'sort-lines': {
+    title: 'Sort lines alphabetically or by number',
+    how: ['Paste your list, with one item per line.', 'Choose A → Z, Z → A or Numeric.', 'Copy the sorted list.'],
+    faq: [
+      ['Why does 10 come before 2?', 'Because the list is sorted as text. Use Numeric for lists of numbers.'],
+      ['What about accents?', 'An é is placed with the e, as in a dictionary.'],
+    ],
+  },
+  'word-counter': {
+    title: 'Word counter with characters and reading time',
+    how: ['Type or paste your text.', 'The counter follows as you write.', 'Read the number of words, characters and lines.'],
+    faq: [
+      ['How is the reading time worked out?', 'We count 200 words per minute, a normal pace for someone who reads calmly.'],
+      ['Do spaces count as characters?', 'Under Characters they do, under Characters (no spaces) they do not. Check which one your assignment means.'],
+      ['How many pages is 1000 words?', 'About two, in size 11 with normal line spacing.'],
+    ],
+  },
+  'sql-formatter': {
+    title: 'SQL formatter: make a query readable',
+    how: ['Paste your query.', 'Click Format.', 'Copy the result.'],
+    faq: [
+      ['Does the meaning of my query change?', 'No, only spaces and line breaks change.'],
+      ['Is my query sent or run?', 'No. Everything happens in your browser. There is no database behind it.'],
+    ],
+  },
+  'html-formatter': {
+    title: 'HTML formatter and beautifier',
+    how: ['Paste your HTML.', 'Click Format.', 'Copy the result.'],
+    faq: [
+      ['Are mistakes in my HTML fixed?', 'No, only the layout changes. The indent does make a forgotten closing tag easier to spot.'],
+      ['Can I paste HTML with private data?', 'The text stays in your browser and is not sent.'],
+    ],
+  },
+  'css-formatter': {
+    title: 'CSS formatter and beautifier',
+    how: ['Paste your CSS.', 'Click Format.', 'Copy the result.'],
+    faq: [
+      ['Can I make minified CSS readable again?', 'Yes. Every property gets its own line. Comments that were removed when it was minified do not come back.'],
+      ['Does it work with SCSS?', 'Simple SCSS usually works, but the tool is made for CSS.'],
+    ],
+  },
+  'js-formatter': {
+    title: 'JavaScript formatter and beautifier',
+    how: ['Paste your code.', 'Click Format.', 'Copy the result.'],
+    faq: [
+      ['Can I read minified code with it?', 'You get neat lines and indents, but the short variable names stay as they are.'],
+      ['Is my code run?', 'No, it is only laid out as text, in your browser.'],
+    ],
+  },
+  'regex-tester': {
+    title: 'Regex tester for JavaScript regular expressions',
+    how: ['Type your pattern, without slashes around it.', 'Choose the flags, such as g for all matches and i to ignore case.', 'Paste a text and see what is found.'],
+    faq: [
+      ['Which language is this for?', 'JavaScript. Other languages are very similar but differ in details such as lookbehind and named groups.'],
+      ['Why does my pattern match too much?', '.* takes as much as it can. With .*? it stops at the first chance.'],
+    ],
+  },
+  'unix-timestamp': {
+    title: 'Unix timestamp converter: epoch to date and back',
+    how: ['Paste a Unix time in seconds and read the date.', 'Or fill in a date to get the Unix time.', 'Copy the result.'],
+    faq: [
+      ['What is Unix time?', 'The number of seconds since 1 January 1970 at midnight UTC. Computers use it because it is the same all over the world.'],
+      ['My number has 13 digits and the date is wrong. Why?', 'Then it is in milliseconds. Take off the last three digits.'],
+      ['Why is it an hour or two off?', 'The time is in UTC. In Belgium and the Netherlands it is one hour later in winter and two in summer.'],
+    ],
+  },
+  'cron-generator': {
+    title: 'Cron expression generator and explainer',
+    how: ['Pick an example or type five fields yourself.', 'Read below what the expression does.', 'Copy it to your crontab.'],
+    faq: [
+      ['What do the five fields mean?', 'Minute, hour, day of the month, month and day of the week, in that order. An asterisk means every.'],
+      ['How do I run something every 15 minutes?', 'With */15 * * * *.'],
+      ['Which time zone does cron use?', 'That of the server, which is often UTC. Check it if your task runs at the wrong hour.'],
+    ],
+  },
+  'http-status': {
+    title: 'HTTP status codes: what do 404, 500 and 502 mean?',
+    how: ['Type a code or a word.', 'Read the meaning.'],
+    faq: [
+      ['What is the difference between 401 and 403?', 'With 401 you are not signed in. With 403 the server knows who you are, but you are not allowed in.'],
+      ['What is the difference between 301 and 302?', '301 is a permanent move, 302 a temporary one. With 301, search engines take over the new address.'],
+      ['What do I do about a 502 or 504?', 'The website gets no proper answer from a server behind it. As a visitor you can only wait and try again later.'],
+    ],
+  },
+  'mime-type': {
+    title: 'MIME type lookup by file extension',
+    how: ['Type an extension, such as png or json.', 'Read the MIME type.', 'Copy it to your code or server settings.'],
+    faq: [
+      ['What is a MIME type for?', 'It tells a browser what kind of file is coming. If it is wrong, a file may be downloaded instead of shown, for example.'],
+      ['My extension is not listed. What now?', 'Then we show application/octet-stream, the general type for unknown files.'],
+    ],
+  },
+  'user-agent': {
+    title: 'What browser do I have? User agent parser',
+    how: ['Your own user agent is already filled in.', 'Read which browser, system and device it holds.', 'Paste another one to read it, for example from a log file.'],
+    faq: [
+      ['Why does it say Windows 10 when I have Windows 11?', 'Browsers send the same for both. The user agent alone does not show the difference.'],
+      ['Can I trust a user agent?', 'No, anyone can change it. Use it for statistics, not for security.'],
+    ],
+  },
+  'whois-lookup': {
+    title: 'WHOIS lookup: when does a domain expire?',
+    how: ['Type a domain.', 'Read when it was registered and with which registrar.', 'Look under the dates to see when it expires.'],
+    faq: [
+      ['Why do I not see the name of the owner?', 'Since the GDPR most registries no longer show it. To reach the owner, try the website itself or the registrar.'],
+      ['Why does my domain not work?', 'Not every extension offers this data in the new way (RDAP). Then we have nothing to show.'],
+      ['Where does the data come from?', 'From rdap.org, which passes your question to the registry of the domain. Those services see your IP address.'],
+    ],
+  },
+  'color-palette': {
+    title: 'Color palette generator from one color',
+    how: ['Choose a base colour.', 'You get seven shades and the complementary colour.', 'Take over the hex code shown below it.'],
+    faq: [
+      ['What do I do with a complementary colour?', 'It sits on the other side of the colour wheel, so it stands out. Use it sparingly, for a button for example.'],
+      ['Which shade is good for text?', 'Take one of the darkest on a light background. There must be enough contrast, at least 4.5 to 1 for normal text.'],
+    ],
+  },
+  'css-gradient': {
+    title: 'CSS gradient generator',
+    how: ['Choose two colours.', 'Choose linear or radial and set the angle.', 'Copy the CSS.'],
+    faq: [
+      ['How do I avoid a grey middle?', 'That happens with two opposite colours. Choose colours that are closer together.'],
+      ['Does it work in every browser?', 'Yes, all current browsers support linear-gradient and radial-gradient.'],
+    ],
+  },
+  'box-shadow': {
+    title: 'CSS box shadow generator',
+    how: ['Move the sliders and watch the example.', 'Copy the CSS.', 'Paste it with the element that should get a shadow.'],
+    faq: [
+      ['How do I get a soft shadow?', 'Take a lot of blur, a small shift down and little opacity, 10% for example.'],
+      ['What does spread do?', 'It makes the shadow larger or, with a number below zero, smaller than the element.'],
+    ],
+  },
+  'border-radius': {
+    title: 'CSS border radius generator',
+    how: ['Set each corner by itself.', 'Watch the example.', 'Copy the CSS.'],
+    faq: [
+      ['How do I make a circle?', 'Give a square element border-radius: 50%.'],
+      ['In which order are the four numbers?', 'Top left, top right, bottom right and bottom left, so clockwise.'],
+    ],
+  },
+  'ip-calculator': {
+    title: 'IP calculator: network, mask and hosts',
+    how: ['Type an IPv4 address.', 'Type the CIDR, such as 24.', 'Read the network, the mask and the range.'],
+    faq: [
+      ['How do I find the CIDR for a subnet mask?', '255.255.255.0 is /24, 255.255.0.0 is /16 and 255.255.255.128 is /25. The number counts the fixed bits.'],
+      ['What is the first usable address?', 'The one after the network address. The router often gets it, but that is a habit and not a rule.'],
+    ],
+  },
+  'port-lookup': {
+    title: 'Port lookup: which service uses which port?',
+    how: ['Type a port or a service, such as 443 or ssh.', 'Read which service normally runs on it.'],
+    faq: [
+      ['Which ports do I open for a website?', '443 for HTTPS and 80 to send visitors on from HTTP. More is usually not needed.'],
+      ['Which ports should never be open to the internet?', 'Those of databases such as 3306, 5432, 6379 and 27017, and preferably 3389 (RDP) and 445 (SMB) as well. Use a VPN for those.'],
+    ],
+  },
 };

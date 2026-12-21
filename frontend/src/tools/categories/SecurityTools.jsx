@@ -123,15 +123,16 @@ const strength = (pw) => {
 };
 
 export const PasswordStrength = () => {
+  const t = useT();
   const [pw, setPw] = useState('');
   const { entropy, label } = strength(pw);
   const pct = Math.min(100, entropy);
   const color = entropy < 40 ? '#ef4444' : entropy < 70 ? '#f59e0b' : entropy < 100 ? '#8ab4f8' : '#22c55e';
   return (
     <div className="space-y-4">
-      <Field label="Password"><Input value={pw} onChange={setPw} placeholder="Type a password..." testid="strength-input" /></Field>
+      <Field label="Password"><Input value={pw} onChange={setPw} placeholder={t('Type a password...', 'Typ een wachtwoord...')} testid="strength-input" /></Field>
       <div className="rounded-full h-3 overflow-hidden" style={sub}><div style={{ width: `${pct}%`, background: color, height: '100%', transition: 'all .3s' }} /></div>
-      <div className="flex justify-between text-sm"><span className="text-white" data-testid="strength-label">{label}</span><span className="text-white text-opacity-60">~{entropy} bits entropy</span></div>
+      <div className="flex justify-between text-sm"><span className="text-white" data-testid="strength-label">{t(label, { Weak: 'Zwak', Fair: 'Matig', Strong: 'Sterk', 'Very strong': 'Zeer sterk' }[label])}</span><span className="text-white text-opacity-60">{t(`~${entropy} bits entropy`, `~${entropy} bits entropie`)}</span></div>
     </div>
   );
 };

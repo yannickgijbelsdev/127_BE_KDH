@@ -223,6 +223,8 @@
 .k-share { border: 0; font-family: inherit; cursor: pointer; padding: 8px 16px 8px 14px; }
 .k-guide { padding-top: clamp(44px, 6vw, 80px); }
 .k-guide h2 { font-size: clamp(24px, 2.6vw, 34px); margin-bottom: 20px; }
+.k-about p + p { margin-top: 16px; }
+.k-about a { text-decoration: underline; text-underline-offset: 3px; }
 .k-guide-in { display: grid; grid-template-columns: 1fr 1.25fr; gap: 40px clamp(32px, 6vw, 88px); }
 .k-steps { list-style: none; margin: 0; padding: 0; counter-reset: k-step; display: grid; gap: 18px; }
 .k-steps li { counter-increment: k-step; position: relative; padding-left: 48px; min-height: 34px; }
