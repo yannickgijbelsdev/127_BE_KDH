@@ -108,7 +108,7 @@ def test_belgian_domain(monkeypatch):
     assert (r['domain'], r['found'], r['registered'], r['dnssec']) == ('voorbeeld.be', True, 'Wed Jun 13 2012', True)
     assert r['registrar'] == {'name': 'Hosting vzw', 'website': 'https://www.example.be'}
     assert r['nameservers'] == ['ns1.example.be', 'ns2.example.be']
-    assert r['status'] == ['NOT AVAILABLE', 'clientTransferProhibited']
+    assert r['status'] == ['clientTransferProhibited']
     assert r['contacts'] == []
     assert 'DNS Belgium' in r['raw']
     asyncio.run(d.lookup('voorbeeld.be'))
@@ -138,7 +138,91 @@ def test_plain_whois():
     assert r['contacts'] == [{'role': 'registrant', 'country': 'BE'}]
 
 
-@pytest.mark.parametrize('text', ['No match for "X.IO".', 'NOT FOUND', 'Domain not found.', '%% No entries found', 'x.eu is free', 'Status: free', 'Domain Status: No Object Found'])
+IT = """Domain:             voorbeeld.it
+Status:             ok
+Signed:             no
+Created:            1996-01-29 00:00:00
+
+Registrant
+  Organization:     Voorbeeld S.p.A
+
+Registrar
+  Organization:     Registrar S.r.l.
+  Name:             REGISTRAR-REG
+  Web:              https://registrar.example
+  DNSSEC:           no
+
+
+Nameservers
+  ns1.example.com
+  ns2.example.com
+"""
+CH = """This information is subject to an Acceptable Use Policy.
+
+Domain name:
+voorbeeld.ch
+
+Registrar:
+Registrar SAS
+1 Main Street
+FR-75013 Paris
+
+First registration date:
+before 1996-01-01
+
+DNSSEC:N
+
+Name servers:
+ns1.voorbeeld.ch\t[192.0.2.1]
+ns1.voorbeeld.ch\t[2001:db8::1]
+ns2.voorbeeld.ch\t[192.0.2.2]
+"""
+LU = """domainname:     voorbeeld.lu
+domaintype:     ACTIVE
+nserver:        ns1.example.com
+org-country:    US
+registrar-name:         Registrar
+registrar-email:        abuse@example.com
+registrar-url:          http://www.example.com/
+"""
+DK = """Domain:               voorbeeld.dk
+DNS:                  voorbeeld.dk
+Registered:           1998-03-11
+DNSSEC:               Signed delegation
+Status:               Active
+
+Nameservers
+Hostname:             ns1.example.com
+Hostname:             ns2.example.com
+"""
+
+
+def test_other_layouts():
+    two = ['ns1.example.com', 'ns2.example.com']
+    r = d.read_whois(IT)
+    assert (r['registrar'], r['nameservers'], r['dnssec']) == ({'name': 'Registrar S.r.l.', 'website': 'https://registrar.example'}, two, False)
+    assert r['contacts'] == [{'role': 'registrant', 'name': 'Voorbeeld S.p.A'}]
+    r = d.read_whois(CH)
+    assert (r['registrar'], r['registered'], r['dnssec']) == ({'name': 'Registrar SAS'}, 'before 1996-01-01', False)
+    assert r['nameservers'] == ['ns1.voorbeeld.ch', 'ns2.voorbeeld.ch'] and r['contacts'] == []
+    r = d.read_whois(LU)
+    assert r['registrar'] == {'name': 'Registrar', 'website': 'http://www.example.com/', 'abuse_email': 'abuse@example.com'}
+    r = d.read_whois(DK)
+    assert (r['nameservers'], r['dnssec'], r['registered']) == (two, True, '1998-03-11')
+    assert d.read_whois('domain:         voorbeeld.hu\nrecord created: 2000-03-03\n')['registered'] == '2000-03-03'
+
+
+def test_closed_server(monkeypatch):
+    async def ask(host, question, port=43):
+        assert host == d.IANA_WHOIS
+        return 'whois:        whois.nic.es\nremarks:      Registration information: https://www.dominios.es\n'
+    registries(monkeypatch, {})
+    monkeypatch.setattr(d, 'ask', ask)
+    assert asyncio.run(d.lookup('voorbeeld.es')) == {'domain': 'voorbeeld.es', 'found': None, 'website': 'https://www.dominios.es'}
+
+
+@pytest.mark.parametrize('text', ['No match for "X.IO".', 'NOT FOUND', 'Domain not found.', '%% No entries found', 'x.eu is free', 'Status: free', 'Domain Status: No Object Found',
+                                  'We do not have an entry in our database matching your query.', '% Whois server\n\nNincs talalat / No match'])
 def test_free(text):
     assert d.FREE.search(text)
 
@@ -173,3 +257,8 @@ def test_real_connection():
         async with server:
             return await d.ask('127.0.0.1', 'x.be', server.sockets[0].getsockname()[1])
     assert asyncio.run(go()) == 'you asked x.be\r\n'
+
+
+def test_unreadable_answer_is_not_taken(monkeypatch):
+    registries(monkeypatch, {'whois.dns.be': 'Something new\n'})
+    assert asyncio.run(d.lookup('voorbeeld.be'))['found'] is None

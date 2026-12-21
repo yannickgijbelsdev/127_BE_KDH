@@ -24,6 +24,8 @@ WHOIS_PER_HOUR = {'whois.dns.be': 90}
 AVAILABILITY = {'be': ('das.dns.be', 4343)}
 # What a WHOIS server wants to be asked, where it is not just the domain.
 QUESTIONS = {'whois.denic.de': '-T dn,ace {}', 'whois.jprs.jp': '{}/e'}
+# These have a WHOIS server, but only for addresses they approved.
+CLOSED = {'whois.nic.es'}
 
 
 class NotFound(Exception):
@@ -156,7 +158,8 @@ async def where(tld: str) -> dict:
             raise NotFound
         found = re.search(r'^whois:\s*([a-z0-9.-]+)\s*$', text, re.M | re.I)
         website = re.search(r'^remarks:.*?(https?://\S+)', text, re.M | re.I)
-        place.update(whois=found and found[1].lower(), website=website and website[1])
+        server = found and found[1].lower()
+        place.update(whois=None if server in CLOSED else server, website=website and website[1])
         # Only remember it when the list of RDAP servers was there as well.
         if rdap:
             places.set(tld, place, 86400)
@@ -228,27 +231,27 @@ def read_rdap(data: dict) -> dict:
 # ---------- reading WHOIS ----------
 
 FIELDS = {
-    'registered': ('registered', 'created', 'creation date', 'created on', 'created date', 'registered on', 'registration date', 'registration time', 'domain registered', 'registered date', 'domain name commencement date'),
+    'registered': ('registered', 'created', 'creation date', 'created on', 'created date', 'registered on', 'registration date', 'registration time', 'domain registered', 'registered date', 'domain name commencement date', 'first registration date', 'record created'),
     'updated': ('updated date', 'last updated', 'last-update', 'last modified', 'changed', 'modified', 'last updated on', 'last update', 'updated'),
     'expires': ('registry expiry date', 'expiry date', 'expiration date', 'expires', 'expires on', 'expire date', 'expiration time', 'paid-till', 'renewal date', 'expire', 'registrar registration expiration date', 'validity', 'valid until'),
-    'status': ('domain status', 'status', 'state', 'flags', 'eppstatus'),
-    'nameservers': ('name server', 'nameservers', 'nameserver', 'name servers', 'nserver', 'domain nameservers', 'domain servers in listed order', 'dns', 'host name'),
-    'dnssec': ('dnssec', 'keys', 'dnskey', 'ds rdata', 'ds'),
-    'registrar': ('registrar', 'registrar name', 'sponsoring registrar', 'registrar organization'),
-    'registrar_url': ('registrar url', 'registrar website'),
+    'status': ('domain status', 'status', 'state', 'flags', 'eppstatus', 'domaintype'),
+    'nameservers': ('name server', 'nameservers', 'nameserver', 'name servers', 'nserver', 'domain nameservers', 'domain servers in listed order', 'hostname', 'host name'),
+    'dnssec': ('dnssec', 'signed', 'keys', 'dnskey', 'ds rdata', 'ds'),
+    'registrar': ('registrar', 'registrar name', 'sponsoring registrar', 'registrar organization', 'registrar-name'),
+    'registrar_url': ('registrar url', 'registrar website', 'registrar-url'),
     'registrar_id': ('registrar iana id',),
-    'abuse_email': ('registrar abuse contact email',),
+    'abuse_email': ('registrar abuse contact email', 'registrar-email'),
     'abuse_phone': ('registrar abuse contact phone',),
     'organisation': ('registrant organization', 'registrant organisation'),
     'registrant': ('registrant', 'registrant name', 'holder', 'org', 'owner'),
-    'country': ('registrant country', 'registrant country/economy'),
+    'country': ('registrant country', 'registrant country/economy', 'org-country'),
     'reseller': ('reseller',),
 }
 FIELD_OF = {name: field for field, names in FIELDS.items() for name in names}
 FREE = re.compile(
     r'^(?:%+\s*|>+\s*)?(?:no match\b|not found\b|no data found|no entries found|nothing found|no object found|object does not exist|domain not found|'
     r'the queried object does not exist|no information available about|this query returned 0 objects|above domain name is not registered|'
-    r'domain .{1,80} (?:is available|not found|has not been registered)|.{0,90}\bis free\b|.{0,90}\bis available for registration|no such domain|'
+    r'domain .{1,80} (?:is available|not found|has not been registered)|.{0,90}\bis free\b|.{0,90}\bis available for registration|no such domain|we do not have an entry in our database|nincs talalat|'
     r'status:\s*(?:available|free)\s*$|domain status:\s*(?:no object found|available|free)\s*$)', re.I | re.M)
 LIMITED = re.compile(r'^\W*(?:-[23]\b|.{0,40}(?:quota exceeded|limit exceeded|too many (?:requests|queries)|excessive quer|query rate|access denied|blacklisted))', re.I | re.M)
 NAMESERVER = re.compile(r'^([a-z0-9_-]+(?:\.[a-z0-9_-]+)+)\.?(?:[\s(\[].*)?$', re.I)
@@ -257,12 +260,19 @@ NAMESERVER = re.compile(r'^([a-z0-9_-]+(?:\.[a-z0-9_-]+)+)\.?(?:[\s(\[].*)?$', r
 def read_whois(text: str) -> dict:
     """Fields from a WHOIS answer. Some registries write `field: value`, others a heading with lines below it."""
     found = defaultdict(list)
-    heading = None
+    heading, loose = None, False
     for line in text.splitlines():
         if line.lstrip().startswith(('%', '#', '>>>', '*')):
             continue
         if not line.strip():
+            if loose:
+                heading, loose = None, False
             continue
+        if line.strip().lower() in ('registrant', 'registrar', 'nameservers'):
+            heading, loose = FIELD_OF[line.strip().lower()], False
+            continue
+        if line.startswith('DNSSEC:'):
+            line = line.replace(':', ': ', 1)
         pair = re.match(r'^(\s*)\[?([A-Za-z][A-Za-z0-9 ./_-]{0,45}?)\]?\s*[.]*:(?:\s+(.*)|\s*)$', line) or re.match(r'^()\[([A-Za-z][A-Za-z ]{1,40})\]\s+(.*)$', line)
         if pair:
             indent, name, value = pair[1], pair[2].strip().lower(), (pair[3] or '').strip()
@@ -271,7 +281,7 @@ def read_whois(text: str) -> dict:
                 if heading == 'registrar' and name in ('name', 'organisation', 'organization') and value:
                     found['registrar'].append(value)
                     continue
-                if heading == 'registrar' and name in ('website', 'url') and value:
+                if heading == 'registrar' and name in ('website', 'web', 'url') and value:
                     found['registrar_url'].append(value)
                     continue
                 if heading == 'registrant' and name in ('name', 'organisation', 'organization') and value:
@@ -287,10 +297,11 @@ def read_whois(text: str) -> dict:
                 if field:
                     found[field].append(value)
             else:
-                heading = field or 'other'
-        elif heading and heading != 'other' and line[:1].isspace():
+                heading, loose = field or 'other', not indent
+        # Below `Registrar:` some registries indent the lines, others end the block with an empty line.
+        elif heading and heading != 'other' and (loose or line[:1].isspace()):
             found[heading].append(line.strip())
-        elif not line[:1].isspace():
+        elif not loose and not line[:1].isspace():
             heading = None
 
     def first(field):
@@ -309,9 +320,9 @@ def read_whois(text: str) -> dict:
         'registered': first('registered'),
         'updated': first('updated'),
         'expires': first('expires'),
-        'status': list(dict.fromkeys(v.split(' http')[0].split(' (http')[0].strip() for v in found['status'])),
+        'status': list(dict.fromkeys(v.split(' http')[0].split(' (http')[0].strip() for v in found['status'] if v.upper() != 'NOT AVAILABLE')),
         'nameservers': sorted(servers),
-        'dnssec': not all(re.match(r'(unsigned|no\b|inactive|none|n/a)', v) for v in signed) if signed else None,
+        'dnssec': not all(re.match(r'(unsigned|no?\b|inactive|none|n/a)', v) for v in signed) if signed else None,
         'registrar': {k: v for k, v in registrar.items() if v},
         'contacts': contacts,
     }
@@ -355,7 +366,8 @@ async def _whois(domain: str, tld: str, host: str) -> dict:
         raise Busy
     if not known and FREE.search(text):
         raise NotFound
-    return {'domain': domain, 'found': True, 'source': host, 'raw': text.strip()[:20_000], **info}
+    # An answer we can't read says nothing about whether the name is taken.
+    return {'domain': domain, 'found': True if known else None, 'source': host, 'raw': text.strip()[:20_000], **info}
 
 
 async def lookup(domain: str) -> dict:
