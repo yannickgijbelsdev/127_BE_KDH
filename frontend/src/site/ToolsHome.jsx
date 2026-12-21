@@ -273,7 +273,6 @@ const ToolsHome = () => {
           <section className="k-frame k-hero" aria-labelledby="hero-title">
             <HeroShape />
             <div className="k-hero-copy">
-              <p className="k-kicker k-rise">Free online tools by Koodh. No account, no install, straight in your browser.</p>
               <h1 id="hero-title" className="k-rise d1">Every tool you need. <em>On one page.</em></h1>
               <div className="k-rise d2" style={{ width: '100%' }}>{searchBox}</div>
               <p className="k-facts k-rise d3">
