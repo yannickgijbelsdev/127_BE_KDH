@@ -1,8 +1,8 @@
-import { PrivacyPolicy } from '@/legal/LegalPages';
-import { SEO, pageMetadata } from '@/lib/seo';
+import { Privacy } from '@/legal/Dutch';
+import { pageMetadata } from '@/lib/seo';
 
-export const metadata = pageMetadata('/privacy', SEO['/privacy']);
+export const metadata = pageMetadata('/privacy', 'nl');
 
 export default function Page() {
-  return <PrivacyPolicy />;
+  return <Privacy />;
 }

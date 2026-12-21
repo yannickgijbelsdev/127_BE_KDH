@@ -1,6 +1,8 @@
 // Names, descriptions and categories only, so pages can use it without loading the tools.
 // The tools themselves are in toolComponents.jsx.
-// A tool with `nl` also has a Dutch page under /nl/. `words` are extra words the search finds it by.
+// `nl` holds the Dutch name and description. `words` are extra words the search finds it by.
+import { localPath } from '../lib/lang.js';
+
 export const CATEGORIES = ['Everyday', 'Fun', 'Money & Business', 'Testers', 'Files', 'Media', 'JSON', 'Security & Encoding', 'Text', 'Formatter', 'Developer', 'Web', 'Design', 'Network'];
 const CATEGORIES_NL = {
   Everyday: 'Dagelijks', Fun: 'Leuk', 'Money & Business': 'Geld en zaken', Testers: 'Testen', Files: 'Bestanden', Media: 'Audio en video',
@@ -12,10 +14,28 @@ export const TOOLS = [
     nl: { name: 'QR-code maken', description: 'Maak een QR-code voor een link, wifi, contact of tekst. Hij vervalt nooit.' }, words: 'qr generator wifi vcard visitekaartje' },
   { id: 'percentage-calculator', name: 'Percentage Calculator', description: 'Work out a percentage, a discount or a rise and fall.', category: 'Everyday',
     nl: { name: 'Procenten berekenen', description: 'Bereken een percentage, een korting of een stijging en daling.' }, words: 'percent procent korting discount rekenmachine' },
+  { id: 'unit-converter', name: 'Unit Converter', description: 'Convert length, weight, volume, temperature, area and speed.', category: 'Everyday', related: ['recipe-scaler', 'percentage-calculator'],
+    nl: { name: 'Eenheden omrekenen', description: 'Reken lengte, gewicht, inhoud, temperatuur, oppervlakte en snelheid om.' }, words: 'inch cm pond kg fahrenheit celsius cup ml mijl km maten' },
+  { id: 'shopping-list', name: 'Shopping List', description: 'Make a list, tick things off and send it to your phone with a link.', category: 'Everyday', related: ['recipe-scaler', 'bill-split'],
+    nl: { name: 'Boodschappenlijst', description: 'Maak een lijst, vink af en stuur hem met een link naar je telefoon.' }, words: 'boodschappen lijstje todo checklist winkel' },
+  { id: 'recipe-scaler', name: 'Recipe Scaler', description: 'Change a recipe for four into one for six, or any other number.', category: 'Everyday', related: ['unit-converter', 'shopping-list'],
+    nl: { name: 'Recept omrekenen', description: 'Reken een recept voor vier om naar zes, of elk ander aantal personen.' }, words: 'koken personen hoeveelheden ingredienten cooking servings' },
   { id: 'date-calculator', name: 'Date & Age Calculator', description: 'Count the days between two dates, add days or work out an age.', category: 'Everyday',
     nl: { name: 'Dagen en leeftijd berekenen', description: 'Tel de dagen tussen twee datums, tel dagen op of bereken een leeftijd.' }, words: 'datum weeknummer week number birthday verjaardag werkdagen' },
+  { id: 'week-number', name: 'Week Number', description: 'Which week is it? See this week and every week of the year.', category: 'Everyday', related: ['public-holidays', 'date-calculator'],
+    nl: { name: 'Weeknummer', description: 'Welke week is het? Zie deze week en alle weken van het jaar.' }, words: 'week kalender calendar iso weeknummers' },
+  { id: 'public-holidays', name: 'Public Holidays', description: 'Public holidays in Belgium and the Netherlands, with the days to take off for a long weekend.', category: 'Everyday', related: ['week-number', 'countdown'],
+    nl: { name: 'Feestdagen', description: 'Feestdagen in België en Nederland, met de brugdagen voor een lang weekend.' }, words: 'brugdag verlof vakantie holiday pasen hemelvaart pinksteren' },
   { id: 'timer', name: 'Timer & Stopwatch', description: 'A big countdown with an alarm, and a stopwatch with laps.', category: 'Everyday',
     nl: { name: 'Timer en stopwatch', description: 'Een grote afteller met alarm en een stopwatch met rondetijden.' }, words: 'countdown aftellen pomodoro klok clock kookwekker' },
+  { id: 'countdown', name: 'Countdown to a Date', description: 'Count down to a holiday, birthday or party, and share it.', category: 'Everyday', related: ['timer', 'public-holidays'],
+    nl: { name: 'Aftellen naar een datum', description: 'Tel af naar een vakantie, verjaardag of feest, en deel het.' }, words: 'hoeveel dagen tot kerst nieuwjaar countdown afteller' },
+  { id: 'time-zones', name: 'Time Zone Converter', description: 'What time is it there when it is this time here?', category: 'Everyday', related: ['date-calculator', 'countdown'],
+    nl: { name: 'Tijdzones omrekenen', description: 'Hoe laat is het daar als het hier zo laat is?' }, words: 'tijdverschil wereldklok world clock new york tokio uurverschil' },
+  { id: 'sleep-calculator', name: 'Sleep Calculator', description: 'Work out when to go to bed, or when to set your alarm.', category: 'Everyday', related: ['timer', 'countdown'],
+    nl: { name: 'Slaap berekenen', description: 'Bereken wanneer je moet gaan slapen of je wekker moet zetten.' }, words: 'slaapcyclus wekker bedtijd slapen sleep cycle' },
+  { id: 'read-aloud', name: 'Read Text Aloud', description: 'Let your device read a text to you.', category: 'Everyday', related: ['word-counter'],
+    nl: { name: 'Tekst voorlezen', description: 'Laat je toestel een tekst voorlezen.' }, words: 'voorlezen text to speech spraak stem dyslexie tts' },
 
   { id: 'decision-wheel', name: 'Decision Wheel', description: 'Fill in the choices, spin the wheel and share it with friends.', category: 'Fun',
     nl: { name: 'Rad van keuzes', description: 'Vul de keuzes in, draai aan het rad en deel het met vrienden.' }, words: 'wheel spinner random picker rad van fortuin spinwheel naam kiezen' },
@@ -25,6 +45,8 @@ export const TOOLS = [
     nl: { name: 'Teams maken', description: 'Verdeel een lijst namen willekeurig in groepen of teams.' }, words: 'groepen groups indelen willekeurig shuffle' },
   { id: 'dice-coin', name: 'Dice, Coin & Random Number', description: 'Roll dice, flip a coin or pick a random number.', category: 'Fun',
     nl: { name: 'Dobbelsteen, kop of munt', description: 'Gooi dobbelstenen, een munt of kies een willekeurig getal.' }, words: 'random number generator willekeurig getal dobbelen kruis of munt d20' },
+  { id: 'score-keeper', name: 'Score Keeper', description: 'Keep the score of a board game, card game or match.', category: 'Fun', related: ['dice-coin', 'team-maker'],
+    nl: { name: 'Scorebord', description: 'Hou de punten bij van een gezelschapsspel, kaartspel of wedstrijd.' }, words: 'score punten tellen kaarten spel scoreblad teller' },
   { id: 'reaction-test', name: 'Reaction Time Test', description: 'How fast do you click when the colour changes?', category: 'Fun',
     nl: { name: 'Reactietest', description: 'Hoe snel klik jij als de kleur verandert?' }, words: 'reaction speed reactiesnelheid reflex' },
   { id: 'typing-test', name: 'Typing Speed Test', description: 'Measure your words per minute, in English or Dutch.', category: 'Fun', related: ['keyboard-test', 'reaction-test'],
@@ -32,6 +54,16 @@ export const TOOLS = [
 
   { id: 'payment-qr', name: 'Payment QR Code', description: 'Make a QR code that fills in a bank transfer in a banking app.', category: 'Money & Business', related: ['structured-communication', 'iban-check'],
     nl: { name: 'QR-code voor overschrijving', description: 'Maak een QR-code die een overschrijving invult in een bankapp.' }, words: 'epc sepa betaling iban factuur betalen' },
+  { id: 'bill-split', name: 'Split Costs with Friends', description: 'Fill in who paid what and see who owes whom.', category: 'Money & Business', related: ['payment-qr', 'discount-calculator'],
+    nl: { name: 'Kosten delen met vrienden', description: 'Vul in wie wat betaalde en zie wie aan wie moet betalen.' }, words: 'rekening splitsen wie betaalt wat groep reis etentje verrekenen' },
+  { id: 'discount-calculator', name: 'Discount Calculator', description: 'Work out the new price, or how much discount it really is.', category: 'Money & Business', related: ['percentage-calculator', 'vat-calculator'],
+    nl: { name: 'Korting berekenen', description: 'Bereken de nieuwe prijs, of hoeveel korting het echt is.' }, words: 'solden uitverkoop sale procent afprijzing' },
+  { id: 'fuel-cost', name: 'Trip Cost Calculator', description: 'What a car trip costs in fuel or electricity, also per person.', category: 'Money & Business', related: ['bill-split', 'energy-cost'],
+    nl: { name: 'Ritkosten berekenen', description: 'Wat een autorit kost aan brandstof of stroom, ook per persoon.' }, words: 'benzine diesel brandstofkosten carpool elektrisch auto fuel' },
+  { id: 'energy-cost', name: 'Electricity Cost Calculator', description: 'What an appliance costs per day, month and year.', category: 'Money & Business', related: ['fuel-cost', 'loan-calculator'],
+    nl: { name: 'Stroomverbruik berekenen', description: 'Wat een toestel kost per dag, maand en jaar.' }, words: 'energie kwh watt verbruik elektriciteit kosten power' },
+  { id: 'loan-calculator', name: 'Loan Calculator', description: 'Monthly payment and total interest of a loan or mortgage.', category: 'Money & Business', related: ['energy-cost', 'percentage-calculator'],
+    nl: { name: 'Lening berekenen', description: 'Maandbedrag en totale rente van een lening of hypotheek.' }, words: 'hypotheek woonlening rente maandlast afbetaling jkp mortgage woonkrediet' },
   { id: 'vat-calculator', name: 'VAT Calculator', description: 'Add or remove VAT with the Belgian and Dutch rates.', category: 'Money & Business',
     nl: { name: 'Btw berekenen', description: 'Reken btw bij of haal btw eraf, met de Belgische en Nederlandse tarieven.' }, words: 'btw tva inclusief exclusief 21 9 6 12' },
   { id: 'iban-check', name: 'IBAN Checker', description: 'Check an account number for typos before you pay.', category: 'Money & Business',
@@ -51,35 +83,64 @@ export const TOOLS = [
     nl: { name: 'Toetsenbord testen', description: 'Druk op elke toets en zie welke werken.' }, words: 'keyboard toets ghosting azerty qwerty key' },
   { id: 'refresh-rate', name: 'Screen Refresh Rate Test', description: 'Measure how many Hz your screen really runs at.', category: 'Testers', related: ['dead-pixel'],
     nl: { name: 'Hz van je scherm testen', description: 'Meet op hoeveel Hz je scherm echt draait.' }, words: 'hertz fps monitor verversingssnelheid 144hz' },
+  { id: 'speed-test', name: 'Internet Speed Test', description: 'Measure the download, upload and ping of your connection.', category: 'Testers', related: ['dns-lookup', 'refresh-rate'],
+    nl: { name: 'Speedtest', description: 'Meet de download, upload en ping van je internetverbinding.' }, words: 'snelheid internet wifi mbps speedtest snelheidstest ping' },
   { id: 'speaker-test', name: 'Speaker & Headphone Test', description: 'Check left and right, and hear a tone from low to high.', category: 'Testers', related: ['webcam-audio'],
     nl: { name: 'Luidsprekers testen', description: 'Test links en rechts en hoor een toon van laag naar hoog.' }, words: 'geluid audio koptelefoon headphones stereo sound frequency' },
 
   { id: 'image-converter', name: 'Image Converter', description: 'Convert images between PNG, JPG and WEBP.', category: 'Files',
     nl: { name: 'Afbeelding omzetten', description: 'Zet afbeeldingen om tussen PNG, JPG en WEBP.' }, words: 'foto converteren png jpg webp' },
+  { id: 'jpg-to-png', name: 'JPG to PNG', description: 'Turn a JPG into a PNG without further loss.', category: 'Files', related: ['image-converter'],
+    nl: { name: 'JPG naar PNG', description: 'Zet een JPG om naar PNG, zonder verder kwaliteitsverlies.' }, words: 'convert omzetten jpeg' },
+  { id: 'png-to-jpg', name: 'PNG to JPG', description: 'Turn a PNG into a smaller JPG.', category: 'Files', related: ['image-converter'],
+    nl: { name: 'PNG naar JPG', description: 'Zet een PNG om naar een kleinere JPG.' }, words: 'convert omzetten screenshot schermafdruk' },
+  { id: 'webp-to-jpg', name: 'WEBP to JPG', description: 'Turn a WEBP image into a JPG that opens everywhere.', category: 'Files', related: ['image-converter'],
+    nl: { name: 'WEBP naar JPG', description: 'Zet een WEBP-afbeelding om naar JPG, die overal opent.' }, words: 'convert omzetten foto' },
   { id: 'image-compressor', name: 'Image Compressor', description: 'Shrink image file size with quality and resize options.', category: 'Files',
     nl: { name: 'Foto verkleinen', description: 'Maak foto\'s en afbeeldingen kleiner, met kwaliteit en afmeting naar keuze.' }, words: 'afbeelding comprimeren foto kleiner' },
+  { id: 'image-resize', name: 'Resize a Photo', description: 'Give a photo an exact size, such as for a post or a story.', category: 'Files', related: ['image-compressor', 'jpg-to-pdf'],
+    nl: { name: 'Fotoformaat aanpassen', description: 'Geef een foto een precies formaat, zoals voor een post of story.' }, words: 'bijsnijden pixels afmetingen instagram crop vergroten' },
   { id: 'pdf-merge', name: 'PDF Merge', description: 'Combine multiple PDF files into one.', category: 'Files',
     nl: { name: 'PDF samenvoegen', description: 'Voeg meerdere PDF-bestanden samen tot één.' }, words: 'pdf combineren' },
+  { id: 'jpg-to-pdf', name: 'Photos to PDF', description: 'Put one or more photos in a single PDF.', category: 'Files', related: ['pdf-merge', 'pdf-split'],
+    nl: { name: 'Foto naar PDF', description: 'Zet een of meer foto’s in één PDF.' }, words: 'jpg png naar pdf afbeelding scannen image' },
+  { id: 'pdf-split', name: 'Split PDF', description: 'Take pages out of a PDF, or split it into separate pages.', category: 'Files', related: ['pdf-merge', 'pdf-compress'],
+    nl: { name: 'PDF splitsen', description: 'Haal pagina’s uit een PDF, of splits hem in losse pagina’s.' }, words: 'pagina verwijderen uitknippen extract pages' },
   { id: 'pdf-compress', name: 'PDF Compressor', description: 'Optimize and shrink PDF files in your browser.', category: 'Files',
     nl: { name: 'PDF verkleinen', description: 'Maak een PDF-bestand kleiner in je browser.' }, words: 'pdf comprimeren' },
 
-  { id: 'audio-converter', name: 'Audio Converter', description: 'Convert audio between MP3, WAV, OGG, AAC, FLAC, M4A.', category: 'Media' },
-  { id: 'audio-compressor', name: 'Audio Compressor', description: 'Reduce audio file size by choosing a lower bitrate.', category: 'Media' },
-  { id: 'video-converter', name: 'Video Converter', description: 'Convert video to MP4, WEBM, MKV or GIF.', category: 'Media' },
-  { id: 'video-compressor', name: 'Video Compressor', description: 'Shrink video size with quality and resolution controls.', category: 'Media' },
+  { id: 'audio-converter', name: 'Audio Converter', description: 'Convert audio between MP3, WAV, OGG, AAC, FLAC, M4A.', category: 'Media',
+    nl: { name: 'Audio omzetten', description: 'Zet geluid om tussen MP3, WAV, OGG, AAC, FLAC en M4A.' }, words: 'muziek converteren mp3 wav' },
+  { id: 'audio-compressor', name: 'Audio Compressor', description: 'Reduce audio file size by choosing a lower bitrate.', category: 'Media',
+    nl: { name: 'Audio verkleinen', description: 'Maak een geluidsbestand kleiner met een lagere bitrate.' }, words: 'mp3 comprimeren muziek kleiner' },
+  { id: 'video-converter', name: 'Video Converter', description: 'Convert video to MP4, WEBM, MKV or GIF.', category: 'Media',
+    nl: { name: 'Video omzetten', description: 'Zet video om naar MP4, WEBM, MKV of GIF.' }, words: 'film converteren mov avi mp4' },
+  { id: 'video-compressor', name: 'Video Compressor', description: 'Shrink video size with quality and resolution controls.', category: 'Media',
+    nl: { name: 'Video verkleinen', description: 'Maak een video kleiner, met kwaliteit en resolutie naar keuze.' }, words: 'film comprimeren whatsapp mail' },
+  { id: 'video-to-gif', name: 'Video to GIF', description: 'Turn a short clip into a moving GIF.', category: 'Media', related: ['video-converter'],
+    nl: { name: 'Video naar GIF', description: 'Maak van een kort filmpje een bewegende GIF.' }, words: 'mp4 gif maken animatie' },
+  { id: 'mp4-to-mp3', name: 'MP4 to MP3', description: 'Take the sound out of a video and save it as MP3.', category: 'Media', related: ['audio-converter'],
+    nl: { name: 'MP4 naar MP3', description: 'Haal het geluid uit een video en bewaar het als MP3.' }, words: 'video audio extract geluid halen' },
 
-  { id: 'json-yaml', name: 'JSON ↔ YAML Converter', description: 'Convert between JSON and YAML instantly, in your browser.', category: 'JSON' },
-  { id: 'json-xml', name: 'JSON ↔ XML Converter', description: 'Convert JSON to XML and back.', category: 'JSON' },
-  { id: 'csv-json', name: 'CSV ↔ JSON Converter', description: 'Convert CSV data to JSON and back.', category: 'JSON' },
+  { id: 'json-yaml', name: 'JSON ↔ YAML Converter', description: 'Convert between JSON and YAML instantly, in your browser.', category: 'JSON',
+    nl: { name: 'JSON naar YAML en terug', description: 'Zet JSON en YAML in elkaar om, in je browser.' }, words: 'converteren yml' },
+  { id: 'json-xml', name: 'JSON ↔ XML Converter', description: 'Convert JSON to XML and back.', category: 'JSON',
+    nl: { name: 'JSON naar XML en terug', description: 'Zet JSON om naar XML, of andersom.' }, words: 'converteren' },
+  { id: 'csv-json', name: 'CSV ↔ JSON Converter', description: 'Convert CSV data to JSON and back.', category: 'JSON',
+    nl: { name: 'CSV naar JSON en terug', description: 'Zet CSV uit Excel om naar JSON, of andersom.' }, words: 'excel converteren tabel' },
   { id: 'json-formatter', name: 'JSON Formatter', description: 'Format, check or shrink JSON.', category: 'JSON',
     nl: { name: 'JSON opmaken', description: 'Maak JSON leesbaar, controleer het of maak het kleiner.' }, words: 'validator beautify pretty print minify' },
 
-  { id: 'jwt-generator', name: 'JWT Generator', description: 'Create signed JSON Web Tokens (HS256/384/512).', category: 'Security & Encoding' },
-  { id: 'hash-generator', name: 'Hash Generator', description: 'Generate MD5, SHA-1, SHA-256 and SHA-512 hashes.', category: 'Security & Encoding' },
+  { id: 'jwt-generator', name: 'JWT Generator', description: 'Create signed JSON Web Tokens (HS256/384/512).', category: 'Security & Encoding',
+    nl: { name: 'JWT maken', description: 'Maak ondertekende JSON Web Tokens (HS256, HS384, HS512).' }, words: 'token' },
+  { id: 'hash-generator', name: 'Hash Generator', description: 'Generate MD5, SHA-1, SHA-256 and SHA-512 hashes.', category: 'Security & Encoding',
+    nl: { name: 'Hash berekenen', description: 'Bereken de MD5-, SHA-1-, SHA-256- en SHA-512-hash van een tekst.' }, words: 'checksum md5 sha256' },
   { id: 'password-generator', name: 'Password Generator', description: 'Generate strong random passwords.', category: 'Security & Encoding', related: ['password-strength'],
     nl: { name: 'Wachtwoord maken', description: 'Maak een sterk, willekeurig wachtwoord.' }, words: 'wachtwoord generator' },
-  { id: 'password-strength', name: 'Password Strength Checker', description: 'Estimate password entropy and strength.', category: 'Security & Encoding' },
-  { id: 'uuid-generator', name: 'UUID Generator', description: 'Generate RFC 4122 v4 UUIDs.', category: 'Security & Encoding' },
+  { id: 'password-strength', name: 'Password Strength Checker', description: 'Estimate password entropy and strength.', category: 'Security & Encoding',
+    nl: { name: 'Wachtwoord testen', description: 'Kijk hoe sterk een wachtwoord is.' }, words: 'sterkte veilig controleren' },
+  { id: 'uuid-generator', name: 'UUID Generator', description: 'Generate RFC 4122 v4 UUIDs.', category: 'Security & Encoding',
+    nl: { name: 'UUID maken', description: 'Maak willekeurige UUID’s (versie 4).' }, words: 'guid' },
   { id: 'base64', name: 'Base64 Encoder & Decoder', description: 'Turn text into Base64 and back.', category: 'Security & Encoding',
     nl: { name: 'Base64 coderen en decoderen', description: 'Zet tekst om naar Base64 en terug.' }, words: 'encode decode' },
   { id: 'url-encoder', name: 'URL Encoder & Decoder', description: 'Make text safe for a web address, or read it back.', category: 'Security & Encoding',
@@ -87,57 +148,77 @@ export const TOOLS = [
   { id: 'jwt-decoder', name: 'JWT Decoder', description: 'Read what is in a JSON Web Token and when it expires.', category: 'Security & Encoding',
     nl: { name: 'JWT lezen', description: 'Lees wat er in een JSON Web Token zit en wanneer het vervalt.' }, words: 'token bearer decode' },
 
-  { id: 'case-converter', name: 'Case Converter', description: 'Convert text between camelCase, snake_case, and more.', category: 'Text' },
-  { id: 'remove-duplicate-lines', name: 'Remove Duplicate Lines', description: 'Remove duplicate lines from text.', category: 'Text' },
-  { id: 'sort-lines', name: 'Sort Lines', description: 'Sort lines alphabetically or numerically.', category: 'Text' },
-  { id: 'word-counter', name: 'Word & Character Counter', description: 'Count words, characters, lines and reading time.', category: 'Text' },
+  { id: 'case-converter', name: 'Case Converter', description: 'Convert text between camelCase, snake_case, and more.', category: 'Text',
+    nl: { name: 'Hoofdletters omzetten', description: 'Zet tekst om naar hoofdletters, kleine letters, camelCase en meer.' }, words: 'kleine letters uppercase lowercase' },
+  { id: 'remove-duplicate-lines', name: 'Remove Duplicate Lines', description: 'Remove duplicate lines from text.', category: 'Text',
+    nl: { name: 'Dubbele regels verwijderen', description: 'Haal dubbele regels uit een lijst.' }, words: 'dubbels ontdubbelen' },
+  { id: 'sort-lines', name: 'Sort Lines', description: 'Sort lines alphabetically or numerically.', category: 'Text',
+    nl: { name: 'Lijst sorteren', description: 'Sorteer regels op alfabet of op getal.' }, words: 'alfabetisch volgorde' },
+  { id: 'word-counter', name: 'Word & Character Counter', description: 'Count words, characters, lines and reading time.', category: 'Text',
+    nl: { name: 'Woorden tellen', description: 'Tel woorden, tekens, regels en leestijd.' }, words: 'karakters tekens teller' },
   { id: 'text-diff', name: 'Text Compare', description: 'See the differences between two texts, word by word.', category: 'Text',
     nl: { name: 'Teksten vergelijken', description: 'Zie woord per woord de verschillen tussen twee teksten.' }, words: 'diff verschil vergelijk' },
 
-  { id: 'sql-formatter', name: 'SQL Formatter', description: 'Beautify and format SQL queries.', category: 'Formatter' },
-  { id: 'html-formatter', name: 'HTML Formatter', description: 'Format and indent HTML markup.', category: 'Formatter' },
-  { id: 'css-formatter', name: 'CSS Formatter', description: 'Format and beautify CSS.', category: 'Formatter' },
-  { id: 'js-formatter', name: 'JavaScript Formatter', description: 'Format and beautify JavaScript code.', category: 'Formatter' },
+  { id: 'sql-formatter', name: 'SQL Formatter', description: 'Beautify and format SQL queries.', category: 'Formatter',
+    nl: { name: 'SQL opmaken', description: 'Maak SQL-query’s leesbaar.' }, words: 'beautify query' },
+  { id: 'html-formatter', name: 'HTML Formatter', description: 'Format and indent HTML markup.', category: 'Formatter',
+    nl: { name: 'HTML opmaken', description: 'Maak HTML leesbaar en spring netjes in.' }, words: 'beautify' },
+  { id: 'css-formatter', name: 'CSS Formatter', description: 'Format and beautify CSS.', category: 'Formatter',
+    nl: { name: 'CSS opmaken', description: 'Maak CSS leesbaar.' }, words: 'beautify' },
+  { id: 'js-formatter', name: 'JavaScript Formatter', description: 'Format and beautify JavaScript code.', category: 'Formatter',
+    nl: { name: 'JavaScript opmaken', description: 'Maak JavaScript leesbaar.' }, words: 'beautify js' },
 
-  { id: 'regex-tester', name: 'Regex Tester', description: 'Test regular expressions with live matches.', category: 'Developer' },
-  { id: 'unix-timestamp', name: 'Unix Timestamp Converter', description: 'Convert between Unix timestamps and dates.', category: 'Developer' },
-  { id: 'cron-generator', name: 'Cron Expression Generator', description: 'Build and explain cron expressions.', category: 'Developer' },
+  { id: 'regex-tester', name: 'Regex Tester', description: 'Test regular expressions with live matches.', category: 'Developer',
+    nl: { name: 'Regex testen', description: 'Test een reguliere expressie en zie meteen wat ze vindt.' }, words: 'reguliere expressie' },
+  { id: 'unix-timestamp', name: 'Unix Timestamp Converter', description: 'Convert between Unix timestamps and dates.', category: 'Developer',
+    nl: { name: 'Unix-tijd omrekenen', description: 'Reken een Unix-timestamp om naar een datum en terug.' }, words: 'epoch datum' },
+  { id: 'cron-generator', name: 'Cron Expression Generator', description: 'Build and explain cron expressions.', category: 'Developer',
+    nl: { name: 'Cron-expressie maken', description: 'Maak een cron-expressie en lees wat ze doet.' }, words: 'crontab taak planner' },
 
-  { id: 'http-status', name: 'HTTP Status Code Lookup', description: 'Look up HTTP status codes and meanings.', category: 'Web' },
-  { id: 'mime-type', name: 'MIME Type Lookup', description: 'Find MIME types for file extensions.', category: 'Web' },
-  { id: 'user-agent', name: 'User-Agent Parser', description: 'Parse a User-Agent into browser, OS and device.', category: 'Web' },
+  { id: 'http-status', name: 'HTTP Status Code Lookup', description: 'Look up HTTP status codes and meanings.', category: 'Web',
+    nl: { name: 'HTTP-statuscodes', description: 'Zoek op wat een HTTP-statuscode betekent.' }, words: '404 500 foutcode' },
+  { id: 'mime-type', name: 'MIME Type Lookup', description: 'Find MIME types for file extensions.', category: 'Web',
+    nl: { name: 'MIME-types', description: 'Zoek het MIME-type van een bestandsextensie.' }, words: 'content-type' },
+  { id: 'user-agent', name: 'User-Agent Parser', description: 'Parse a User-Agent into browser, OS and device.', category: 'Web',
+    nl: { name: 'User-agent lezen', description: 'Zie welke browser, welk systeem en welk toestel erachter zit.' }, words: 'mijn browser' },
   { id: 'dns-lookup', name: 'DNS Lookup', description: 'Resolve DNS records via DNS-over-HTTPS.', category: 'Web', related: ['domain-check'],
     nl: { name: 'DNS opzoeken', description: 'Zoek de DNS-records van een domein op.' }, words: 'dns records mx txt' },
-  { id: 'whois-lookup', name: 'WHOIS Lookup', description: 'Look up domain registration via RDAP.', category: 'Web' },
+  { id: 'whois-lookup', name: 'WHOIS Lookup', description: 'Look up domain registration via RDAP.', category: 'Web',
+    nl: { name: 'WHOIS opzoeken', description: 'Zoek op wanneer een domein geregistreerd is en bij wie.' }, words: 'domein eigenaar registratie vervalt' },
   { id: 'domain-check', name: 'Domain & E-mail Check', description: 'See SPF, DKIM, DMARC, mail servers and certificate of a domain at once.', category: 'Web', related: ['dns-lookup', 'whois-lookup'],
     nl: { name: 'Domein en e-mail controleren', description: 'Zie SPF, DKIM, DMARC, mailservers en certificaat van een domein in één keer.' }, words: 'spf dkim dmarc mx ssl mail spam dns' },
 
-  { id: 'color-palette', name: 'Color Palette Generator', description: 'Generate color palettes and shades.', category: 'Design' },
-  { id: 'css-gradient', name: 'CSS Gradient Generator', description: 'Create linear and radial CSS gradients.', category: 'Design' },
-  { id: 'box-shadow', name: 'CSS Box Shadow Generator', description: 'Design CSS box shadows visually.', category: 'Design' },
-  { id: 'border-radius', name: 'CSS Border Radius Generator', description: 'Craft CSS border-radius values visually.', category: 'Design' },
+  { id: 'color-palette', name: 'Color Palette Generator', description: 'Generate color palettes and shades.', category: 'Design',
+    nl: { name: 'Kleurenpalet maken', description: 'Maak tinten en een tegenkleur bij een kleur.' }, words: 'kleuren hex' },
+  { id: 'css-gradient', name: 'CSS Gradient Generator', description: 'Create linear and radial CSS gradients.', category: 'Design',
+    nl: { name: 'CSS-verloop maken', description: 'Maak een lineair of radiaal kleurverloop in CSS.' }, words: 'gradient achtergrond' },
+  { id: 'box-shadow', name: 'CSS Box Shadow Generator', description: 'Design CSS box shadows visually.', category: 'Design',
+    nl: { name: 'CSS-schaduw maken', description: 'Ontwerp een box-shadow en kopieer de CSS.' }, words: 'schaduw' },
+  { id: 'border-radius', name: 'CSS Border Radius Generator', description: 'Craft CSS border-radius values visually.', category: 'Design',
+    nl: { name: 'Ronde hoeken in CSS', description: 'Stel ronde hoeken in en kopieer de CSS.' }, words: 'border-radius afgeronde' },
 
-  { id: 'ip-calculator', name: 'IP Calculator', description: 'Calculate network, broadcast and host ranges.', category: 'Network' },
+  { id: 'ip-calculator', name: 'IP Calculator', description: 'Calculate network, broadcast and host ranges.', category: 'Network',
+    nl: { name: 'IP-adres berekenen', description: 'Bereken netwerk, broadcast en hosts bij een IP-adres.' }, words: 'netmasker ipv4' },
   { id: 'subnet-calculator', name: 'CIDR / Subnet Calculator', description: 'Calculate subnets from CIDR notation.', category: 'Network', related: ['ip-calculator', 'dns-lookup', 'domain-check'],
     nl: { name: 'Subnet berekenen', description: 'Bereken een subnet uit een CIDR-notatie.' }, words: 'subnetcalculator netwerk masker' },
-  { id: 'port-lookup', name: 'Port Lookup', description: 'Look up common TCP/UDP ports and services.', category: 'Network' },
+  { id: 'port-lookup', name: 'Port Lookup', description: 'Look up common TCP/UDP ports and services.', category: 'Network',
+    nl: { name: 'Poorten opzoeken', description: 'Zoek welke dienst bij een TCP- of UDP-poort hoort.' }, words: 'poortnummer firewall' },
 ];
 
 // Shown in the hero, and as related tools where a category has too few.
-export const POPULAR = ['qr-code', 'secret-santa', 'pdf-merge', 'password-generator', 'decision-wheel'];
+export const POPULAR = ['qr-code', 'speed-test', 'secret-santa', 'pdf-merge', 'decision-wheel'];
 
 export const getTool = (id) => TOOLS.find((t) => t.id === id);
 
-/** Name and description in the language of the page. Tools without a Dutch page keep their English text. */
-export const toolText = (tool, lang) => (lang === 'nl' && tool.nl) || tool;
+/** Name and description in the language of the page. */
+export const toolText = (tool, lang) => (lang === 'nl' ? tool.nl : tool);
 export const categoryName = (category, lang) => (lang === 'nl' && CATEGORIES_NL[category]) || category;
 
-/** The page of a tool. In Dutch, a tool without a Dutch page links to the English one. */
-export const toolHref = (tool, lang) => `${lang === 'nl' && tool.nl ? '/nl' : ''}/tools/${tool.id}`;
+export const toolHref = (tool, lang) => localPath(lang, `/tools/${tool.id}`);
 
 /** Other tools to try: the same category first, then the popular ones. */
-export const relatedTools = (tool, lang, n = 4) => {
-  const usable = TOOLS.filter((t) => t.id !== tool.id && (lang !== 'nl' || t.nl));
+export const relatedTools = (tool, n = 4) => {
+  const usable = TOOLS.filter((t) => t.id !== tool.id);
   const own = (tool.related || []).map(getTool).filter((t) => usable.includes(t));
   const same = usable.filter((t) => t.category === tool.category);
   return [...new Set([...own, ...same, ...POPULAR.map(getTool).filter((t) => t.id !== tool.id)])].slice(0, n);

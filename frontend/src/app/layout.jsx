@@ -7,11 +7,11 @@ import '@fontsource/poppins/700.css';
 import '@/site/site.css';
 import '@/site/popups.css';
 import SiteEffects from '@/components/SiteEffects';
-import { ORIGIN, SEO, languagesOf, pageMetadata } from '@/lib/seo';
+import { ORIGIN, pageMetadata } from '@/lib/seo';
 
 export const metadata = {
   metadataBase: new URL(ORIGIN),
-  ...pageMetadata('/', SEO['/'], { languages: languagesOf('/') }),
+  ...pageMetadata('/', 'nl'),
   icons: {
     icon: [
       { url: '/img/127-icon-dark.svg', type: 'image/svg+xml' },
@@ -28,7 +28,7 @@ const RELOAD_STALE = `addEventListener('error',function(e){var s=e.target&&e.tar
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
+    <html lang="nl">
       <head><script dangerouslySetInnerHTML={{ __html: RELOAD_STALE }} /></head>
       <body>
         <div className="App">

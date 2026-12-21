@@ -1,59 +1,7 @@
 'use client';
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import Link from 'next/link';
-import { ArrowLeft } from 'lucide-react';
-import SiteHeader from '../site/SiteHeader';
-import SiteFooter from '../site/SiteFooter';
-import ToolSuggestionModal from '../components/ToolSuggestionModal';
-import { openCookieSettings } from '../utils/consent';
-
-// Who runs 127. The same details as on koodh.com.
-const COMPANY = 'Koodh';
-const ADDRESS = 'Grootschoterweg 141e, 6023 AR Budel-Schoot, the Netherlands';
-const KVK = '42066318';
-const CONTACT = 'info@koodh.com';
-const UPDATED = '21 December 2026';
-
-const Mail = () => <a href={`mailto:${CONTACT}`}>{CONTACT}</a>;
-
-const Section = ({ n, title, children }) => (
-  <section className="k-legal-sec" id={`s${n}`}>
-    <h2><span>{n}.</span> {title}</h2>
-    {children}
-  </section>
-);
-
-const LegalPage = ({ title, intro, testid, toc, children }) => {
-  const [suggest, setSuggest] = useState(false);
-  useEffect(() => { window.scrollTo(0, 0); }, []);
-  return (
-    <div className="k-site" data-testid={testid}>
-      <SiteHeader onSuggest={() => setSuggest(true)} />
-      <main>
-        <section className="k-frame k-toolview">
-          <div className="k-toolview-in">
-            <Link href="/" className="k-back" data-testid="legal-back"><ArrowLeft className="k-ico" aria-hidden="true" /> All tools</Link>
-            <div>
-              <span className="k-tag">Legal</span>
-              <h1>{title}</h1>
-              <p className="k-desc">{intro}</p>
-              <p className="k-desc" style={{ fontSize: 14 }}>Last updated: {UPDATED}</p>
-            </div>
-          </div>
-        </section>
-        <div className="k-wrap k-legal">
-          <nav className="k-legal-toc" aria-label="Contents">
-            <p>Contents</p>
-            <ol>{toc.map((t, i) => <li key={t}><a href={`#s${i + 1}`}>{t}</a></li>)}</ol>
-          </nav>
-          <article className="k-legal-body">{children}</article>
-        </div>
-      </main>
-      <SiteFooter onSuggest={() => setSuggest(true)} />
-      <ToolSuggestionModal isOpen={suggest} onClose={() => setSuggest(false)} />
-    </div>
-  );
-};
+import { ADDRESS, COMPANY, CookieSettings, KVK, LegalPage, Mail, Section } from './LegalPage';
 
 const PRIVACY_TOC = [
   'Who we are',
@@ -71,7 +19,7 @@ const PRIVACY_TOC = [
   'Contact',
 ];
 
-export const PrivacyPolicy = () => (
+export const Privacy = () => (
   <LegalPage
     title="Privacy policy"
     intro="What 127 does with your data, why, and what you can do about it."
@@ -80,7 +28,7 @@ export const PrivacyPolicy = () => (
   >
     <Section n={1} title="Who we are">
       <p>
-        127 (127.be, "the Service") is run by {COMPANY}, {ADDRESS}, registered with the Dutch Chamber
+        127 (127.be, "the Service") is run by {COMPANY}, {ADDRESS}, the Netherlands, registered with the Dutch Chamber
         of Commerce (KVK) under number {KVK}. {COMPANY} is the controller for the personal data
         described in this policy, within the meaning of the General Data Protection Regulation (GDPR).
       </p>
@@ -133,7 +81,7 @@ export const PrivacyPolicy = () => (
         <li><strong>Usage statistics.</strong> Allows the usage statistics described in section 3.</li>
       </ul>
       <p>
-        You can change your choice at any time through <button type="button" className="k-linkbtn" onClick={openCookieSettings}>Cookie settings</button>, also
+        You can change your choice at any time through <CookieSettings>Cookie settings</CookieSettings>, also
         in the footer. Withdrawing consent does not affect what was processed before. If you decline a
         category, we remove what was stored for it.
       </p>
@@ -142,6 +90,7 @@ export const PrivacyPolicy = () => (
     <Section n={5} title="Third-party services in some tools">
       <p>A few tools need an outside service to work. When you use them, your browser contacts that service directly:</p>
       <ul>
+        <li><strong>Internet Speed Test</strong> exchanges test data with Cloudflare (speed.cloudflare.com), but only after you start it. Cloudflare keeps the results of the measurement for its statistics on internet quality.</li>
         <li><strong>DNS Lookup</strong> sends the domain you look up to Cloudflare's public DNS service (cloudflare-dns.com).</li>
         <li><strong>Domain &amp; E-mail Check</strong> sends the domain you check to the same Cloudflare service, and your browser contacts the website on that domain to test its certificate.</li>
         <li><strong>WHOIS Lookup</strong> sends the domain you look up to rdap.org, which forwards it to the registry of that domain.</li>
@@ -246,9 +195,9 @@ export const Terms = () => (
   >
     <Section n={1} title="About these terms">
       <p>
-        These terms apply to your use of 127 (127.be, "the Service"), run by {COMPANY}, {ADDRESS},
+        These terms apply to your use of 127 (127.be, "the Service"), run by {COMPANY}, {ADDRESS}, the Netherlands,
         KVK {KVK} ("we", "us"). By using the Service you agree to these terms. If you do not agree,
-        please do not use it. Our <Link href="/privacy">privacy policy</Link> explains how we handle personal data.
+        please do not use it. Our <Link href="/en/privacy">privacy policy</Link> explains how we handle personal data.
       </p>
     </Section>
 
@@ -320,7 +269,7 @@ export const Terms = () => (
 
     <Section n={10} title="Third-party services">
       <p>
-        Some tools use an outside service, such as DNS Lookup and Domain &amp; E-mail Check (Cloudflare) and WHOIS Lookup (rdap.org).
+        Some tools use an outside service, such as Internet Speed Test, DNS Lookup and Domain &amp; E-mail Check (Cloudflare) and WHOIS Lookup (rdap.org).
         We are not responsible for those services, their availability or the data they return. Links to
         other websites are for convenience; we are not responsible for their content.
       </p>

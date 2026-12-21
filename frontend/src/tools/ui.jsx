@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Copy, Check } from 'lucide-react';
-import { useT } from '../lib/i18n';
+import { useLang, useT } from '../lib/i18n';
+import { word } from './labels';
 
 export const card = {
   background: 'rgba(0, 0, 0, 0.5)',
@@ -13,9 +14,10 @@ export const sub = {
   border: '1px solid rgba(255, 255, 255, 0.1)',
 };
 
-export const Label = ({ children }) => (
-  <label className="block text-sm text-white text-opacity-70 mb-2">{children}</label>
-);
+export const Label = ({ children }) => {
+  const lang = useLang();
+  return <label className="block text-sm text-white text-opacity-70 mb-2">{word(children, lang)}</label>;
+};
 
 export const TextArea = ({ value, onChange, placeholder, rows = 8, testid, readOnly }) => (
   <textarea
@@ -45,6 +47,7 @@ export const Input = ({ value, onChange, placeholder, testid, type = 'text', lab
 );
 
 export const Btn = ({ children, onClick, variant = 'primary', testid, type = 'button', disabled }) => {
+  const lang = useLang();
   const styles =
     variant === 'primary'
       ? { background: 'rgba(150, 180, 255, 0.25)', border: '1px solid rgba(150, 180, 255, 0.15)', color: '#cfe1ff' }
@@ -60,7 +63,7 @@ export const Btn = ({ children, onClick, variant = 'primary', testid, type = 'bu
       onMouseEnter={(e) => (e.currentTarget.style.filter = 'brightness(1.2)')}
       onMouseLeave={(e) => (e.currentTarget.style.filter = 'none')}
     >
-      {children}
+      {word(children, lang)}
     </button>
   );
 };

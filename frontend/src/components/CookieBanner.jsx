@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { X } from 'lucide-react';
-import { useT } from '../lib/i18n';
+import { useLang, useT } from '../lib/i18n';
+import { localPath } from '../lib/lang';
 import { isDecided, getPreferences, setPreferences } from '../utils/consent';
 
 const Switch = ({ on, onChange, testid, disabled, label }) => (
@@ -28,6 +29,7 @@ const Category = ({ title, desc, on, onChange, testid, disabled, badge }) => (
 );
 
 const CookieBanner = () => {
+  const lang = useLang();
   const t = useT();
   const [visible, setVisible] = useState(false);
   const [customize, setCustomize] = useState(false);
@@ -65,8 +67,8 @@ const CookieBanner = () => {
         <p>
           {t('We use one necessary cookie to remember your choice. With your permission we also remember your favourite tools and keep processed files in your browser for 24 hours, and we collect usage statistics to see which tools are used. You can change your choice at any time via Cookie settings at the bottom of every page. Read our ',
             'We gebruiken één noodzakelijke cookie om je keuze te onthouden. Met jouw toestemming onthouden we ook je favoriete tools, bewaren we verwerkte bestanden 24 uur in je browser en houden we bij welke tools worden gebruikt. Je kan je keuze altijd aanpassen via Cookie-instellingen onderaan elke pagina. Lees ons ')}
-          <Link href="/privacy" data-testid="cookie-privacy-link">{t('privacy policy', 'privacybeleid')}</Link> {t('and', 'en de')}{' '}
-          <Link href="/terms" data-testid="cookie-terms-link">{t('terms', 'voorwaarden')}</Link>{t('.', ' (in het Engels).')}
+          <Link href={localPath(lang, '/privacy')} data-testid="cookie-privacy-link">{t('privacy policy', 'privacybeleid')}</Link> {t('and', 'en de')}{' '}
+          <Link href={localPath(lang, '/terms')} data-testid="cookie-terms-link">{t('terms', 'voorwaarden')}</Link>.
         </p>
 
         {customize && (

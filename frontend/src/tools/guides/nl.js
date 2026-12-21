@@ -295,4 +295,473 @@ export const NL = {
       ['Welke reeksen zijn voor een eigen netwerk?', '10.0.0.0/8, 172.16.0.0/12 en 192.168.0.0/16. Die adressen worden niet gebruikt op het internet.'],
     ],
   },
+  'webp-to-jpg': {
+    title: 'WEBP naar JPG omzetten, zonder uploaden',
+    how: ['Kies of sleep je WEBP-bestand.', 'Kies de kwaliteit. 90% is een goed begin.', 'Klik op Zet afbeelding om en download de JPG.'],
+    faq: [
+      ['Waarom krijg ik altijd WEBP als ik een foto van een website opsla?', 'Websites gebruiken WEBP omdat het bestand kleiner is. Niet elk programma opent het, en daarom is JPG soms handiger.'],
+      ['Wat gebeurt er met een doorzichtige achtergrond?', 'JPG kent geen doorzichtigheid. De achtergrond wordt wit. Kies PNG als hij doorzichtig moet blijven.'],
+      ['Wordt mijn foto geüpload?', 'Nee, je foto blijft op je toestel.'],
+    ],
+  },
+  'png-to-jpg': {
+    title: 'PNG naar JPG omzetten, zonder uploaden',
+    how: ['Kies of sleep je PNG.', 'Kies de kwaliteit.', 'Klik op Zet afbeelding om en download de JPG.'],
+    faq: [
+      ['Wanneer is JPG beter dan PNG?', 'Bij foto’s. Een foto als JPG is vaak veel kleiner dan dezelfde foto als PNG. Voor logo’s, tekst en schermafdrukken blijft PNG scherper.'],
+      ['Wat gebeurt er met doorzichtige delen?', 'Die worden wit, want JPG kent geen doorzichtigheid.'],
+    ],
+  },
+  'jpg-to-png': {
+    title: 'JPG naar PNG omzetten, zonder uploaden',
+    how: ['Kies of sleep je JPG.', 'Klik op Zet afbeelding om.', 'Download de PNG.'],
+    faq: [
+      ['Wordt mijn foto scherper als PNG?', 'Nee. Wat bij het opslaan als JPG verloren ging, komt niet terug. Wel verlies je niets meer als je de PNG later opnieuw bewaart.'],
+      ['Waarom is de PNG zoveel groter?', 'PNG bewaart elk beeldpunt precies. Bij foto’s levert dat grote bestanden op.'],
+      ['Krijg ik een doorzichtige achtergrond?', 'Nee, de achtergrond van de JPG blijft staan. Die moet je er in een fotoprogramma uithalen.'],
+    ],
+  },
+  'mp4-to-mp3': {
+    title: 'MP4 naar MP3 omzetten: haal het geluid uit een video',
+    how: ['Kies of sleep je video.', 'Laat MP3 staan, of kies een ander formaat.', 'Klik op Zet audio om en download het geluid.'],
+    faq: [
+      ['Kan ik een YouTube-video omzetten?', 'Nee, je hebt het bestand zelf nodig. Zet alleen video’s om waar je de rechten van hebt.'],
+      ['Hoe lang duurt het?', 'Dat hangt af van je toestel en de lengte van de video. Een paar minuten film gaat meestal snel, een hele film kan te veel geheugen vragen.'],
+      ['Wordt mijn video geüpload?', 'Nee, het omzetten gebeurt op je eigen toestel. Daarom hoef je ook geen grote bestanden te versturen.'],
+    ],
+  },
+  'video-to-gif': {
+    title: 'Video naar GIF omzetten, gratis in je browser',
+    how: ['Kies een kort filmpje, liefst onder de tien seconden.', 'Laat GIF staan en klik op Zet video om.', 'Download de GIF en stuur hem door.'],
+    faq: [
+      ['Waarom is mijn GIF zo groot?', 'GIF is een oud formaat dat slecht comprimeert. We maken hem 480 pixels breed met 12 beelden per seconde om hem klein te houden. Een korter filmpje helpt het meest.'],
+      ['Zit er geluid in een GIF?', 'Nee, dat kan het formaat niet. Heb je geluid nodig, kies dan MP4.'],
+    ],
+  },
+  'audio-converter': {
+    title: 'Audio omzetten naar MP3, WAV, FLAC of M4A',
+    how: ['Kies een geluidsbestand of een video.', 'Kies het formaat.', 'Zet het om en download het resultaat.'],
+    faq: [
+      ['Welk formaat kies ik?', 'MP3 werkt overal. WAV en FLAC bewaren alles, maar zijn groot. M4A klinkt bij dezelfde grootte vaak iets beter dan MP3.'],
+      ['Klinkt MP3 beter als ik het naar WAV omzet?', 'Nee. Wat bij het maken van de MP3 is weggelaten, komt niet terug.'],
+    ],
+  },
+  'audio-compressor': {
+    title: 'Audio verkleinen: maak een MP3 of opname kleiner',
+    how: ['Kies een geluidsbestand.', 'Kies de bitrate. Lager is kleiner.', 'Verklein het en download de MP3.'],
+    faq: [
+      ['Welke bitrate is goed?', 'Voor muziek is 128 tot 192 kbps prima. Voor een gesprek of podcast volstaat 64 kbps.'],
+      ['Waarom werd mijn bestand groter?', 'Dan had het al een lagere bitrate dan je koos. Kies een lagere.'],
+    ],
+  },
+  'video-converter': {
+    title: 'Video omzetten naar MP4, WEBM of GIF',
+    how: ['Kies een video.', 'Kies het formaat. MP4 werkt op bijna elk toestel.', 'Zet de video om en download hem.'],
+    faq: [
+      ['Hoe groot mag mijn video zijn?', 'Er is geen vaste grens, maar je browser moet hem in het geheugen kunnen houden. Fragmenten van een paar minuten gaan het best.'],
+      ['Waarom duurt het zo lang?', 'Je eigen toestel doet het werk, niet een server. Dat is trager, maar je video blijft wel bij jou.'],
+    ],
+  },
+  'video-compressor': {
+    title: 'Video verkleinen voor mail of WhatsApp',
+    how: ['Kies een video.', 'Kies hoe sterk hij kleiner mag en, als je wilt, een lagere resolutie.', 'Verklein de video en vergelijk de grootte.'],
+    faq: [
+      ['Hoe krijg ik een video klein genoeg voor e-mail?', 'Kies 480p en een hogere CRF, zoals 30. Veel mailboxen aanvaarden tot 20 of 25 MB. Is hij nog te groot, deel hem dan met een link.'],
+      ['Wat is CRF?', 'Een maat voor de compressie. 23 is goede kwaliteit, 28 is merkbaar kleiner en vanaf 32 zie je verlies.'],
+    ],
+  },
+  'json-yaml': {
+    title: 'JSON naar YAML omzetten, en YAML naar JSON',
+    how: ['Plak je JSON of YAML.', 'Klik op de richting die je nodig hebt.', 'Kopieer het resultaat.'],
+    faq: [
+      ['Blijft commentaar uit mijn YAML bewaard?', 'Nee. JSON kent geen commentaar, dus het valt weg bij het omzetten.'],
+      ['Waarom krijg ik een fout in mijn YAML?', 'Meestal klopt het inspringen niet. Gebruik spaties en geen tabs, en zet een spatie na elke dubbele punt.'],
+    ],
+  },
+  'json-xml': {
+    title: 'JSON naar XML omzetten, en XML naar JSON',
+    how: ['Plak je JSON of XML.', 'Klik op de richting die je nodig hebt.', 'Kopieer het resultaat.'],
+    faq: [
+      ['Wat gebeurt er met attributen in XML?', 'Die worden niet overgenomen. Alleen de elementen en hun inhoud komen in de JSON.'],
+      ['Wordt een getal een tekst?', 'Ja, van XML naar JSON wordt elke waarde tekst, omdat XML geen verschil maakt tussen tekst en getallen.'],
+    ],
+  },
+  'csv-json': {
+    title: 'CSV naar JSON omzetten, en JSON naar CSV',
+    how: ['Plak je CSV met de kolomnamen op de eerste regel.', 'Klik op CSV → JSON, of plak JSON en klik op de andere knop.', 'Kopieer het resultaat.'],
+    faq: [
+      ['Werkt het met een CSV uit Excel?', 'Ja. In België en Nederland zet Excel vaak puntkomma’s tussen de kolommen. Die herkennen we ook.'],
+      ['Mag er een komma in een cel staan?', 'Ja, als de cel tussen dubbele aanhalingstekens staat. Excel doet dat vanzelf.'],
+    ],
+  },
+  'jwt-generator': {
+    title: 'JWT maken en ondertekenen',
+    how: ['Vul de inhoud in als JSON.', 'Vul de geheime sleutel in en kies het algoritme.', 'Maak de token en kopieer hem.'],
+    faq: [
+      ['Kan ik hier tokens voor mijn echte site maken?', 'Gebruik dit om te testen. Een echte token hoort op je server gemaakt te worden, met een sleutel die nergens anders staat.'],
+      ['Welke claims gebruik ik?', 'Veelgebruikt zijn sub (de gebruiker), iat (gemaakt op) en exp (vervalt op). De tijden zijn Unix-tijd in seconden.'],
+    ],
+  },
+  'hash-generator': {
+    title: 'Hash berekenen: MD5, SHA-1, SHA-256 en SHA-512',
+    how: ['Typ of plak een tekst.', 'De vier hashes verschijnen meteen.', 'Kopieer de hash die je nodig hebt.'],
+    faq: [
+      ['Kan ik een hash terugrekenen naar de tekst?', 'Nee, dat is net de bedoeling. Korte of bekende teksten zijn wel te raden door ze allemaal te proberen.'],
+      ['Welke hash kies ik?', 'SHA-256 voor bijna alles. MD5 en SHA-1 zijn niet meer veilig en dienen alleen nog om bestanden te vergelijken. Voor wachtwoorden gebruik je een trage hash zoals bcrypt of Argon2.'],
+    ],
+  },
+  'password-strength': {
+    title: 'Hoe sterk is mijn wachtwoord? Test het',
+    how: ['Typ een wachtwoord dat lijkt op het jouwe.', 'Lees de sterkte en het aantal bits.', 'Maak het langer tot het sterk genoeg is.'],
+    faq: [
+      ['Is het veilig om hier een wachtwoord te typen?', 'Het blijft in je browser en wordt niet verstuurd. Een goede gewoonte is toch om een wachtwoord te testen dat erop lijkt, en niet het echte.'],
+      ['Wat betekent het aantal bits?', 'Hoe moeilijk het te raden is. Elke bit verdubbelt het werk. Vanaf 70 noemen we het sterk.'],
+      ['Mijn wachtwoord scoort goed, maar is het ook goed?', 'Niet altijd. We kijken naar lengte en soorten tekens, niet of het een bekend woord is. Welkom2026! scoort hoog en is toch slecht.'],
+    ],
+  },
+  'uuid-generator': {
+    title: 'UUID of GUID maken (versie 4)',
+    how: ['Er staan meteen vijf UUID’s klaar.', 'Klik op de knop voor vijf nieuwe.', 'Kopieer er één of allemaal.'],
+    faq: [
+      ['Kan dezelfde UUID twee keer voorkomen?', 'In theorie wel, in de praktijk niet. Er zijn 2 tot de macht 122 mogelijkheden.'],
+      ['Wat is het verschil met een GUID?', 'Geen. GUID is de naam die Microsoft gebruikt.'],
+    ],
+  },
+  'case-converter': {
+    title: 'Hoofdletters naar kleine letters omzetten, en andersom',
+    how: ['Typ of plak je tekst.', 'Je ziet hem in acht schrijfwijzen.', 'Kopieer de regel die je nodig hebt.'],
+    faq: [
+      ['Ik typte een hele tekst met Caps Lock aan. Kan ik dat herstellen?', 'Ja. Plak de tekst en kopieer de regel lower case. Je moet daarna alleen de hoofdletters aan het begin van zinnen nog zetten.'],
+      ['Waarvoor dienen camelCase en snake_case?', 'Voor namen in programmacode, waar geen spaties mogen staan. Welke je gebruikt, hangt af van de taal en de afspraken in je team.'],
+    ],
+  },
+  'remove-duplicate-lines': {
+    title: 'Dubbele regels verwijderen uit een lijst',
+    how: ['Plak je lijst, met één item per regel.', 'Klik op Verwijder dubbele regels.', 'Kopieer de lijst zonder dubbels.'],
+    faq: [
+      ['Blijft de volgorde staan?', 'Ja. Van elke regel blijft de eerste staan, op zijn plaats.'],
+      ['Waarom blijven er toch twee dezelfde regels over?', 'Waarschijnlijk verschilt er een hoofdletter of staat er een spatie achteraan. Voor de computer zijn dat andere regels.'],
+    ],
+  },
+  'sort-lines': {
+    title: 'Lijst alfabetisch sorteren, of op getal',
+    how: ['Plak je lijst, met één item per regel.', 'Kies A → Z, Z → A of op getal.', 'Kopieer de gesorteerde lijst.'],
+    faq: [
+      ['Waarom komt 10 voor 2?', 'Omdat er op tekst wordt gesorteerd. Gebruik de knop Op getal voor lijsten met getallen.'],
+      ['Hoe gaat het met accenten?', 'Een é staat gewoon bij de e, zoals in een woordenboek.'],
+    ],
+  },
+  'word-counter': {
+    title: 'Woorden tellen online, met tekens en leestijd',
+    how: ['Typ of plak je tekst.', 'De teller loopt mee terwijl je schrijft.', 'Lees het aantal woorden, tekens en regels.'],
+    faq: [
+      ['Hoe wordt de leestijd berekend?', 'We rekenen met 200 woorden per minuut, een gewoon tempo voor iemand die rustig leest.'],
+      ['Tellen spaties mee als tekens?', 'Bij Tekens wel, bij Tekens zonder spaties niet. Kijk bij een opdracht na welke van de twee bedoeld is.'],
+      ['Hoeveel bladzijden zijn 1000 woorden?', 'Ongeveer twee, met letter 11 en gewone regelafstand.'],
+    ],
+  },
+  'sql-formatter': {
+    title: 'SQL opmaken en leesbaar maken',
+    how: ['Plak je query.', 'Klik op Maak op.', 'Kopieer het resultaat.'],
+    faq: [
+      ['Verandert de betekenis van mijn query?', 'Nee, alleen spaties en nieuwe regels veranderen.'],
+      ['Wordt mijn query verstuurd of uitgevoerd?', 'Nee. Alles gebeurt in je browser. Er is geen databank aan verbonden.'],
+    ],
+  },
+  'html-formatter': {
+    title: 'HTML opmaken en laten inspringen',
+    how: ['Plak je HTML.', 'Klik op Maak op.', 'Kopieer het resultaat.'],
+    faq: [
+      ['Worden fouten in mijn HTML verbeterd?', 'Nee, alleen de opmaak verandert. Door het inspringen zie je een vergeten sluittag wel sneller.'],
+      ['Kan ik hier HTML met wachtwoorden of klantgegevens plakken?', 'De tekst blijft in je browser en wordt niet verstuurd.'],
+    ],
+  },
+  'css-formatter': {
+    title: 'CSS opmaken en leesbaar maken',
+    how: ['Plak je CSS.', 'Klik op Maak op.', 'Kopieer het resultaat.'],
+    faq: [
+      ['Kan ik geminificeerde CSS weer leesbaar maken?', 'Ja. Elke eigenschap komt op een eigen regel. Commentaar dat bij het verkleinen is verwijderd, komt niet terug.'],
+      ['Werkt het ook met SCSS?', 'Eenvoudige SCSS gaat meestal goed, maar de tool is voor CSS gemaakt.'],
+    ],
+  },
+  'js-formatter': {
+    title: 'JavaScript opmaken en leesbaar maken',
+    how: ['Plak je code.', 'Klik op Maak op.', 'Kopieer het resultaat.'],
+    faq: [
+      ['Kan ik geminificeerde code hiermee lezen?', 'Je krijgt nette regels en inspringing, maar de korte namen van variabelen blijven zoals ze zijn.'],
+      ['Wordt mijn code uitgevoerd?', 'Nee, ze wordt alleen als tekst opgemaakt, in je browser.'],
+    ],
+  },
+  'regex-tester': {
+    title: 'Regex testen: probeer een reguliere expressie',
+    how: ['Typ je patroon, zonder schuine strepen eromheen.', 'Kies de vlaggen, zoals g voor alles en i voor hoofdletters en kleine letters.', 'Plak een tekst en zie wat er gevonden wordt.'],
+    faq: [
+      ['Voor welke programmeertaal is dit?', 'Voor JavaScript. Andere talen lijken er sterk op, maar verschillen in details zoals lookbehind en benoemde groepen.'],
+      ['Waarom vindt mijn patroon te veel?', '.* neemt zoveel mogelijk mee. Met .*? stopt het bij de eerste kans.'],
+    ],
+  },
+  'unix-timestamp': {
+    title: 'Unix-timestamp omrekenen naar datum',
+    how: ['Plak een Unix-tijd in seconden en lees de datum.', 'Of vul een datum in om de Unix-tijd te krijgen.', 'Kopieer het resultaat.'],
+    faq: [
+      ['Wat is Unix-tijd?', 'Het aantal seconden sinds 1 januari 1970 om middernacht UTC. Computers gebruiken het omdat het overal ter wereld hetzelfde is.'],
+      ['Mijn getal heeft 13 cijfers en de datum klopt niet. Hoe komt dat?', 'Dan is het in milliseconden. Haal de laatste drie cijfers weg.'],
+      ['Waarom scheelt het een of twee uur?', 'De tijd staat in UTC. In België en Nederland is het in de winter een uur later en in de zomer twee.'],
+    ],
+  },
+  'cron-generator': {
+    title: 'Cron-expressie maken en begrijpen',
+    how: ['Kies een voorbeeld of typ zelf vijf velden.', 'Lees eronder wat de expressie doet.', 'Kopieer ze naar je crontab.'],
+    faq: [
+      ['Wat betekenen de vijf velden?', 'Minuut, uur, dag van de maand, maand en dag van de week, in die volgorde. Een sterretje betekent elke.'],
+      ['Hoe laat ik iets elke 15 minuten lopen?', 'Met */15 * * * *.'],
+      ['In welke tijdzone loopt cron?', 'In die van de server, en dat is vaak UTC. Kijk dat na als je taak op het verkeerde uur loopt.'],
+    ],
+  },
+  'http-status': {
+    title: 'HTTP-statuscodes: wat betekent 404, 500 of 502?',
+    how: ['Typ een code of een woord.', 'Lees de betekenis.'],
+    faq: [
+      ['Wat is het verschil tussen 401 en 403?', 'Bij 401 ben je niet aangemeld. Bij 403 weet de server wie je bent, maar mag je er niet bij.'],
+      ['Wat is het verschil tussen 301 en 302?', '301 is een blijvende verhuizing, 302 een tijdelijke. Zoekmachines nemen bij 301 het nieuwe adres over.'],
+      ['Wat doe ik bij een 502 of 504?', 'De website krijgt geen goed antwoord van een server erachter. Als bezoeker kan je alleen wachten en later opnieuw proberen.'],
+    ],
+  },
+  'mime-type': {
+    title: 'MIME-type opzoeken van een bestand',
+    how: ['Typ een extensie, zoals png of json.', 'Lees het MIME-type.', 'Kopieer het naar je code of serverinstelling.'],
+    faq: [
+      ['Waarvoor dient een MIME-type?', 'Het vertelt een browser wat voor bestand er komt. Klopt het niet, dan wordt een bestand bijvoorbeeld gedownload in plaats van getoond.'],
+      ['Mijn extensie staat er niet bij. Wat nu?', 'Dan tonen we application/octet-stream, het algemene type voor onbekende bestanden.'],
+    ],
+  },
+  'user-agent': {
+    title: 'Welke browser heb ik? User-agent bekijken',
+    how: ['Je eigen user-agent staat er al.', 'Lees welke browser, welk systeem en welk toestel erin staan.', 'Plak een andere om die te lezen, bijvoorbeeld uit een logbestand.'],
+    faq: [
+      ['Waarom staat er Windows 10 terwijl ik Windows 11 heb?', 'Browsers geven voor allebei hetzelfde door. Aan de user-agent alleen is het verschil niet te zien.'],
+      ['Kan ik een user-agent vertrouwen?', 'Nee, iedereen kan hem aanpassen. Gebruik hem voor statistieken, niet voor beveiliging.'],
+    ],
+  },
+  'whois-lookup': {
+    title: 'WHOIS opzoeken: wanneer vervalt een domein?',
+    how: ['Typ een domein.', 'Lees wanneer het geregistreerd is en bij welke registrar.', 'Kijk bij de datums wanneer het vervalt.'],
+    faq: [
+      ['Waarom zie ik geen naam van de eigenaar?', 'Sinds de privacywet AVG tonen de meeste registers die niet meer. Wil je de eigenaar bereiken, probeer dan de website zelf of de registrar.'],
+      ['Waarom werkt mijn domein niet?', 'Niet elke extensie biedt deze gegevens op de nieuwe manier (RDAP) aan. Dan kunnen we niets tonen.'],
+      ['Waar komen de gegevens vandaan?', 'Van rdap.org, dat je vraag doorstuurt naar het register van het domein. Die diensten zien je IP-adres.'],
+    ],
+  },
+  'color-palette': {
+    title: 'Kleurenpalet maken uit één kleur',
+    how: ['Kies een basiskleur.', 'Je krijgt zeven tinten en de tegenkleur.', 'Neem de hexcode over die eronder staat.'],
+    faq: [
+      ['Wat doe ik met een tegenkleur?', 'Ze staat aan de andere kant van de kleurencirkel en valt daardoor op. Gebruik haar spaarzaam, bijvoorbeeld voor een knop.'],
+      ['Welke tint is goed voor tekst?', 'Neem een van de donkerste op een lichte achtergrond. Er moet genoeg contrast zijn, minstens 4,5 op 1 voor gewone tekst.'],
+    ],
+  },
+  'css-gradient': {
+    title: 'CSS-verloop maken en kopiëren',
+    how: ['Kies twee kleuren.', 'Kies lineair of radiaal en stel de hoek in.', 'Kopieer de CSS.'],
+    faq: [
+      ['Hoe voorkom ik een grauw midden?', 'Dat gebeurt bij twee kleuren die tegenover elkaar liggen. Kies kleuren die dichter bij elkaar liggen.'],
+      ['Werkt het in elke browser?', 'Ja, alle browsers van nu kennen linear-gradient en radial-gradient.'],
+    ],
+  },
+  'box-shadow': {
+    title: 'CSS-schaduw maken met box-shadow',
+    how: ['Schuif aan de regelaars en bekijk het voorbeeld.', 'Kopieer de CSS.', 'Plak ze bij het element dat een schaduw moet krijgen.'],
+    faq: [
+      ['Hoe krijg ik een zachte schaduw?', 'Neem veel vervaging, een kleine verschuiving naar onder en weinig dekking, bijvoorbeeld 10%.'],
+      ['Wat doet spreiding?', 'Die maakt de schaduw groter of, met een getal onder nul, kleiner dan het element.'],
+    ],
+  },
+  'border-radius': {
+    title: 'Ronde hoeken in CSS maken met border-radius',
+    how: ['Stel elke hoek apart in.', 'Bekijk het voorbeeld.', 'Kopieer de CSS.'],
+    faq: [
+      ['Hoe maak ik een cirkel?', 'Geef een vierkant element border-radius: 50%.'],
+      ['In welke volgorde staan de vier getallen?', 'Linksboven, rechtsboven, rechtsonder en linksonder, dus met de klok mee.'],
+    ],
+  },
+  'ip-calculator': {
+    title: 'IP-calculator: netwerk, masker en hosts',
+    how: ['Typ een IPv4-adres.', 'Typ de CIDR, zoals 24.', 'Lees het netwerk, het masker en het bereik.'],
+    faq: [
+      ['Hoe vind ik de CIDR bij een subnetmasker?', '255.255.255.0 is /24, 255.255.0.0 is /16 en 255.255.255.128 is /25. Het getal telt de bits die vaststaan.'],
+      ['Wat is het eerste bruikbare adres?', 'Het adres na het netwerkadres. Vaak krijgt de router dat, maar dat is een gewoonte en geen regel.'],
+    ],
+  },
+  'port-lookup': {
+    title: 'Poortnummers opzoeken: welke dienst gebruikt welke poort?',
+    how: ['Typ een poort of een dienst, zoals 443 of ssh.', 'Lees welke dienst er gewoonlijk op draait.'],
+    faq: [
+      ['Welke poorten moet ik openzetten voor een website?', '443 voor HTTPS en 80 om bezoekers van HTTP door te sturen. Meer is meestal niet nodig.'],
+      ['Welke poorten zet ik nooit open naar het internet?', 'Poorten van databanken zoals 3306, 5432, 6379 en 27017, en liever ook 3389 (RDP) en 445 (SMB). Gebruik daarvoor een VPN.'],
+    ],
+  },
+  'week-number': {
+    title: 'Welke week is het? Weeknummers van dit jaar',
+    how: ['Bovenaan staat het weeknummer van vandaag.', 'Kies een datum om het weeknummer daarvan te zien.', 'Blader door de jaren voor een lijst met alle weken.'],
+    faq: [
+      ['Heeft een jaar 52 of 53 weken?', 'Meestal 52. Een jaar dat op een donderdag begint, heeft er 53, en een schrikkeljaar dat op woensdag begint ook. 2026 is zo’n jaar.'],
+      ['Waarom valt 1 januari soms in week 53?', 'Week 1 is de week met de eerste donderdag van het jaar. Valt 1 januari op vrijdag, zaterdag of zondag, dan hoort hij nog bij de laatste week van het vorige jaar.'],
+      ['Waarom toont mijn agenda een ander nummer?', 'In de Verenigde Staten begint een week op zondag en is week 1 altijd de week van 1 januari. Stel je agenda in op de Europese of ISO-telling.'],
+    ],
+  },
+  'public-holidays': {
+    title: 'Feestdagen en brugdagen in België en Nederland',
+    how: ['Kies België of Nederland.', 'Kies het jaar.', 'Bekijk bij welke feestdag je met één vrije dag een lang weekend krijgt.'],
+    faq: [
+      ['Hoeveel wettelijke feestdagen heeft België?', 'Tien. Valt er een op een zondag of op een andere dag waarop je niet werkt, dan heb je als werknemer recht op een vervangende dag.'],
+      ['Heeft iedereen in Nederland vrij op Bevrijdingsdag?', 'Nee, dat hangt af van je cao of werkgever. Veel mensen hebben alleen in een lustrumjaar vrij, zoals in 2025 en 2030.'],
+      ['Waarom verschuift Pasen elk jaar?', 'Pasen valt op de eerste zondag na de eerste volle maan in de lente. Hemelvaart en Pinksteren schuiven mee.'],
+    ],
+  },
+  'countdown': {
+    title: 'Aftellen naar een datum: hoeveel dagen nog?',
+    how: ['Vul in waar je naar aftelt.', 'Kies de datum en het uur.', 'Kopieer de link en stuur hem naar wie meeviert.'],
+    faq: [
+      ['Ziet iedereen dezelfde afteller?', 'Ja, wie je link opent, ziet jouw naam en datum. De tijd is die van het toestel van de kijker.'],
+      ['Waar wordt mijn afteller bewaard?', 'In de link zelf. Er staat niets op onze server, dus bewaar de link.'],
+    ],
+  },
+  'unit-converter': {
+    title: 'Eenheden omrekenen: cm naar inch, cups naar ml en meer',
+    how: ['Kies wat je wilt omrekenen, zoals gewicht of temperatuur.', 'Vul een waarde in en kies van en naar.', 'Lees het resultaat. Met Wissel om draai je de richting om.'],
+    faq: [
+      ['Hoeveel ml is een Amerikaanse cup?', 'Ongeveer 237 ml. In recepten rondt men vaak af naar 240 ml.'],
+      ['Hoe reken ik oventemperaturen om?', '350 °F is ongeveer 177 °C, 400 °F is ongeveer 204 °C. Afronden op vijf graden is prima.'],
+      ['Is een Amerikaans pond hetzelfde als een pond bij de slager?', 'Nee. Een Amerikaans pond is 454 gram. Bij ons is een pond gewoon 500 gram.'],
+    ],
+  },
+  'shopping-list': {
+    title: 'Boodschappenlijst maken en delen, zonder account',
+    how: ['Typ wat je nodig hebt. Met komma’s voeg je meer dingen tegelijk toe.', 'Kopieer de link en open hem op je telefoon.', 'Vink in de winkel af wat je hebt.'],
+    faq: [
+      ['Kunnen we samen aan één lijst werken?', 'Niet tegelijk. Wie je link opent, krijgt een eigen kopie. Stuur na een wijziging de nieuwe link.'],
+      ['Waar staat mijn lijst?', 'In het adres van de pagina. Bewaar dat als bladwijzer, dan vind je de lijst terug.'],
+    ],
+  },
+  'recipe-scaler': {
+    title: 'Recept omrekenen naar meer of minder personen',
+    how: ['Vul in voor hoeveel personen het recept is en voor hoeveel jij kookt.', 'Plak de ingrediënten, één per regel.', 'Kopieer de nieuwe hoeveelheden.'],
+    faq: [
+      ['Hoe reken ik een taart om naar een andere vorm?', 'Vergelijk de oppervlakte van de vormen. Van 20 naar 26 cm doorsnede heb je ongeveer 1,7 keer zoveel deeg nodig.'],
+      ['Moet ik de baktijd ook verdubbelen?', 'Nee. Een groter gerecht heeft wel meer tijd nodig, maar niet dubbel. Prik erin en kijk.'],
+      ['Wat doe ik met een half ei?', 'Klop het ei los en gebruik de helft, ongeveer 25 gram. Bij grote hoeveelheden mag je gewoon afronden.'],
+    ],
+  },
+  'time-zones': {
+    title: 'Tijdverschil berekenen: hoe laat is het daar?',
+    how: ['Kies de stad en het uur waarvan je vertrekt.', 'Bekijk hoe laat het dan elders is.', 'Voeg steden toe die je nodig hebt.'],
+    faq: [
+      ['Hoeveel uur verschil is er met New York?', 'Meestal zes uur: het is daar vroeger. In maart en rond eind oktober is het enkele weken vijf uur, omdat de klok er op andere dagen verspringt.'],
+      ['Hoe plan ik een videogesprek met drie werelddelen?', 'Kijk naar kantooruren, wakker en nacht bij elke stad en schuif met het uur tot niemand in de nacht zit.'],
+    ],
+  },
+  'sleep-calculator': {
+    title: 'Hoe laat moet ik gaan slapen? Bereken het',
+    how: ['Kies of je weet wanneer je opstaat of wanneer je gaat slapen.', 'Vul het uur in.', 'Kies een van de vier tijden.'],
+    faq: [
+      ['Waarom rekenen in blokken van 90 minuten?', 'Je slaapt in cycli van licht naar diep en terug. Veel mensen worden makkelijker wakker aan het einde van een cyclus. Hoe lang die duurt, verschilt per persoon en per nacht.'],
+      ['Hoeveel uur slaap heb ik nodig?', 'De meeste volwassenen 7 tot 9 uur, tieners 8 tot 10. Slaap je lang slecht, praat dan met je huisarts.'],
+    ],
+  },
+  'read-aloud': {
+    title: 'Tekst laten voorlezen, gratis en zonder app',
+    how: ['Plak een tekst.', 'Kies een stem en een tempo.', 'Klik op Lees voor.'],
+    faq: [
+      ['Waarom klinkt de stem Engels?', 'Dan staat er geen Nederlandse stem op je toestel. Voeg er een toe in de instellingen, bij spraak of taal. Op Windows heet dat Spraak, op een Mac Gesproken inhoud.'],
+      ['Kan ik het geluid als MP3 bewaren?', 'Nee. De browser speelt de stem alleen af.'],
+      ['Waarvoor is dit handig?', 'Om je eigen tekst na te lezen. Je hoort een vergeten woord sneller dan je het ziet. En natuurlijk als lezen lastig is.'],
+    ],
+  },
+  'score-keeper': {
+    title: 'Scorebord online: punten bijhouden bij een spel',
+    how: ['Vul de namen van de spelers of ploegen in.', 'Kies hoeveel punten je per keer telt.', 'Tik op + of −. Wie voorop staat, krijgt een gele rand.'],
+    faq: [
+      ['Ben ik de stand kwijt als ik ververs?', 'Nee, ze zit in het adres van de pagina.'],
+      ['Hoe geef ik iemand 25 punten?', 'Typ 25 in het vakje naast de knoppen en tik op +.'],
+    ],
+  },
+  'bill-split': {
+    title: 'Kosten delen met vrienden: wie betaalt wat?',
+    how: ['Vul in wie er meedoet.', 'Zet elke kost erbij en wie ze betaalde.', 'Onderaan lees je wie aan wie moet betalen.'],
+    faq: [
+      ['Hoe worden de kosten verdeeld?', 'Iedereen draagt evenveel bij. Daarna zoeken we met weinig overschrijvingen hoe het weer klopt.'],
+      ['Wat als iemand niet meedeed aan een deel?', 'Maak daar een aparte berekening voor, met alleen de mensen die erbij waren.'],
+      ['Zien jullie onze uitgaven?', 'Nee. Alles wordt in je browser berekend. In een gedeelde link zitten de namen en bedragen wel, dus stuur die alleen naar je groep.'],
+    ],
+  },
+  'discount-calculator': {
+    title: 'Korting berekenen: wat betaal je nog?',
+    how: ['Vul de prijs en de korting in.', 'Zet er een extra korting bij als die er is.', 'Of kies Hoeveel korting het is en vul de oude en de nieuwe prijs in.'],
+    faq: [
+      ['Is 50% en dan nog 20% samen 70%?', 'Nee, het is 60%. De tweede korting gaat af van de prijs die al verlaagd is.'],
+      ['Hoeveel korting is het tweede artikel aan halve prijs?', 'Koop je er twee van dezelfde prijs, dan is dat 25% op het geheel.'],
+    ],
+  },
+  'fuel-cost': {
+    title: 'Ritkosten berekenen: benzine, diesel of elektrisch',
+    how: ['Kies je soort auto en of je ook terugrijdt.', 'Vul de afstand, je verbruik en de prijs in.', 'Lees wat de rit kost, ook per persoon.'],
+    faq: [
+      ['Waar vind ik mijn verbruik?', 'Op de boordcomputer. Of deel de liters van een volle tank door de kilometers die je ermee reed en doe dat maal 100.'],
+      ['Is dit wat ik aan een carpooler mag vragen?', 'Dit is alleen de brandstof. Een auto kost meer door slijtage, onderhoud en verzekering. Spreek op voorhand af wat jullie delen.'],
+    ],
+  },
+  'energy-cost': {
+    title: 'Stroomverbruik berekenen: wat kost een toestel?',
+    how: ['Kies een voorbeeld of vul het vermogen in watt in.', 'Vul in hoeveel uur per dag het aan staat.', 'Vul je eigen prijs per kWh in en lees de kosten.'],
+    faq: [
+      ['Waar vind ik hoeveel watt een toestel gebruikt?', 'Op het plaatje aan de achterkant of onderkant, met een W erachter. Dat is het maximum. Toestellen die af- en aanslaan, zoals een koelkast, gebruiken gemiddeld minder.'],
+      ['Hoe reken ik watt om naar kWh?', 'Watt maal uren, gedeeld door 1000. Een verwarming van 2000 W die drie uur draait, gebruikt 6 kWh.'],
+    ],
+  },
+  'loan-calculator': {
+    title: 'Lening berekenen: maandbedrag en rente',
+    how: ['Vul het bedrag, de rente en het aantal jaar in.', 'Kies de soort rente die je bank gebruikt.', 'Vergelijk het maandbedrag en de totale rente bij een kortere of langere looptijd.'],
+    faq: [
+      ['Wat is het verschil tussen effectieve en nominale rente?', 'Belgische banken geven de rente over een heel jaar, waarin het effect van maandelijks betalen al zit. Nederlandse hypotheekrentes deel je gewoon door twaalf. Bij hetzelfde percentage scheelt dat een paar euro per maand.'],
+      ['Is een langere lening goedkoper?', 'Per maand wel, in totaal niet. Je betaalt langer rente, en die loopt flink op.'],
+      ['Kan ik hiermee zien hoeveel ik mag lenen?', 'Nee. Dat hangt af van je inkomen, je andere leningen en je eigen inbreng. Vraag dat aan je bank.'],
+    ],
+  },
+  'speed-test': {
+    title: 'Speedtest: hoe snel is je internet?',
+    how: ['Stop downloads en films op andere toestellen.', 'Klik op Start de speedtest en wacht tot hij klaar is.', 'Test ook eens met een kabel of vlak bij je router, en vergelijk.'],
+    faq: [
+      ['Waarom haal ik niet de snelheid van mijn abonnement?', 'Meestal ligt het aan de wifi: muren, afstand en een oud toestel kosten veel. Test met een netwerkkabel. Is het dan nog traag, neem dan contact op met je provider.'],
+      ['Wat is een goede snelheid?', 'Voor één 4K-film is ongeveer 25 Mbps genoeg. Met een gezin is 100 Mbps comfortabel. Voor videobellen en grote bestanden versturen telt ook de upload.'],
+      ['Wat is ping?', 'De tijd die een klein bericht nodig heeft om heen en terug te gaan. Onder 50 ms is prima voor games en videobellen.'],
+      ['Waarom geeft een andere speedtest een ander cijfer?', 'Elke test meet naar een andere server en op een ander moment. Doe er een paar en kijk naar het gemiddelde.'],
+    ],
+  },
+  'jpg-to-pdf': {
+    title: 'Foto naar PDF: zet JPG of PNG om naar één PDF',
+    how: ['Kies een of meer foto’s.', 'Kies A4 of het formaat van de foto.', 'Klik op Maak een PDF en download hem.'],
+    faq: [
+      ['In welke volgorde komen de foto’s?', 'In de volgorde waarin je toestel ze doorgeeft. Kloppen ze niet, geef de bestanden dan namen als 1, 2 en 3.'],
+      ['Kan ik zo een document inscannen?', 'Ja. Leg het blad plat bij goed licht, neem een foto van recht erboven en zet die om. Tekst zoeken in de PDF kan dan niet.'],
+      ['Werkt het met foto’s van een iPhone?', 'JPG-foto’s altijd. HEIC werkt alleen in Safari. Kies anders bij de camera-instellingen voor Meest compatibel.'],
+    ],
+  },
+  'pdf-split': {
+    title: 'PDF splitsen of pagina’s eruit halen',
+    how: ['Kies je PDF.', 'Typ de pagina’s die je wilt, zoals 1-3, 5, of kies elke pagina apart.', 'Klik op Splits PDF en download het resultaat.'],
+    faq: [
+      ['Hoe verwijder ik één pagina?', 'Typ alle pagina’s behalve die ene. Wil je pagina 4 van 10 weg, typ dan 1-3, 5-10.'],
+      ['Kan ik de volgorde veranderen?', 'Ja. De pagina’s komen in de volgorde die jij typt, dus 3, 1, 2 mag ook.'],
+      ['Wordt mijn PDF geüpload?', 'Nee, het splitsen gebeurt op je eigen toestel.'],
+    ],
+  },
+  'image-resize': {
+    title: 'Foto bijsnijden en het formaat aanpassen',
+    how: ['Kies een foto.', 'Kies een formaat, of vul zelf de pixels in.', 'Klik op Pas formaat aan en download de foto.'],
+    faq: [
+      ['Wordt een kleine foto scherper als ik hem vergroot?', 'Nee. Er komen pixels bij, maar geen details. Vertrek liever van de grootste versie die je hebt.'],
+      ['Welk stuk blijft over bij het bijsnijden?', 'Het midden. Van de langste kant valt er aan twee zijden evenveel weg.'],
+      ['Welk formaat kies ik voor Instagram?', '1080 × 1350 voor een staande post, 1080 × 1080 voor een vierkante en 1080 × 1920 voor een story.'],
+    ],
+  },
 };

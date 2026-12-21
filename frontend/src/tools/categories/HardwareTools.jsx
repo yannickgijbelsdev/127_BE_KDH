@@ -135,7 +135,7 @@ const header = (title) => `
   <text x="${PAD + 136}" y="68" fill="#666666" font-family="Arial" font-size="13">${title} · ${new Date().toLocaleDateString()}</text>
   <line x1="${PAD}" y1="${HEAD}" x2="${W - PAD}" y2="${HEAD}" stroke="#dddddd" stroke-width="1"/>`;
 
-const footer = () => `<text x="${W / 2}" y="${H - 12}" text-anchor="middle" fill="#999" font-family="Arial" font-size="11">Inspect this printout for banding, missing colours, misalignment and clogged nozzles — 127 Printer Test</text>`;
+const footer = () => `<text x="${W / 2}" y="${H - 12}" text-anchor="middle" fill="#999" font-family="Arial" font-size="11">127 · 127.be/tools/printer-test</text>`;
 
 const PATTERNS = {
   full: 'Full comprehensive test',

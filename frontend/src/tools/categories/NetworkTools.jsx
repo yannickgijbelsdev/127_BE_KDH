@@ -26,12 +26,13 @@ const Res = ({ rows }) => {
 };
 
 export const IpCalculator = () => {
+  const t = useT();
   const [ip, setIp] = useState('192.168.1.10'); const [cidr, setCidr] = useState('24');
   const rows = useMemo(() => { try { const c = Math.max(0, Math.min(32, parseInt(cidr, 10))); return calc(ip, c); } catch (e) { return null; } }, [ip, cidr]);
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-3 gap-3"><div className="col-span-2"><Field label="IP address"><Input value={ip} onChange={setIp} testid="ip-input" /></Field></div><Field label="CIDR /"><Input value={cidr} onChange={setCidr} testid="ip-cidr" /></Field></div>
-      {rows ? <Res rows={rows} /> : <p className="text-red-300 text-sm">Invalid input</p>}
+      {rows ? <Res rows={rows} /> : <p className="text-red-300 text-sm">{t('Invalid input', 'Ongeldige invoer')}</p>}
     </div>
   );
 };

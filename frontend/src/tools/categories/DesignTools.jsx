@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Field, Input, Output, CopyBtn, Label, sub } from '../ui';
+import { useT } from '../../lib/i18n';
 
 const hslToHex = (h, s, l) => {
   l /= 100; const a = (s * Math.min(l, 1 - l)) / 100;
@@ -24,6 +25,7 @@ export const ColorPalette = () => {
 };
 
 export const CssGradient = () => {
+  const t = useT();
   const [c1, setC1] = useState('#8ab4f8'); const [c2, setC2] = useState('#764ba2'); const [angle, setAngle] = useState(135); const [type, setType] = useState('linear');
   const css = type === 'linear' ? `linear-gradient(${angle}deg, ${c1}, ${c2})` : `radial-gradient(circle, ${c1}, ${c2})`;
   return (
@@ -33,18 +35,19 @@ export const CssGradient = () => {
         <Field label="Color 1"><input type="color" value={c1} onChange={(e) => setC1(e.target.value)} className="w-full h-10 rounded-lg cursor-pointer" data-testid="grad-c1" /></Field>
         <Field label="Color 2"><input type="color" value={c2} onChange={(e) => setC2(e.target.value)} className="w-full h-10 rounded-lg cursor-pointer" data-testid="grad-c2" /></Field>
       </div>
-      <div className="flex gap-3">{['linear', 'radial'].map((t) => <button key={t} onClick={() => setType(t)} className="px-4 py-2 rounded-full text-sm text-white" style={{ ...sub, opacity: type === t ? 1 : 0.5 }}>{t}</button>)}</div>
-      {type === 'linear' && <Field label={`Angle: ${angle}°`}><input type="range" min="0" max="360" value={angle} onChange={(e) => setAngle(+e.target.value)} className="w-full" data-testid="grad-angle" /></Field>}
+      <div className="flex gap-3">{['linear', 'radial'].map((k) => <button key={k} onClick={() => setType(k)} className="px-4 py-2 rounded-full text-sm text-white" style={{ ...sub, opacity: type === k ? 1 : 0.5 }}>{t(k, k === 'linear' ? 'lineair' : 'radiaal')}</button>)}</div>
+      {type === 'linear' && <Field label={`${t('Angle', 'Hoek')}: ${angle}°`}><input type="range" min="0" max="360" value={angle} onChange={(e) => setAngle(+e.target.value)} className="w-full" data-testid="grad-angle" /></Field>}
       <div className="flex items-center gap-3"><Output value={`background: ${css};`} testid="gradient-css" /><CopyBtn text={`background: ${css};`} /></div>
     </div>
   );
 };
 
 export const BoxShadow = () => {
+  const t = useT();
   const [x, setX] = useState(0), [y, setY] = useState(10), [blur, setBlur] = useState(25), [spread, setSpread] = useState(-5), [color, setColor] = useState('#000000'), [op, setOp] = useState(55);
   const rgba = `rgba(0,0,0,${(op / 100).toFixed(2)})`;
   const css = `${x}px ${y}px ${blur}px ${spread}px ${rgba}`;
-  const sliders = [['X', x, setX, -50, 50], ['Y', y, setY, -50, 50], ['Blur', blur, setBlur, 0, 100], ['Spread', spread, setSpread, -50, 50], ['Opacity', op, setOp, 0, 100]];
+  const sliders = [['X', x, setX, -50, 50], ['Y', y, setY, -50, 50], [t('Blur', 'Vervaging'), blur, setBlur, 0, 100], [t('Spread', 'Spreiding'), spread, setSpread, -50, 50], [t('Opacity', 'Dekking'), op, setOp, 0, 100]];
   return (
     <div className="space-y-4">
       <div className="rounded-xl h-40 flex items-center justify-center" style={{ background: '#1b2130' }}><div className="w-28 h-28 rounded-2xl bg-white" style={{ boxShadow: css }} data-testid="shadow-preview" /></div>
@@ -55,9 +58,10 @@ export const BoxShadow = () => {
 };
 
 export const BorderRadius = () => {
+  const t = useT();
   const [tl, setTl] = useState(20), [tr, setTr] = useState(20), [br, setBr] = useState(20), [bl, setBl] = useState(20);
   const css = `${tl}px ${tr}px ${br}px ${bl}px`;
-  const s = [['Top-left', tl, setTl], ['Top-right', tr, setTr], ['Bottom-right', br, setBr], ['Bottom-left', bl, setBl]];
+  const s = [[t('Top-left', 'Linksboven'), tl, setTl], [t('Top-right', 'Rechtsboven'), tr, setTr], [t('Bottom-right', 'Rechtsonder'), br, setBr], [t('Bottom-left', 'Linksonder'), bl, setBl]];
   return (
     <div className="space-y-4">
       <div className="rounded-xl h-40 flex items-center justify-center" style={{ background: '#1b2130' }}><div className="w-28 h-28 bg-[#8ab4f8]" style={{ borderRadius: css }} data-testid="radius-preview" /></div>

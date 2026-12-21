@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { Field, TextArea, Btn, Output, CopyBtn, sub } from '../ui';
+import { useT } from '../../lib/i18n';
 
 const Wrap = ({ children }) => <div className="space-y-4">{children}</div>;
 
@@ -58,17 +59,20 @@ export const SortLines = () => {
   );
 };
 
+const WC_NL = { Words: 'Woorden', Characters: 'Tekens', 'Characters (no spaces)': 'Tekens zonder spaties', Lines: 'Regels', 'Reading time': 'Leestijd' };
+
 export const WordCounter = () => {
+  const tr = useT();
   const [t, setT] = useState('');
   const stats = useMemo(() => {
     const words = (t.trim().match(/\S+/g) || []).length;
-    return { Characters: t.length, 'Characters (no spaces)': t.replace(/\s/g, '').length, Words: words, Lines: t ? t.split(/\r?\n/).length : 0, 'Reading time': `${Math.max(1, Math.ceil(words / 200))} min` };
+    return { Words: words, Characters: t.length, 'Characters (no spaces)': t.replace(/\s/g, '').length, Lines: t ? t.split(/\r?\n/).length : 0, 'Reading time': `${Math.max(1, Math.ceil(words / 200))} min` };
   }, [t]);
   return (
     <Wrap>
-      <Field label="Text"><TextArea value={t} onChange={setT} placeholder="Start typing or paste text..." testid="wc-input" /></Field>
+      <Field label="Text"><TextArea value={t} onChange={setT} placeholder={tr('Start typing or paste text...', 'Begin te typen of plak tekst...')} testid="wc-input" /></Field>
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-        {Object.entries(stats).map(([k, v]) => <div key={k} className="rounded-xl p-4" style={sub}><p className="text-2xl font-bold text-[#cfe1ff]" data-testid={`wc-${k}`}>{v}</p><p className="text-xs text-white text-opacity-60">{k}</p></div>)}
+        {Object.entries(stats).map(([k, v]) => <div key={k} className="rounded-xl p-4" style={sub}><p className="text-2xl font-bold text-[#cfe1ff]" data-testid={`wc-${k}`}>{v}</p><p className="text-xs text-white text-opacity-60">{tr(k, WC_NL[k])}</p></div>)}
       </div>
     </Wrap>
   );

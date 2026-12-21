@@ -4,6 +4,7 @@ from fastapi.responses import StreamingResponse
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
+import asyncio
 import os
 import logging
 from pathlib import Path
@@ -23,6 +24,8 @@ import pyotp
 import qrcode
 import io
 from urllib.parse import urlparse
+
+from indexnow import submit_new_pages
 
 
 ROOT_DIR = Path(__file__).parent
@@ -888,6 +891,9 @@ logger = logging.getLogger(__name__)
 async def startup_event():
     if AUTOSOFT_ENABLED:
         await create_default_admin()
+    else:
+        # Kept on the app, because the event loop only holds a weak reference to a task.
+        app.state.indexnow = asyncio.create_task(submit_new_pages(db))
 
 @app.on_event("shutdown")
 async def shutdown_db_client():

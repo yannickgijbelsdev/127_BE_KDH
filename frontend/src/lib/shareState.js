@@ -13,3 +13,6 @@ export const readLink = (key) => {
   if (!m) return null;
   try { return JSON.parse(new TextDecoder().decode(fromUrl(m[1]))); } catch { return null; }
 };
+
+/** Keeps the current address up to date, so a list survives a refresh and the address itself can be shared or bookmarked. */
+export const keepInLink = (key, value) => window.history.replaceState(null, '', linkWith(key, value));
