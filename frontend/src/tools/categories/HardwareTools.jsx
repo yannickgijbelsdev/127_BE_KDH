@@ -128,10 +128,9 @@ const textSvg = (x, y, sizes) => sizes.map((s, i) => `<text x="${x}" y="${y + 26
 const label = (x, y, t) => `<text x="${x}" y="${y}" font-family="Arial" font-size="14" font-weight="bold" fill="#333">${t}</text>`;
 
 const header = (title) => `
-  <defs><filter id="invlogo" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="-1 0 0 0 1  0 -1 0 0 1  0 0 -1 0 1  0 0 0 1 0"/></filter></defs>
-  <image href="${window.location.origin}/logo127.png" x="${PAD}" y="4" width="96" height="96" filter="url(#invlogo)" preserveAspectRatio="xMidYMid meet"/>
-  <text x="${PAD + 108}" y="44" fill="#111111" font-family="Arial" font-size="22" font-weight="bold">127 Printer Test</text>
-  <text x="${PAD + 108}" y="68" fill="#666666" font-family="Arial" font-size="13">${title} · ${new Date().toLocaleDateString()}</text>
+  <image href="${window.location.origin}/img/127-on-light.svg" x="${PAD}" y="22" width="114" height="60" preserveAspectRatio="xMinYMid meet"/>
+  <text x="${PAD + 136}" y="44" fill="#111111" font-family="Arial" font-size="22" font-weight="bold">127 Printer Test</text>
+  <text x="${PAD + 136}" y="68" fill="#666666" font-family="Arial" font-size="13">${title} · ${new Date().toLocaleDateString()}</text>
   <line x1="${PAD}" y1="${HEAD}" x2="${W - PAD}" y2="${HEAD}" stroke="#dddddd" stroke-width="1"/>`;
 
 const footer = () => `<text x="${W / 2}" y="${H - 12}" text-anchor="middle" fill="#999" font-family="Arial" font-size="11">Inspect this printout for banding, missing colours, misalignment and clogged nozzles — 127 Printer Test</text>`;

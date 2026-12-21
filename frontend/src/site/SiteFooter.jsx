@@ -9,7 +9,7 @@ const SiteFooter = ({ onSuggest }) => (
   <footer className="k-ftr">
     <div className="k-wrap k-ftr-in">
       <div>
-        <p className="k-ftr-tag">Free tools that simply work. Made by Koodh.</p>
+        <p className="k-ftr-tag">Every tool you need. <em>On one page.</em></p>
         <p style={{ marginTop: 14 }}><a href="mailto:info@koodh.com">info@koodh.com</a></p>
       </div>
       <ul>
@@ -27,7 +27,7 @@ const SiteFooter = ({ onSuggest }) => (
       <Link to="/privacy" data-testid="footer-privacy-link">Privacy policy</Link>
       <Link to="/terms" data-testid="footer-terms-link">Terms</Link>
       <button type="button" onClick={openCookieSettings} data-testid="footer-cookie-settings">Cookie settings</button>
-      <a className="k-by" href="https://koodh.com" target="_blank" rel="noopener noreferrer">A product of Koodh</a>
+      <a className="k-by" href="https://koodh.com" target="_blank" rel="noopener noreferrer" data-testid="footer-koodh-family">A website of the <img src="/img/koodh-wordmark.svg" alt="Koodh" width="282" height="76" /> family</a>
     </div>
   </footer>
 );

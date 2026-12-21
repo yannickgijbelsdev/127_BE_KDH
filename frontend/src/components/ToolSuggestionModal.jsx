@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { X, Lightbulb, Loader2 } from 'lucide-react';
+import '../site/popups.css';
 
 const ToolSuggestionModal = ({ isOpen, onClose }) => {
   const [toolName, setToolName] = useState('');
@@ -7,6 +9,14 @@ const ToolSuggestionModal = ({ isOpen, onClose }) => {
   const [useCase, setUseCase] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const onKey = (e) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isOpen, onClose]);
 
   useEffect(() => {
     if (!isOpen) {
@@ -16,6 +26,7 @@ const ToolSuggestionModal = ({ isOpen, onClose }) => {
         setDescription('');
         setUseCase('');
         setSubmitted(false);
+        setError('');
       }, 300);
     }
   }, [isOpen]);
@@ -60,6 +71,7 @@ const ToolSuggestionModal = ({ isOpen, onClose }) => {
     }
 
     setIsSubmitting(true);
+    setError('');
 
     try {
       const { browserName, browserVersion } = getBrowserInfo();
@@ -86,9 +98,12 @@ const ToolSuggestionModal = ({ isOpen, onClose }) => {
         setTimeout(() => {
           onClose();
         }, 2000);
+      } else {
+        setError('Sending failed. Please try again in a moment.');
       }
-    } catch (error) {
-      console.error('Error submitting tool suggestion:', error);
+    } catch (err) {
+      console.error('Error submitting tool suggestion:', err);
+      setError('Sending failed. Please check your connection and try again.');
     } finally {
       setIsSubmitting(false);
     }
@@ -97,126 +112,43 @@ const ToolSuggestionModal = ({ isOpen, onClose }) => {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 p-4 animate-fade-in backdrop-blur-sm">
-      <div 
-        className="rounded-3xl shadow-2xl max-w-md w-full relative"
-        style={{
-          background: 'rgba(0, 0, 0, 0.7)',
-          backdropFilter: 'blur(20px)',
-          WebkitBackdropFilter: 'blur(20px)',
-          border: '1px solid rgba(255, 255, 255, 0.1)'
-        }}
-      >
-        {/* Close button */}
-        <button
-          onClick={onClose}
-          className="absolute top-4 right-4 text-white text-opacity-70 hover:text-opacity-100 transition-colors"
-        >
-          <X className="w-6 h-6" />
-        </button>
+    <div className="k-dlg-back" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }} data-testid="suggest-modal">
+      <div className="k-dlg" role="dialog" aria-modal="true" aria-labelledby="k-suggest-title">
+        <button type="button" className="k-dlg-x" onClick={onClose} aria-label="Close"><X size={18} /></button>
+        <div className="k-dlg-head">
+          <h2 id="k-suggest-title">{submitted ? 'Thank you!' : 'Suggest a tool'}</h2>
+          <p>{submitted ? 'Your suggestion is in.' : 'Missing a tool? Tell us and we may build it.'}</p>
+        </div>
 
         {submitted ? (
-          <div className="p-8 text-center">
-            <Lightbulb className="w-16 h-16 text-white text-opacity-90 mx-auto mb-4" />
-            <h2 className="text-2xl font-bold text-white mb-2">{'Thank you!'}</h2>
-            <p className="text-white text-opacity-70">
-              {'Your tool suggestion has been received. We will review it and contact you if needed.'}
-            </p>
+          <div className="k-dlg-done">
+            <Lightbulb aria-hidden="true" />
+            <h3>Suggestion received</h3>
+            <p>We read every suggestion. Popular ideas end up on 127.</p>
           </div>
         ) : (
-          <>
-            <div className="p-6" style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.1)' }}>
-              <div className="flex items-center gap-3">
-                <Lightbulb className="w-8 h-8 text-white text-opacity-90" />
-                <div>
-                  <h2 className="text-xl font-bold text-white">{'Suggest a tool'}</h2>
-                  <p className="text-sm text-white text-opacity-70">{'Missing a tool? Let us know!'}</p>
-                </div>
-              </div>
-            </div>
-
-            <form onSubmit={handleSubmit} className="p-6 space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-white text-opacity-70 mb-2">
-                  {'Tool Name *'}
-                </label>
-                <input
-                  type="text"
-                  value={toolName}
-                  onChange={(e) => setToolName(e.target.value)}
-                  placeholder={'E.g. WiFi Speed Tester'}
-                  required
-                  className="w-full px-4 py-2 text-white rounded-lg focus:outline-none placeholder-white placeholder-opacity-30"
-                  style={{
-                    background: 'rgba(255, 255, 255, 0.05)',
-                    border: '1px solid rgba(255, 255, 255, 0.1)'
-                  }}
-                  onFocus={(e) => e.target.style.border = '1px solid rgba(150, 180, 255, 0.4)'}
-                  onBlur={(e) => e.target.style.border = '1px solid rgba(255, 255, 255, 0.1)'}
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-white text-opacity-70 mb-2">
-                  {'Description *'}
-                </label>
-                <textarea
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  placeholder={'What should this tool do?'}
-                  required
-                  rows={3}
-                  className="w-full px-4 py-2 text-white rounded-lg focus:outline-none resize-none placeholder-white placeholder-opacity-30"
-                  style={{
-                    background: 'rgba(255, 255, 255, 0.05)',
-                    border: '1px solid rgba(255, 255, 255, 0.1)'
-                  }}
-                  onFocus={(e) => e.target.style.border = '1px solid rgba(150, 180, 255, 0.4)'}
-                  onBlur={(e) => e.target.style.border = '1px solid rgba(255, 255, 255, 0.1)'}
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-white text-opacity-70 mb-2">
-                  {'Use Case (optional)'}
-                </label>
-                <textarea
-                  value={useCase}
-                  onChange={(e) => setUseCase(e.target.value)}
-                  placeholder={'When would you use this tool?'}
-                  rows={2}
-                  className="w-full px-4 py-2 text-white rounded-lg focus:outline-none resize-none placeholder-white placeholder-opacity-30"
-                  style={{
-                    background: 'rgba(255, 255, 255, 0.05)',
-                    border: '1px solid rgba(255, 255, 255, 0.1)'
-                  }}
-                  onFocus={(e) => e.target.style.border = '1px solid rgba(150, 180, 255, 0.4)'}
-                  onBlur={(e) => e.target.style.border = '1px solid rgba(255, 255, 255, 0.1)'}
-                />
-              </div>
-
-              <button
-                type="submit"
-                disabled={isSubmitting || !toolName.trim() || !description.trim()}
-                className="w-full px-6 py-3 rounded-full font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-                style={{
-                  background: 'rgba(150, 180, 255, 0.3)',
-                  color: '#cfe1ff'
-                }}
-                onMouseEnter={(e) => !isSubmitting && (e.target.style.background = 'rgba(150, 180, 255, 0.4)')}
-                onMouseLeave={(e) => e.target.style.background = 'rgba(150, 180, 255, 0.3)'}
-              >
-                {isSubmitting ? (
-                  <>
-                    <Loader2 className="w-5 h-5 animate-spin" />
-                    {'Sending...'}
-                  </>
-                ) : (
-                  'Submit Suggestion'
-                )}
-              </button>
-            </form>
-          </>
+          <form onSubmit={handleSubmit} className="k-dlg-body">
+            <label>
+              Tool name
+              <input type="text" value={toolName} onChange={(e) => setToolName(e.target.value)} placeholder="E.g. WiFi speed tester" required autoFocus maxLength={120} />
+            </label>
+            <label>
+              What should it do?
+              <textarea value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Describe the tool in a sentence or two" required rows={3} maxLength={2000} />
+            </label>
+            <label>
+              <span>When would you use it? <small>(optional)</small></span>
+              <textarea value={useCase} onChange={(e) => setUseCase(e.target.value)} placeholder="A short example" rows={2} maxLength={2000} />
+            </label>
+            <p className="k-dlg-note">
+              We store your suggestion together with your browser, operating system and IP address so we can review it and prevent abuse.
+              Please do not include personal data. See our <Link to="/privacy" onClick={onClose}>privacy policy</Link>.
+            </p>
+            {error && <p className="k-dlg-err" role="alert">{error}</p>}
+            <button type="submit" className="k-pbtn k-pbtn-amber" disabled={isSubmitting || !toolName.trim() || !description.trim()}>
+              {isSubmitting ? (<><Loader2 size={18} className="animate-spin" /> Sending…</>) : 'Send suggestion'}
+            </button>
+          </form>
         )}
       </div>
     </div>
