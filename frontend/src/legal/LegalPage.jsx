@@ -14,7 +14,7 @@ export const COMPANY = 'Koodh';
 export const ADDRESS = 'Grootschoterweg 141e, 6023 AR Budel-Schoot';
 export const KVK = '42066318';
 const CONTACT = 'info@koodh.com';
-const UPDATED = '21 december 2026';
+const UPDATED = '22 december 2026';
 
 export const Mail = () => <a href={`mailto:${CONTACT}`}>{CONTACT}</a>;
 

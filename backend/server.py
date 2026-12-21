@@ -25,6 +25,7 @@ import qrcode
 import io
 from urllib.parse import urlparse
 
+import domain_info
 from indexnow import submit_new_pages
 
 
@@ -675,6 +676,31 @@ async def submit_tool_suggestion(suggestion: ToolSuggestionCreate, request: Requ
     await db.tool_suggestions.insert_one(doc)
     
     return {"message": "Tool suggestion submitted successfully", "id": suggestion_entry.id}
+
+# ==================== DOMAIN LOOKUP ====================
+
+# The address can be set by the client, so there is a limit for everyone together as well.
+domain_limiter = domain_info.Limiter(20, 60)
+all_domains_limiter = domain_info.Limiter(120, 60)
+
+class DomainLookup(BaseModel):
+    domain: str = Field(max_length=300)
+
+@api_router.post("/domain")
+async def look_up_domain(body: DomainLookup, request: Request):
+    """Registration of a domain. A POST, so the domain does not end up in access logs."""
+    domain = domain_info.clean(body.domain)
+    if not domain:
+        raise HTTPException(status_code=422, detail="invalid")
+    client_ip = (request.headers.get("x-forwarded-for") or "").split(",")[0].strip() or (request.client.host if request.client else "")
+    if not domain_limiter.take(client_ip) or not all_domains_limiter.take("all"):
+        raise HTTPException(status_code=429, detail="busy")
+    try:
+        return await domain_info.lookup(domain)
+    except domain_info.Busy:
+        raise HTTPException(status_code=429, detail="busy")
+    except domain_info.Unreachable:
+        raise HTTPException(status_code=502, detail="unreachable")
 
 # ==================== AUTOSOFT ROUTES ====================
 @autosoft_router.post("/autosoft/scan")

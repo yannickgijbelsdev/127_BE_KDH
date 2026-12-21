@@ -128,4 +128,16 @@ def test_no_login_on_127_be():
     code = "import server; print(*server.app.openapi()['paths'])"
     env = {**os.environ, "FRONTEND_URL": "https://127.be"}
     out = subprocess.run([sys.executable, "-c", code], cwd=Path(server.__file__).parent, env=env, capture_output=True, text=True, check=True)
-    assert out.stdout.split() == ["/api/", "/api/analytics/event", "/api/feedback", "/api/tool-suggestions"]
+    assert out.stdout.split() == ["/api/", "/api/analytics/event", "/api/feedback", "/api/tool-suggestions", "/api/domain"]
+
+
+def test_domain_lookup(client, monkeypatch):
+    async def lookup(domain):
+        return {"domain": domain, "found": True}
+
+    monkeypatch.setattr(server.domain_info, "lookup", lookup)
+    monkeypatch.setattr(server, "domain_limiter", server.domain_info.Limiter(2, 60))
+    assert client.post("/api/domain", json={"domain": "http://x"}).status_code == 422
+    assert client.post("/api/domain", json={"domain": "Voorbeeld.be"}).json() == {"domain": "voorbeeld.be", "found": True}
+    client.post("/api/domain", json={"domain": "voorbeeld.be"})
+    assert client.post("/api/domain", json={"domain": "voorbeeld.be"}).status_code == 429
