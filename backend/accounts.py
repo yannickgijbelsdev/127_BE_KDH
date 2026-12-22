@@ -34,7 +34,7 @@ from pymongo.errors import DuplicateKeyError
 import badges
 import wishlists
 from domain_info import Limiter
-from limits import FailureLimiter
+from limits import FailureLimiter, address_of
 
 logger = logging.getLogger(__name__)
 
@@ -47,12 +47,18 @@ RECOVERY_CODES = 8
 MIN_PASSWORD, MAX_PASSWORD_BYTES = 12, 72  # bcrypt only looks at the first 72 bytes
 MAX_RESULTS = 300
 MAX_RESULT_BYTES = 400_000
+MAX_ALL_RESULTS_BYTES = 40_000_000  # everything one account saved
 MAX_PHOTO_BYTES = 900_000
+MAX_PHOTO_PIXELS = 5_000_000  # the pages send at most 1000 x 1000
 PHOTO_SIZE = 256
 TOOL_ID = r"[a-z0-9-]{1,60}"
 PNG = "data:image/png;base64,"
 
-# Per account, not per address: X-Forwarded-For can be set by the client
+# Wrong passwords count per address first, so a stranger who knows an e-mail address cannot keep its owner out.
+# X-Forwarded-For can be set by the client, so there is a limit for the whole account as well.
+password_limiter = FailureLimiter(max_failures=10, window_seconds=15 * 60)
+account_password_limiter = FailureLimiter(max_failures=100, window_seconds=15 * 60)
+# Wrong codes, per account. Only who knows the password (or a back-up code) gets this far.
 sign_in_limiter = FailureLimiter(max_failures=10, window_seconds=15 * 60)
 signup_limiter = Limiter(10, 3600)
 all_signups_limiter = Limiter(200, 3600)
@@ -112,7 +118,7 @@ def app_link(email: str, secret: str) -> str:
 def open_photo(data: bytes) -> Image.Image:
     """Only the pixels of a photo, so nothing else in the file (such as a location) stays."""
     with Image.open(io.BytesIO(data), formats=("JPEG", "PNG", "WEBP")) as image:
-        if image.width * image.height > 25_000_000:
+        if image.width * image.height > MAX_PHOTO_PIXELS:
             raise ValueError("too large")
         image = ImageOps.exif_transpose(image).convert("RGBA")
         flat = Image.new("RGBA", image.size, "white")
@@ -326,11 +332,20 @@ def make_router(get_db) -> APIRouter:
     async def use_code(account: dict, code: str) -> bool:
         return await use_app_code(account, code) or await use_recovery_code(account, code)
 
-    async def prove(account: dict, proof: Proof):
+    def may_try(key: str, request: Request):
+        password_limiter.check(f"{key} {address_of(request)}")
+        account_password_limiter.check(key)
+
+    def wrong_password(key: str, request: Request):
+        password_limiter.fail(f"{key} {address_of(request)}")
+        account_password_limiter.fail(key)
+
+    async def prove(account: dict, proof: Proof, request: Request):
         """Password and code, both right."""
+        may_try(account["_id"], request)
         sign_in_limiter.check(account["_id"])
         if not await password_ok(proof.password, account["password"]):
-            sign_in_limiter.fail(account["_id"])
+            wrong_password(account["_id"], request)
             raise HTTPException(status_code=403, detail="wrong_password")
         if not await use_code(account, proof.code):
             sign_in_limiter.fail(account["_id"])
@@ -367,8 +382,7 @@ def make_router(get_db) -> APIRouter:
     @router.post("/signup")
     async def sign_up(body: SignUp, request: Request):
         """Makes the account. Nobody is signed in yet: that needs the app, see /signin/setup."""
-        address = (request.headers.get("x-forwarded-for") or "").split(",")[0].strip() or (request.client.host if request.client else "")
-        if not signup_limiter.take(address) or not all_signups_limiter.take("all"):
+        if not signup_limiter.take(address_of(request)) or not all_signups_limiter.take("all"):
             raise HTTPException(status_code=429, detail="busy")
         email, account_id, until = body.email.lower(), str(uuid.uuid4()), now() + timedelta(days=UNUSED_DAYS)
         old = await get_db().accounts.find_one({"_id": email})
@@ -398,18 +412,19 @@ def make_router(get_db) -> APIRouter:
     # ---------- Signing in and out ----------
 
     @router.post("/signin")
-    async def sign_in(body: SignIn, response: Response):
+    async def sign_in(body: SignIn, request: Request, response: Response):
         account = await find_login(body.login)
         key = account["_id"] if account else body.login.strip().lower()
-        sign_in_limiter.check(key)
+        may_try(key, request)
         right = await password_ok(body.password, account["password"] if account else NO_PASSWORD)
         if not account or not right:
-            sign_in_limiter.fail(key)
+            wrong_password(key, request)
             raise HTTPException(status_code=403, detail="wrong_password")
         if unused(account):
             return await start_setup(account)
         if not body.code.strip():
             raise HTTPException(status_code=403, detail="code_needed")
+        sign_in_limiter.check(key)
         if not await use_code(account, body.code):
             sign_in_limiter.fail(key)
             raise HTTPException(status_code=403, detail="wrong_code")
@@ -462,15 +477,15 @@ def make_router(get_db) -> APIRouter:
         return {"ok": True}
 
     @router.post("/reset")
-    async def reset_password(body: Reset, response: Response):
+    async def reset_password(body: Reset, request: Request, response: Response):
         """Forgotten password: a recovery code and a code from the app together. We send no e-mail."""
         account = await find_login(body.login)
         email = account["_id"] if account else body.login.strip().lower()
-        sign_in_limiter.check(email)
+        may_try(email, request)
         # The app comes first, so a recovery code is not lost to a typo in the other field
         known = account and recovery_hash(body.recovery_code) in account["recovery"]
         if not known or not await use_app_code(account, body.code) or not await use_recovery_code(account, body.recovery_code):
-            sign_in_limiter.fail(email)
+            wrong_password(email, request)
             raise HTTPException(status_code=403, detail="wrong_reset")
         sign_in_limiter.reset(email)
         await get_db().accounts.update_one({"_id": email}, {"$set": {"password": await hash_password(body.password)}})
@@ -497,22 +512,22 @@ def make_router(get_db) -> APIRouter:
 
     @router.put("/password")
     async def change_password(body: NewPassword, request: Request, account: dict = Depends(current)):
-        await prove(account, body)
+        await prove(account, body, request)
         await get_db().accounts.update_one({"_id": account["_id"]}, {"$set": {"password": await hash_password(body.new_password)}})
         await sign_out_others(request, account)
         return {"ok": True}
 
     @router.post("/recovery-codes")
-    async def renew_recovery_codes(body: Proof, account: dict = Depends(current)):
-        await prove(account, body)
+    async def renew_recovery_codes(body: Proof, request: Request, account: dict = Depends(current)):
+        await prove(account, body, request)
         codes = new_recovery_codes()
         await get_db().accounts.update_one({"_id": account["_id"]}, {"$set": {"recovery": [recovery_hash(c) for c in codes]}})
         return {"recovery_codes": codes}
 
     @router.post("/app")
-    async def new_app(body: Proof, account: dict = Depends(current)):
+    async def new_app(body: Proof, request: Request, account: dict = Depends(current)):
         """Moves to another authenticator app. The old one keeps working until the new one gave a right code."""
-        await prove(account, body)
+        await prove(account, body, request)
         secret = pyotp.random_base32()
         await get_db().accounts.update_one({"_id": account["_id"]}, {"$set": {"new_totp": secret, "new_totp_until": now() + timedelta(minutes=SIGNUP_MINUTES)}})
         return {"secret": secret, "app_link": app_link(account["_id"], secret)}
@@ -532,8 +547,8 @@ def make_router(get_db) -> APIRouter:
         return {"ok": True}
 
     @router.post("/delete")
-    async def delete_account(body: Proof, response: Response, account: dict = Depends(current)):
-        await prove(account, body)
+    async def delete_account(body: Proof, request: Request, response: Response, account: dict = Depends(current)):
+        await prove(account, body, request)
         await get_db().account_results.delete_many({"account": account["id"]})
         await wishlists.delete_of_account(get_db(), account["id"])
         await get_db().account_sessions.delete_many({"account": account["id"]})
@@ -619,7 +634,11 @@ def make_router(get_db) -> APIRouter:
     async def save_result(body: NewResult, account: dict = Depends(current)):
         if await get_db().account_results.count_documents({"account": account["id"]}) >= MAX_RESULTS:
             raise HTTPException(status_code=409, detail="full")
-        doc = {"_id": str(uuid.uuid4()), "account": account["id"], "created_at": now().isoformat(), "preview": preview_of(body.blocks), **body.model_dump()}
+        size = len(json.dumps(body.model_dump(), ensure_ascii=False).encode("utf-8", "replace"))
+        sizes = await get_db().account_results.find({"account": account["id"]}, {"size": 1}).to_list(MAX_RESULTS)
+        if sum(r.get("size", 0) for r in sizes) + size > MAX_ALL_RESULTS_BYTES:
+            raise HTTPException(status_code=409, detail="full")
+        doc = {"_id": str(uuid.uuid4()), "account": account["id"], "size": size, "created_at": now().isoformat(), "preview": preview_of(body.blocks), **body.model_dump()}
         await get_db().account_results.insert_one(doc)
         return {**result_out(doc), "new_badges": await badges.award(get_db(), account["_id"])}
 

@@ -26,6 +26,7 @@ from pydantic import BaseModel, Field, field_validator
 
 import accounts
 from domain_info import Limiter
+from limits import address_of
 
 logger = logging.getLogger(__name__)
 
@@ -139,9 +140,6 @@ def make_router(get_db, accounts_enabled: bool) -> APIRouter:
         response.headers["Cache-Control"] = "no-store"
 
     router = APIRouter(prefix="/api/wishlists", dependencies=[Depends(private)])
-
-    def address_of(request: Request) -> str:
-        return (request.headers.get("x-forwarded-for") or "").split(",")[0].strip() or (request.client.host if request.client else "")
 
     async def visitor(request: Request) -> Optional[dict]:
         return await accounts.signed_in_account(get_db(), request) if accounts_enabled else None

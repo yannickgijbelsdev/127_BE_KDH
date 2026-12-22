@@ -214,6 +214,9 @@ class Scan(Test):
                 return 'dns'
         return ''
 
+    def certified(self, url) -> bool:
+        return url.startswith('https://') and not self.session.cert_error
+
     def old_tls(self, host):
         """Whether the server still accepts TLS 1.0 or 1.1. None when we cannot tell."""
         context = ssl._create_unverified_context() if self.session.cert_error else ssl.create_default_context()
@@ -359,6 +362,10 @@ class Scan(Test):
             proof = await self.thread(self.proof, main.url)
             if not proof:
                 raise Failed('proof', host)
+            # The DNS only shows whose name it is. The certificate shows that this server belongs to the name:
+            # anyone can point a name of their own to someone else's server.
+            if proof == 'dns' and not self.certified(main.url):
+                raise Failed('dns_https', host)
             yield self.step('owner', 'done')
 
         yield self.step('settings', 'busy')

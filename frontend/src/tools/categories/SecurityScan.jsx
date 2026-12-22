@@ -45,7 +45,7 @@ const Proof = ({ code, host }) => {
         </div>
       ) : (
         <div>
-          <p className="text-sm text-white">{t('Add a TXT record. Open ports are only checked when you use the file.', 'Voeg een TXT-record toe. Open poorten controleren we alleen als je het bestand gebruikt.')}</p>
+          <p className="text-sm text-white">{t('Add a TXT record. This only works for a website with https and a valid certificate, and open ports are only checked when you use the file.', 'Voeg een TXT-record toe. Dit werkt alleen bij een website met https en een geldig certificaat, en open poorten controleren we alleen als je het bestand gebruikt.')}</p>
           <Copyable label={t('Name', 'Naam')} value={`_127-check.${name.replace(/^www\./, '')}`} />
           <Copyable label={t('Value', 'Waarde')} value={code} testid="scan-code" />
         </div>

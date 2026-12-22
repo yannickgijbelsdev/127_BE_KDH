@@ -30,7 +30,7 @@ import shared_accounts
 import site_test
 import wishlists
 from indexnow import submit_new_pages
-from limits import FailureLimiter
+from limits import FailureLimiter, address_of
 
 
 ROOT_DIR = Path(__file__).parent
@@ -568,16 +568,18 @@ async def verify_2fa_code(user_id: str, totp_code: str, current_admin: User = De
     else:
         return {"message": "Invalid 2FA code", "valid": False}
 
+# What anyone may send in without an account: events, feedback and suggestions
+form_limiter = domain_info.Limiter(60, 60)
+all_forms_limiter = domain_info.Limiter(600, 60)
+
 # ==================== ANALYTICS ENDPOINTS ====================
 
 @api_router.post("/analytics/event")
 async def log_analytics_event(event: AnalyticsEventCreate, request: Request):
     """Log an analytics event (publicly accessible)"""
-    # Get IP address from request
-    client_ip = request.client.host
-    forwarded_for = request.headers.get("x-forwarded-for")
-    if forwarded_for:
-        client_ip = forwarded_for.split(",")[0].strip()
+    client_ip = address_of(request)
+    if not form_limiter.take(client_ip) or not all_forms_limiter.take("all"):
+        raise HTTPException(status_code=429, detail="busy")
     
     analytics_event = AnalyticsEvent(
         tool_id=event.tool_id,
@@ -598,11 +600,9 @@ async def log_analytics_event(event: AnalyticsEventCreate, request: Request):
 @api_router.post("/feedback")
 async def submit_feedback(feedback: FeedbackCreate, request: Request):
     """Submit user feedback (publicly accessible)"""
-    # Get IP address from request
-    client_ip = request.client.host
-    forwarded_for = request.headers.get("x-forwarded-for")
-    if forwarded_for:
-        client_ip = forwarded_for.split(",")[0].strip()
+    client_ip = address_of(request)
+    if not form_limiter.take(client_ip) or not all_forms_limiter.take("all"):
+        raise HTTPException(status_code=429, detail="busy")
     
     feedback_entry = Feedback(
         rating=feedback.rating,
@@ -631,11 +631,9 @@ async def submit_feedback(feedback: FeedbackCreate, request: Request):
 @api_router.post("/tool-suggestions")
 async def submit_tool_suggestion(suggestion: ToolSuggestionCreate, request: Request):
     """Submit a tool suggestion (publicly accessible)"""
-    # Get IP address from request
-    client_ip = request.client.host
-    forwarded_for = request.headers.get("x-forwarded-for")
-    if forwarded_for:
-        client_ip = forwarded_for.split(",")[0].strip()
+    client_ip = address_of(request)
+    if not form_limiter.take(client_ip) or not all_forms_limiter.take("all"):
+        raise HTTPException(status_code=429, detail="busy")
     
     suggestion_entry = ToolSuggestion(
         tool_name=suggestion.tool_name,
@@ -670,7 +668,7 @@ async def look_up_domain(body: DomainLookup, request: Request):
     domain = domain_info.clean(body.domain)
     if not domain:
         raise HTTPException(status_code=422, detail="invalid")
-    client_ip = (request.headers.get("x-forwarded-for") or "").split(",")[0].strip() or (request.client.host if request.client else "")
+    client_ip = address_of(request)
     if not domain_limiter.take(client_ip) or not all_domains_limiter.take("all"):
         raise HTTPException(status_code=429, detail="busy")
     try:
@@ -708,7 +706,7 @@ async def scan_site(body: SecurityScanRequest, request: Request):
     return stream_test(security_scan.Scan(body.url, body.lang, body.key), request)
 
 def stream_test(test: site_test.Test, request: Request):
-    client_ip = (request.headers.get("x-forwarded-for") or "").split(",")[0].strip() or (request.client.host if request.client else "")
+    client_ip = address_of(request)
     if test.url and (tests_running >= MAX_TESTS_AT_ONCE or not test_limiter.take(client_ip) or not all_tests_limiter.take("all") or not tested_site_limiter.take(urlparse(test.url).hostname)):
         raise HTTPException(status_code=429, detail="busy")
 
