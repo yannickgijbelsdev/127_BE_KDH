@@ -321,14 +321,7 @@
 .k-lhero-groups { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 22px; max-width: 620px; font-size: 15px; font-weight: 500; }
 .k-lhero-groups a { display: block; padding: 3px 0; color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 .k-lhero-groups a:hover { text-decoration-thickness: 3px; }
-/* The first steps of a real tutorial, to tick off right here */
-.k-try { width: 380px; padding: 28px 26px; border-radius: 22px; background: var(--paper); }
-.k-try h2 { margin-bottom: 20px; font-size: 21px; line-height: 1.25; }
-.k-try .k-steps { gap: 16px; font-size: 15px; }
-.k-try .k-btn { margin-top: 24px; }
-.k-try strong { font-weight: 600; }
-.k-try a:not(.k-btn) { color: var(--ink); text-decoration: underline; text-decoration-color: var(--amber); text-decoration-thickness: 2px; text-underline-offset: 3px; }
-@media (max-width: 1080px) { .k-site .k-lhero { grid-template-columns: minmax(0, 1fr); min-height: 0; } .k-try { width: min(100%, 520px); } }
+@media (max-width: 1080px) { .k-site .k-lhero { min-height: 0; } }
 
 /* Every tutorial, as an index by program */
 .k-index { padding-block: clamp(36px, 5vw, 72px) clamp(56px, 7vw, 96px); scroll-margin-top: 80px; }
