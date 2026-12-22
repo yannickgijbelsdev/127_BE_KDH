@@ -103,7 +103,9 @@ const Report = ({ r, use, name }) => {
       )}
       {r?.found && !r.limited && !contacts.some((c) => c.role === 'registrant' && (c.name || c.organisation)) && (
         <Note>
-          {t('The registry does not show the owner here. That is normal since the privacy law GDPR.', 'Het register toont de eigenaar hier niet. Dat is normaal sinds de privacywet AVG.')}
+          {(r.hidden || []).includes('onsite')
+            ? t('The registry hides the owner and the onsite contact here. That is normal since the privacy law GDPR.', 'Het register verbergt hier de eigenaar en de onsite contactpersoon. Dat is normaal sinds de privacywet AVG.')
+            : t('The registry does not show the owner here. That is normal since the privacy law GDPR.', 'Het register toont de eigenaar hier niet. Dat is normaal sinds de privacywet AVG.')}
           {r.website && <> {t('Its own website sometimes shows more:', 'Op zijn eigen website staat soms meer:')} <Site url={r.website} /></>}
         </Note>
       )}
