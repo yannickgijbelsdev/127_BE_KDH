@@ -577,7 +577,7 @@ export const EN = {
     title: 'WHOIS lookup for .be and every other extension',
     how: ['Type a domain, such as example.com.', 'Read since when it exists, when it expires and which registrar it is at.', 'Look at the bottom for the full answer of the registry.'],
     faq: [
-      ['Why do I not see the name of the owner?', 'Since the privacy law GDPR most registries no longer show it. Contacts that the registry does publish, such as onsite or technical contacts, are shown here. To reach the owner, try the website itself or the registrar.'],
+      ['Why do I not see the name of the owner?', 'Many registries leave it out since the privacy law GDPR. For .be, DNS Belgium does show companies and organisations, but only on its own website. The button with the result opens the right page there. Contacts that the registry does publish, such as onsite or technical contacts, are shown here. To reach the owner, try the website itself or the registrar.'],
       ['Why is there no expiry date for .be?', 'DNS Belgium, the registry of .be, does not share it. You do see since when the domain exists and at which registrar.'],
       ['Where does the data come from?', 'Our server asks the registry of the extension directly. That registry sees the domain, but not your IP address. Your browser asks the DNS service of Cloudflare where the website and mail run.'],
     ],
