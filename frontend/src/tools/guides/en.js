@@ -45,6 +45,16 @@ export const EN = {
       ['Who can see my wheel?', 'Only the people you give the link to. The choices are in the link itself and are not stored by us.'],
     ],
   },
+  wishlist: {
+    title: 'Make a wishlist with photos, shop links and your top 3',
+    how: ['Name your list and add your wishes, with a photo, a link to the shop and the price.', 'Make your top 3: press 1, 2 or 3 at what you want most.', 'Send the link to family and friends. They mark what they will give, so nobody buys the same gift.'],
+    faq: [
+      ['Can I see what is already chosen?', 'No. Your own list says nothing about what people choose, so it stays a surprise. Only people who open your link see which gifts are taken.'],
+      ['Do I need an account?', 'No. Your browser remembers which list is yours. With an account or your private link you can change it on another device too. Your family never needs an account.'],
+      ['Who can see my wishlist?', 'Everyone who has the link. It is not in search engines. So do not put an address or other private details on it.'],
+      ['How long does my list stay?', 'Until you delete it, or until a year after you last opened it.'],
+    ],
+  },
   'secret-santa': {
     title: 'Secret Santa generator: draw names online, no sign-up',
     how: ['Put everyone who takes part on their own line. Add who must not draw each other, such as couples.', 'Click Draw names.', 'Send everyone their own link, for example through WhatsApp. The name appears only when that person clicks the button.'],

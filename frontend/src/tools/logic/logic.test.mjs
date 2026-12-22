@@ -9,6 +9,7 @@ import { drawNames, makeTeams, readNames } from './draw.js';
 import { parseNumber } from './numbers.js';
 import { EN } from '../guides/en.js';
 import { NL } from '../guides/nl.js';
+import { cleanLink, inOrder, readHash, setRank, topMissing } from './wishlist.js';
 import { TOOLS, getTool } from '../registry.js';
 import { convert } from './units.js';
 import { bridgeDay, holidays } from './holidays.js';
@@ -248,6 +249,24 @@ test('every tool has a page in both languages', () => {
     assert.ok(nl && EN[id] && NL[id], id);
     for (const r of related) assert.ok(getTool(r), `${id}: ${r}`);
   }
+});
+
+test('wishlist', () => {
+  assert.deepEqual(setRank([], 'a', 0), ['a']);
+  assert.deepEqual(setRank(['a', 'b', 'c'], 'd', 0), ['d', 'a', 'b']);
+  assert.deepEqual(setRank(['a', 'b', 'c'], 'c', 0), ['c', 'a', 'b']);
+  assert.deepEqual(setRank(['a', 'b', 'c'], 'b', 1), ['a', 'c']);
+  const list = { items: ['a', 'b', 'c', 'd'].map((id) => ({ id })), top: ['d', 'b'] };
+  assert.deepEqual(inOrder(list).map((x) => x.id), ['d', 'b', 'a', 'c']);
+  assert.equal(topMissing(list), 1);
+  assert.equal(topMissing({ items: [{ id: 'a' }], top: ['a'] }), 0);
+  assert.equal(cleanLink(' shop.be/lego?a=1 '), 'https://shop.be/lego?a=1');
+  assert.equal(cleanLink('shop.be:8080/x'), 'https://shop.be:8080/x');
+  assert.equal(cleanLink(''), '');
+  for (const s of ['javascript:alert(1)', 'data:text/html,x', 'lego', 'ftp://shop.be/a', 'https://']) assert.equal(cleanLink(s), null, s);
+  assert.deepEqual(readHash('#list=abcdefgh12345678'), { id: 'abcdefgh12345678', key: null });
+  assert.deepEqual(readHash('#edit=abcdefgh12345678.abcdefgh12345678'), { id: 'abcdefgh12345678', key: 'abcdefgh12345678' });
+  for (const s of ['', '#list=', '#edit=abcdefgh12345678', '#list=../../account']) assert.equal(readHash(s), null, s);
 });
 
 test('speed test', () => {

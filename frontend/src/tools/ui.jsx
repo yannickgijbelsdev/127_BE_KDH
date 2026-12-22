@@ -33,11 +33,13 @@ export const TextArea = ({ value, onChange, placeholder, rows = 8, testid, readO
   />
 );
 
-export const Input = ({ value, onChange, placeholder, testid, type = 'text', label }) => (
+export const Input = ({ value, onChange, placeholder, testid, type = 'text', label, maxLength }) => (
   <input
     aria-label={label}
     data-testid={testid}
     type={type}
+    maxLength={maxLength}
+    readOnly={!onChange}
     value={value}
     onChange={onChange ? (e) => onChange(e.target.value) : undefined}
     placeholder={placeholder}

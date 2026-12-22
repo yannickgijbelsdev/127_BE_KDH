@@ -47,7 +47,7 @@ export const Privacy = () => (
       <p>
         Most tools run entirely in your browser. Text you paste and files you convert, compress,
         merge or generate are processed on your own device and are not sent to us. The exceptions are
-        listed in section 5, and a result you choose to save in your account.
+        listed in section 5, a wishlist you make, and a result you choose to save in your account.
       </p>
       <h3>Your account, only if you create one</h3>
       <p>
@@ -58,6 +58,14 @@ export const Privacy = () => (
         website only you can see your photo and results. We send you no e-mail. The legal basis is the
         agreement to provide your account (article 6(1)(b) GDPR). Please do not save passwords or sensitive data of
         others as a result.
+      </p>
+      <h3>Wishlists</h3>
+      <p>
+        If you make a wishlist, we keep it on our server: its name, your wishes, photos, links and your top 3. Everyone
+        with the link can see it. Someone who marks a gift may leave a name. Other visitors of the list see that name,
+        but the maker does not on their own page. If you are signed in, the list belongs to your account. The legal
+        basis is the agreement to provide this tool (article 6(1)(b) GDPR) and, for the name of a giver, our legitimate
+        interest in helping to avoid double gifts (article 6(1)(f) GDPR).
       </p>
       <h3>Usage statistics, only with your consent</h3>
       <p>
@@ -86,7 +94,7 @@ export const Privacy = () => (
     <Section n={4} title="Cookies and local storage">
       <p>We only store something in your browser for the categories you allow:</p>
       <ul>
-        <li><strong>Strictly necessary.</strong> One cookie that remembers your cookie choice. This is always on, because without it we would have to ask again on every visit. If you sign in, two more cookies keep you signed in for at most 30 days. If you save a result before you are signed in, it waits in that tab until you are.</li>
+        <li><strong>Strictly necessary.</strong> One cookie that remembers your cookie choice. This is always on, because without it we would have to ask again on every visit. If you sign in, two more cookies keep you signed in for at most 30 days. If you save a result before you are signed in, it waits in that tab until you are. If you make a wishlist or choose a gift from one, your browser remembers a key, so only you can change it.</li>
         <li><strong>Toolbox.</strong> Remembers the tools you starred, and keeps files you processed in your browser (IndexedDB) so you can download them again. Those files never leave your device and are deleted automatically after 24 hours.</li>
         <li><strong>Usage statistics.</strong> Allows the usage statistics described in section 3.</li>
       </ul>
@@ -124,6 +132,7 @@ export const Privacy = () => (
     <Section n={7} title="How long we keep data">
       <ul>
         <li>Your account and everything in it: until you delete it. You can do that yourself at any time on your account page, and it happens at once. A sign-in ends after 30 days, an account you do not finish after 30 minutes.</li>
+        <li>A wishlist, with its photos and the names of givers: until you delete it, or until a year after you last opened it.</li>
         <li>Usage statistics: at most 12 months, after which we delete them or keep only totals that no longer relate to a person.</li>
         <li>Tool suggestions: as long as we need them to consider the suggestion, and at most 24 months.</li>
         <li>Server logs: at most 30 days, unless we need them longer to investigate a specific security incident.</li>

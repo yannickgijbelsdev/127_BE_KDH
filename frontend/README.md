@@ -18,6 +18,7 @@ yarn build                                                # writes build/
 | Calculations and checks of the tools, with tests (`yarn test`) | `src/tools/logic/` |
 | Homepage, header, footer | `src/site/` |
 | Titles, descriptions, structured data | `src/lib/seo.js` |
+| Wishlists: the tool, and its talks with `backend/wishlists.py` | `src/tools/categories/Wishlist.jsx`, `src/lib/wishlists.js` |
 | Accounts: signing in, saved tools and results, photo | `src/account/` |
 | Privacy and terms | `src/legal/Dutch.jsx`, `src/legal/English.jsx` |
 

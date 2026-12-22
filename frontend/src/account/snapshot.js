@@ -6,8 +6,8 @@ const PICTURES = 'canvas, svg[role=img], img';
 const SPECIAL = `input, select, textarea, button, video, audio, pre, ${PICTURES}`;
 const MAX_SIDE = 700;
 
-/** Files stay on the device, tests have nothing to keep, and passwords and keys do not belong on our server. */
-const NOT_SAVED = ['password-generator', 'password-strength', 'jwt-generator', 'jwt-decoder', 'hash-generator', 'timer', 'read-aloud',
+/** Files stay on the device, a wishlist keeps itself, tests have nothing to keep, and passwords and keys do not belong on our server. */
+const NOT_SAVED = ['password-generator', 'password-strength', 'jwt-generator', 'jwt-decoder', 'hash-generator', 'timer', 'read-aloud', 'wishlist',
   'dead-pixel', 'printer-test', 'webcam-audio', 'keyboard-test', 'speaker-test'];
 export const canSave = (tool) => !['Files', 'Media'].includes(tool.category) && !NOT_SAVED.includes(tool.id);
 

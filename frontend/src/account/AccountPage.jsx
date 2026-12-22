@@ -15,6 +15,7 @@ import { moveFavoritesToAccount, toggleFavorite } from '../utils/favorites';
 import { ACCOUNTS, api, changeAccount, hasPending, openAgain, setAccount, takePending, useAccount } from './store';
 import { Dialog } from './SaveResult';
 import { errorText } from './texts';
+import { wishApi } from '../lib/wishlists';
 import Photo, { squarePhoto } from './Photo';
 
 const locale = (lang) => (lang === 'nl' ? 'nl-BE' : 'en-GB');
@@ -294,6 +295,23 @@ const Tools = ({ account }) => {
   );
 };
 
+/** A plain link: the tool reads the part after the # when the page loads. */
+const Wishlists = () => {
+  const t = useT();
+  const lang = useLang();
+  const [lists, setLists] = useState([]);
+  useEffect(() => { wishApi('GET').then((r) => setLists(r.lists)).catch(() => {}); }, []);
+  if (!lists.length) return null;
+  return (
+    <section className="k-acc-card" aria-labelledby="k-wishlists">
+      <div className="k-acc-head"><h2 id="k-wishlists">{t('My wishlists', 'Mijn verlanglijstjes')} <small>{lists.length}</small></h2></div>
+      <ul className="k-acc-tools" data-testid="my-wishlists">
+        {lists.map((l) => <li key={l.id}><a href={`${toolHref(getTool('wishlist'), lang)}/#list=${l.id}`}>{l.title} <ArrowRight className="k-ico" aria-hidden="true" /></a></li>)}
+      </ul>
+    </section>
+  );
+};
+
 /** Password and code, asked again before something that touches the security of the account. */
 const ProofDialog = ({ title, text, action, danger, extra, onSend, onClose }) => {
   const t = useT();
@@ -337,7 +355,7 @@ const Security = ({ account, onCodes }) => {
         {row(t('Password', 'Wachtwoord'), t('Other devices are signed out when you change it.', 'Andere toestellen worden afgemeld als je het wijzigt.'), t('Change', 'Wijzigen'), start('password'))}
         {row(t('Other devices', 'Andere toestellen'), t('Signed in somewhere you should not be?', 'Nog ergens aangemeld waar het niet hoort?'), t('Sign out everywhere else', 'Overal elders afmelden'), () => task.run(async () => { setDone(''); await api('POST', '/signout-others'); setDone(t('All other devices are signed out.', 'Alle andere toestellen zijn afgemeld.')); }))}
         {row(t('Your data', 'Je gegevens'), t('Everything in your account, in one file.', 'Alles in je account, in één bestand.'), t('Download', 'Downloaden'), () => task.run(async () => downloadBlob(new Blob([JSON.stringify(await api('GET', '/export'), null, 2)], { type: 'application/json' }), '127-account.json')))}
-        {row(t('Delete account', 'Account verwijderen'), t('Your profile, tools and results are deleted at once.', 'Je profiel, tools en resultaten worden meteen gewist.'), t('Delete', 'Verwijderen'), start('delete'), true)}
+        {row(t('Delete account', 'Account verwijderen'), t('Your profile, tools, results and wishlists are deleted at once.', 'Je profiel, tools, resultaten en verlanglijstjes worden meteen gewist.'), t('Delete', 'Verwijderen'), start('delete'), true)}
       </ul>
 
       {open === 'app' && !next && <ProofDialog title={t('Link another app', 'Andere app koppelen')} action={t('Next', 'Volgende')} onClose={close} onSend={async (f) => { setNext(await api('POST', '/app', f)); }} />}
@@ -440,6 +458,7 @@ const AccountPage = () => {
                     {savedNow > 0 && <p className="k-acc-ok" role="status" data-testid="pending-saved">{t('Your result is saved.', 'Je resultaat is bewaard.')}</p>}
                     {saveError && <p className="k-dlg-err" role="alert">{saveError}</p>}
                     <div className="k-acc-grid"><Results first={savedNow} /><Tools account={account} /></div>
+                    <Wishlists />
                     <Security account={account} onCodes={(c) => { setCodes(c); window.scrollTo(0, 0); }} />
                   </>
                 ) : (
