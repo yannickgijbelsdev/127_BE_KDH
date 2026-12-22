@@ -59,6 +59,7 @@ const SiteHeader = ({ onSuggest }) => {
 
       {open && (
         <div id="k-menu" className="k-menu">
+          <LangSwitch />
           <p className="k-menu-learn"><Link href={localPath(lang, '/learn')} prefetch={false}>127 Learn</Link> {t('Step-by-step tutorials', 'Tutorials, stap voor stap')}</p>
           <div className="k-menu-grid">
             {CATEGORIES.map((c) => {
