@@ -19,6 +19,7 @@ import ToolSuggestionModal from '../components/ToolSuggestionModal';
 import SiteHeader from './SiteHeader';
 import SiteFooter from './SiteFooter';
 import SiteAbout from './SiteAbout';
+import LearnBand, { LearnFound } from '../learn/LearnBand';
 
 const ICONS = {
   Everyday: CalendarDays,
@@ -408,6 +409,7 @@ const ToolsHome = ({ children }) => {
             })}
           </div>
 
+          {q && <LearnFound query={q} />}
           <div id="tool-list" aria-live="polite">
             {shown.length === 0 ? (
               <div className="k-empty" data-testid="toolbox-no-results">
@@ -442,6 +444,7 @@ const ToolsHome = ({ children }) => {
           </div>
         </section>
 
+        {!tool && !missing && <LearnBand />}
         {!tool && !missing && <SiteAbout />}
       </main>
 

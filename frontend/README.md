@@ -16,6 +16,8 @@ yarn build                                                # writes build/
 | The tools themselves | `src/tools/categories/`, linked in `src/tools/toolComponents.jsx` |
 | Words many tools share, in Dutch | `src/tools/labels.js` |
 | Calculations and checks of the tools, with tests (`yarn test`) | `src/tools/logic/` |
+| 127 Learn: names, groups and sources of the tutorials | `src/learn/registry.js` |
+| 127 Learn: the steps | `src/learn/nl.js`, `src/learn/en.js` |
 | Homepage, header, footer | `src/site/` |
 | Titles, descriptions, structured data | `src/lib/seo.js` |
 | Wishlists: the tool, and its talks with `backend/wishlists.py` | `src/tools/categories/Wishlist.jsx`, `src/lib/wishlists.js` |
@@ -27,6 +29,10 @@ A new tool needs a line in `registry.js` and one in `toolComponents.jsx`. Its pa
 ## Languages
 
 The site is Dutch; the same pages in English stand under `/en/`. Every tool needs both languages: `nl` in `registry.js` and a text in both guides (`yarn test` checks this). In a component, `const t = useT()` gives `t('English', 'Nederlands')`. The title of the homepage is English in both languages, on purpose.
+
+## 127 Learn
+
+`/learn` holds tutorials. A new one needs an entry in `src/learn/registry.js` and its text in both `nl.js` and `en.js`, with the same number of steps (`yarn test` checks this). The page, the sitemap entry, the search and the links from the tools in `tools` follow from that. Write steps from the official help page of the maker, put that page in `sources` and the day you checked it in `checked`; both are shown on the page.
 
 ## Accounts
 

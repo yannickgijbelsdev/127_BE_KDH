@@ -1,6 +1,7 @@
 import { EN } from '@/tools/guides/en';
 import { NL } from '@/tools/guides/nl';
 import { localPath } from '@/lib/lang';
+import { LESSONS, groupName, lessonHref, lessonText } from '@/learn/registry';
 import { TOOLS, toolText } from '@/tools/registry';
 
 export const ORIGIN = 'https://127.be';
@@ -13,6 +14,7 @@ export const SEO = {
   nl: {
     '/': { title: TITLE, description: `${N} gratis online tools in je browser: QR-codes, PDF samenvoegen, foto’s verkleinen, lootjes trekken, btw berekenen, wachtwoorden en testen voor je scherm, toetsenbord en webcam. Zonder account.` },
     '/tools': { title: `Alle ${N} tools | 127`, description: `Alle ${N} gratis tools van 127 op één pagina: dagelijkse en leuke tools, geld en zaken, PDF, afbeeldingen, domeinen en netwerken. De meeste werken volledig in je browser.` },
+    '/learn': { title: '127 Learn: tutorials voor Microsoft 365, Windows en meer', description: `${LESSONS.length} gratis tutorials, stap voor stap: Outlook, OneDrive, Teams, Microsoft 365, Windows, Gmail, iPhone en wachtwoorden instellen. In gewone taal.` },
     '/privacy': { title: 'Privacybeleid | 127', description: 'Wat 127 met je gegevens doet, waarom, en wat jij eraan kunt veranderen.' },
     '/account': { title: 'Je account | 127', description: 'Bewaar tools en resultaten en vind ze terug op al je toestellen.' },
     '/terms': { title: 'Gebruiksvoorwaarden | 127', description: 'De voorwaarden om 127 te gebruiken, een website van de Koodh-familie.' },
@@ -20,6 +22,7 @@ export const SEO = {
   en: {
     '/': { title: TITLE, description: `${N} free online tools that run in your browser: QR codes, PDF and image tools, passwords, a decision wheel, Secret Santa, and screen, keyboard and webcam tests. No account needed.` },
     '/tools': { title: `All ${N} tools | 127`, description: `All ${N} free tools of 127 on one page: everyday and fun tools, money and business, PDF, image, JSON, network and design tools. Most run entirely in your browser.` },
+    '/learn': { title: '127 Learn: tutorials for Microsoft 365, Windows and more', description: `${LESSONS.length} free step-by-step tutorials: set up Outlook, OneDrive, Teams, Microsoft 365, Windows, Gmail, iPhone and passwords. In plain language.` },
     '/privacy': { title: 'Privacy policy | 127', description: 'What 127 does with your data, why, and what you can do about it.' },
     '/account': { title: 'Your account | 127', description: 'Save tools and results and find them again on all your devices.' },
     '/terms': { title: 'Terms of use | 127', description: 'The terms for using 127, a website of the Koodh family.' },
@@ -94,6 +97,48 @@ export const toolLd = (tool, lang) => {
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: '127', item: ORIGIN + slash(localPath(lang, '/')) },
           { '@type': 'ListItem', position: 2, name, item: url },
+        ],
+      },
+    ],
+  };
+};
+
+export const lessonMetadata = (lesson, lang) => pageMetadata(`/learn/${lesson.id}`, lang, {
+  title: `${lessonText(lesson, lang).name} | 127 Learn`,
+  description: `${lessonText(lesson, lang).description} ${lang === 'nl' ? 'Stap voor stap uitgelegd.' : 'Explained step by step.'}`,
+});
+
+export const lessonListLd = (lang) => ({
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: SEO[lang]['/learn'].title,
+  numberOfItems: LESSONS.length,
+  itemListElement: LESSONS.map((l, i) => ({ '@type': 'ListItem', position: i + 1, name: lessonText(l, lang).name, url: ORIGIN + slash(lessonHref(l, lang)) })),
+});
+
+export const lessonLd = (lesson, lang) => {
+  const { name, description } = lessonText(lesson, lang);
+  const url = ORIGIN + slash(lessonHref(lesson, lang));
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'TechArticle',
+        headline: name,
+        description,
+        about: groupName(lesson.group, lang),
+        inLanguage: lang,
+        dateModified: lesson.checked,
+        author: { '@type': 'Organization', name: 'Koodh', url: 'https://koodh.com' },
+        publisher: { '@type': 'Organization', name: 'Koodh', url: 'https://koodh.com' },
+        url,
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: '127', item: ORIGIN + slash(localPath(lang, '/')) },
+          { '@type': 'ListItem', position: 2, name: '127 Learn', item: ORIGIN + slash(localPath(lang, '/learn')) },
+          { '@type': 'ListItem', position: 3, name, item: url },
         ],
       },
     ],
