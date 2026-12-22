@@ -138,7 +138,7 @@ export const Privacy = () => (
     <Section n={7} title="Hoelang we gegevens bewaren">
       <ul>
         <li>Je account en alles erin: tot je het verwijdert. Dat kan altijd zelf op je accountpagina en gebeurt meteen. Een aanmelding vervalt na 30 dagen, een account waarmee je je nooit aanmeldt na een week.</li>
-        <li>Een verlanglijstje, met de foto's en de namen van gevers: tot je het verwijdert, of tot een jaar nadat je het laatst opende.</li>
+        <li>Een verlanglijstje, met de foto's en de namen van gevers: tot je het verwijdert, of tot een jaar nadat je het laatst opende. Staat het in je account, dan is dat twee jaar.</li>
         <li>Gebruiksstatistieken: hoogstens 12 maanden. Daarna verwijderen we ze of houden we alleen totalen over die niet meer naar een persoon verwijzen.</li>
         <li>Voorstellen voor tools: zolang we ze nodig hebben om het voorstel te bekijken, en hoogstens 24 maanden.</li>
         <li>Serverlogs: hoogstens 30 dagen, tenzij we ze langer nodig hebben om een bepaald beveiligingsincident te onderzoeken.</li>

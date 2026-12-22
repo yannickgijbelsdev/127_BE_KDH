@@ -9,7 +9,7 @@ signed in on 127.be also has the list in the account, and can change it there wi
 Collections
   wishlists         _id = the part of the link that says which list it is
   wishlist_photos   photos of the gifts, drawn again from the pixels
-A list and its photos are removed a year after the owner last opened it.
+A list and its photos are removed a year after the owner last opened it, or two years when it is in an account.
 """
 import asyncio
 import hmac
@@ -30,7 +30,8 @@ from limits import address_of
 
 logger = logging.getLogger(__name__)
 
-KEEP_DAYS = 365
+KEEP_YEARS = 1
+KEEP_YEARS_ACCOUNT = 2
 MAX_ITEMS = 100
 MAX_LISTS = 50  # per account
 PHOTO_SIDE = 800
@@ -46,6 +47,19 @@ claim_limiter = Limiter(60, 3600)
 
 def now() -> datetime:
     return datetime.now(timezone.utc)
+
+
+def keep_years(account_id: Optional[str]) -> int:
+    return KEEP_YEARS_ACCOUNT if account_id else KEEP_YEARS
+
+
+def keep_until(account_id: Optional[str]) -> datetime:
+    return now() + timedelta(days=365 * keep_years(account_id))
+
+
+def in_utc(moment: datetime) -> datetime:
+    """MongoDB gives back moments in UTC without saying so."""
+    return moment if moment.tzinfo else moment.replace(tzinfo=timezone.utc)
 
 
 def make_photo(data: bytes) -> bytes:
@@ -111,6 +125,9 @@ def list_out(doc: dict, mine: bool, account: Optional[dict] = None) -> dict:
     out = {"id": doc["_id"], "title": doc["title"], "note": doc["note"], "top": doc["top"], "items": items, "mine": mine}
     if mine:
         out["in_account"] = bool(account and doc["account"] == account["id"])
+        # How long the link works, for the countdown where someone shares it
+        out["expires_at"] = in_utc(doc["expires_at"]).isoformat()
+        out["keep_years"] = keep_years(doc["account"])
     return out
 
 
@@ -123,6 +140,18 @@ async def make_indexes(db):
         await db.wishlist_photos.create_index("list")
     except Exception:
         logger.exception("Could not make the indexes for wishlists")
+
+
+async def keep_account_lists_longer(db):
+    """Lists put in an account before 22 December 2026 were kept for one year. Gives each its second year, once."""
+    try:
+        async for doc in db.wishlists.find({"account": {"$ne": None}, "longer": {"$exists": False}}, {"expires_at": 1}):
+            until = doc["expires_at"] + timedelta(days=365 * (KEEP_YEARS_ACCOUNT - KEEP_YEARS))
+            await db.wishlist_photos.update_many({"list": doc["_id"]}, {"$set": {"expires_at": until}})
+            # Only when nobody opened the list in the meantime: then it already has its two years
+            await db.wishlists.update_one({"_id": doc["_id"], "longer": {"$exists": False}}, {"$set": {"expires_at": until, "longer": True}})
+    except Exception:
+        logger.exception("Could not keep the wishlists in accounts longer")
 
 
 async def delete_of_account(db, account_id: str):
@@ -165,6 +194,13 @@ def make_router(get_db, accounts_enabled: bool) -> APIRouter:
     async def fresh(list_id: str, account: Optional[dict]) -> dict:
         return list_out(await find(list_id), True, account)
 
+    async def keep(list_id: str, account_id: Optional[str]) -> datetime:
+        """Starts the time that a list and its photos are kept again."""
+        until = keep_until(account_id)
+        await get_db().wishlist_photos.update_many({"list": list_id}, {"$set": {"expires_at": until}})
+        await get_db().wishlists.update_one({"_id": list_id}, {"$set": {"expires_at": until, **({"longer": True} if account_id else {})}})
+        return until
+
     async def forget_photo(photo: Optional[str]):
         if photo:
             await get_db().wishlist_photos.delete_one({"_id": photo})
@@ -184,9 +220,11 @@ def make_router(get_db, accounts_enabled: bool) -> APIRouter:
         if account and await get_db().wishlists.count_documents({"account": account["id"]}) >= MAX_LISTS:
             raise HTTPException(status_code=409, detail="full")
         key = secrets.token_urlsafe(24)
+        owner = account["id"] if account else None
         doc = {
-            "_id": secrets.token_urlsafe(12), "key": accounts.sha(key), "account": account["id"] if account else None,
-            **body.model_dump(), "top": [], "items": [], "created_at": now(), "expires_at": now() + timedelta(days=KEEP_DAYS),
+            "_id": secrets.token_urlsafe(12), "key": accounts.sha(key), "account": owner,
+            **body.model_dump(), "top": [], "items": [], "created_at": now(), "expires_at": keep_until(owner),
+            **({"longer": True} if owner else {}),
         }
         await get_db().wishlists.insert_one(doc)
         return {"key": key, "list": list_out(doc, True, account)}
@@ -204,9 +242,7 @@ def make_router(get_db, accounts_enabled: bool) -> APIRouter:
         doc = await find(list_id)
         mine = is_owner(doc, request, account)
         if mine:
-            until = {"$set": {"expires_at": now() + timedelta(days=KEEP_DAYS)}}
-            await get_db().wishlists.update_one({"_id": list_id}, until)
-            await get_db().wishlist_photos.update_many({"list": list_id}, until)
+            doc["expires_at"] = await keep(list_id, doc["account"])
         return list_out(doc, mine, account)
 
     @router.put("/{list_id}")
@@ -230,6 +266,7 @@ def make_router(get_db, accounts_enabled: bool) -> APIRouter:
         if await get_db().wishlists.count_documents({"account": account["id"]}) >= MAX_LISTS:
             raise HTTPException(status_code=409, detail="full")
         await get_db().wishlists.update_one({"_id": doc["_id"], "account": None}, {"$set": {"account": account["id"]}})
+        await keep(doc["_id"], account["id"])
         return await fresh(doc["_id"], account)
 
     @router.put("/{list_id}/top")
@@ -288,7 +325,7 @@ def make_router(get_db, accounts_enabled: bool) -> APIRouter:
         except Exception:  # Pillow raises many kinds of errors on a broken file
             raise HTTPException(status_code=422, detail="not_a_photo")
         photo_id = secrets.token_urlsafe(12)
-        await get_db().wishlist_photos.insert_one({"_id": photo_id, "list": doc["_id"], "data": photo, "expires_at": now() + timedelta(days=KEEP_DAYS)})
+        await get_db().wishlist_photos.insert_one({"_id": photo_id, "list": doc["_id"], "data": photo, "expires_at": keep_until(doc["account"])})
         await get_db().wishlists.update_one({"_id": doc["_id"], "items.id": item_id}, {"$set": {"items.$.photo": photo_id}})
         await forget_photo(old)
         return await fresh(doc["_id"], account)

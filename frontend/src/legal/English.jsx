@@ -135,7 +135,7 @@ export const Privacy = () => (
     <Section n={7} title="How long we keep data">
       <ul>
         <li>Your account and everything in it: until you delete it. You can do that yourself at any time on your account page, and it happens at once. A sign-in ends after 30 days, an account you never sign in to after a week.</li>
-        <li>A wishlist, with its photos and the names of givers: until you delete it, or until a year after you last opened it.</li>
+        <li>A wishlist, with its photos and the names of givers: until you delete it, or until a year after you last opened it. If it is in your account, that is two years.</li>
         <li>Usage statistics: at most 12 months, after which we delete them or keep only totals that no longer relate to a person.</li>
         <li>Tool suggestions: as long as we need them to consider the suggestion, and at most 24 months.</li>
         <li>Server logs: at most 30 days, unless we need them longer to investigate a specific security incident.</li>

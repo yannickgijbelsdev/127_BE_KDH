@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Camera, ExternalLink, Gift, Pencil, Trash2 } from 'lucide-react';
-import { Btn, CopyBtn, Input, Labeled, Note, sub } from '../ui';
+import { Btn, CopyBtn, Input, Labeled, LinkLife, Note, sub } from '../ui';
 import { useLang, useT } from '../../lib/i18n';
 import { localPath } from '../../lib/lang';
 import { useAccount } from '../../account/store';
@@ -113,8 +113,9 @@ const GiftForm = ({ start = EMPTY, photo, action, onSave, onCancel }) => {
   );
 };
 
-const Share = ({ list }) => {
+const Share = ({ list, account, busy, onKeep }) => {
   const t = useT();
+  const lang = useLang();
   const missing = topMissing(list);
   const link = `${pageUrl()}#list=${list.id}`;
   const message = `${list.title}: ${link}`;
@@ -137,6 +138,19 @@ const Share = ({ list }) => {
               <a className={small} style={sub} target="_blank" rel="noopener noreferrer" href={`https://wa.me/?text=${encodeURIComponent(message)}`}>WhatsApp</a>
               <a className={small} style={sub} href={`mailto:?subject=${encodeURIComponent(list.title)}&body=${encodeURIComponent(message)}`}>{t('E-mail', 'E-mail')}</a>
             </div>
+            <LinkLife until={list.expires_at}>
+              <p>{list.keep_years === 1
+                ? t('Every time you open your list yourself, the year starts again.', 'Telkens als je je lijst zelf opent, begint het jaar opnieuw.')
+                : t('Every time you open your list yourself, the two years start again.', 'Telkens als je je lijst zelf opent, beginnen de twee jaar opnieuw.')}</p>
+              {list.keep_years === 1 && (
+                <p data-testid="wish-longer">
+                  {t('In an account the link works for two years instead of one.', 'In een account werkt de link twee jaar in plaats van één.')}{' '}
+                  {account
+                    ? <button type="button" className="underline text-white" disabled={busy} onClick={onKeep} data-testid="wish-longer-keep">{t('Keep in my account', 'Bewaar in mijn account')}</button>
+                    : <Link className="underline text-white" href={localPath(lang, '/account')}>{t('Sign in or create an account', 'Meld je aan of maak een account')}</Link>}
+                </p>
+              )}
+            </LinkLife>
           </>
         )}
     </section>
@@ -191,7 +205,7 @@ const Mine = ({ list, listKey, onList, onClose }) => {
         </div>
       )}
 
-      <Share list={list} />
+      <Share list={list} account={account} busy={busy} onKeep={() => change('POST', '/account')} />
       <Problem text={error} />
 
       {list.items.length > 0 && (
@@ -227,7 +241,7 @@ const Mine = ({ list, listKey, onList, onClose }) => {
         <h2 className="text-lg font-semibold text-white">{t('Find your list again', 'Je lijst terugvinden')}</h2>
         {list.in_account ? <Note>{t('This list is in your account, so you find it on all your devices.', 'Deze lijst staat in je account, dus je vindt ze terug op al je toestellen.')}</Note> : (
           <>
-            <Note>{t('This browser remembers your list. To change it on another device as well, open this private link there. Do not share it: whoever has it can change your list.', 'Deze browser onthoudt je lijst. Wil je ze ook op een ander toestel aanpassen, open dan daar deze privélink. Deel hem niet: wie hem heeft, kan je lijst wijzigen.')}</Note>
+            <Note>{t('This browser remembers your list. To change it on another device as well, open this private link there. Do not share it: whoever has it can change your list. It works as long as your list exists.', 'Deze browser onthoudt je lijst. Wil je ze ook op een ander toestel aanpassen, open dan daar deze privélink. Deel hem niet: wie hem heeft, kan je lijst wijzigen. Hij werkt zolang je lijst bestaat.')}</Note>
             <div className="flex flex-wrap items-center gap-2">
               <CopyBtn text={`${pageUrl()}#edit=${list.id}.${listKey}`} label={t('Copy private link', 'Kopieer privélink')} testid="wish-copy-edit" />
               {account
@@ -347,7 +361,7 @@ const Start = ({ onOpen }) => {
         <Labeled label={t('A word for who gives (optional)', 'Een woordje voor wie geeft (mag leeg)')}><Input value={note} onChange={setNote} maxLength={500} testid="wish-new-note" /></Labeled>
         <Problem text={error} />
         <Btn type="submit" disabled={busy || !title.trim()} testid="wish-make">{t('Make wishlist', 'Maak verlanglijstje')}</Btn>
-        <Note>{t('We keep the list on our server, so others can open it. It is deleted a year after you last opened it.', 'We bewaren de lijst op onze server, zodat anderen ze kunnen openen. Een jaar nadat je ze laatst opende, wordt ze gewist.')}</Note>
+        <Note>{t('We keep the list on our server, so others can open it. It is deleted a year after you last opened it, or after two years if it is in your account.', 'We bewaren de lijst op onze server, zodat anderen ze kunnen openen. Een jaar nadat je ze laatst opende, wordt ze gewist. Staat ze in je account, dan is dat na twee jaar.')}</Note>
       </form>
     </div>
   );
