@@ -135,8 +135,15 @@ def test_only_with_proof(site):
     assert run('http://stranger.example.com')[-1]['code'] == 'proof'
 
 
-def test_proof_in_dns_does_not_open_the_ports(site):
+def test_proof_in_dns_needs_a_certificate(site):
     site.dns['_127-check.example.com'] = CODE
+    assert run('http://stranger.example.com')[-1]['code'] == 'dns_https'
+    assert {path for _, path in Site.asked} == {'/', scan.PROOF_FILE}
+
+
+def test_proof_in_dns_does_not_open_the_ports(site, monkeypatch):
+    site.dns['_127-check.example.com'] = CODE
+    monkeypatch.setattr(scan.Scan, 'certified', lambda self, url: True)
     end = run('http://stranger.example.com')[-1]
     assert end['full'] and not site.tried
     assert {c['id']: c['state'] for c in end['checks']}['ports'] == 'info'

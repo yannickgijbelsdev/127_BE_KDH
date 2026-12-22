@@ -42,7 +42,8 @@ def clock(monkeypatch):
 @pytest.fixture
 def client(monkeypatch, clock):
     monkeypatch.setattr(server, "db", AsyncMongoMockClient()["test"])
-    accounts.sign_in_limiter.failures.clear()
+    for limiter in (accounts.sign_in_limiter, accounts.password_limiter, accounts.account_password_limiter):
+        limiter.failures.clear()
     for limiter in (accounts.signup_limiter, accounts.all_signups_limiter, accounts.photo_limiter,
                     badges.use_limiter, badges.share_limiter, badges.all_limiter):
         limiter.asked.clear()
@@ -185,6 +186,35 @@ def test_guessing_stops(client, ann, clock):
     answers = [sign_in(client, code="000000").status_code for _ in range(11)]
     assert answers == [403] * 10 + [429]
     assert sign_in(client, code=code(ann[0], clock)).status_code == 429
+
+
+def test_a_stranger_cannot_lock_someone_out(client, ann, clock):
+    login = {"login": ME["email"], "password": "a wrong password"}
+    there = {"X-Forwarded-For": "203.0.113.9"}
+    answers = [client.post(f"{PATH}/signin", json=login, headers=there).status_code for _ in range(11)]
+    assert answers == [403] * 10 + [429]
+    assert sign_in(client, code=code(ann[0], clock)).status_code == 200
+
+
+def test_changing_address_does_not_help_guessing(client, ann):
+    login = {"login": ME["email"], "password": "a wrong password"}
+    for _ in range(accounts.account_password_limiter.max_failures):
+        accounts.account_password_limiter.fail(ME["email"].lower())
+    assert client.post(f"{PATH}/signin", json=login, headers={"X-Forwarded-For": "203.0.113.10"}).status_code == 429
+
+
+def test_saved_results_have_a_limit_together(client, ann, monkeypatch):
+    monkeypatch.setattr(accounts, "MAX_ALL_RESULTS_BYTES", 1500)
+    body = {"tool": "vat", "title": "x", "blocks": [{"kind": "text", "value": "y" * 900}]}
+    assert client.post(f"{PATH}/results", json=body).status_code == 200
+    assert detail(client.post(f"{PATH}/results", json=body)) == (409, "full")
+
+
+def test_a_photo_with_too_many_pixels_is_refused():
+    out = io.BytesIO()
+    Image.new("1", (3000, 2000)).save(out, "PNG")
+    with pytest.raises(ValueError):
+        accounts.open_photo(out.getvalue())
 
 
 def test_signing_out_ends_the_session(client, ann):

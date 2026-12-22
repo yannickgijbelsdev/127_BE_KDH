@@ -25,6 +25,8 @@ ELSEWHERE = (
 )
 
 ERRORS = {
+    'dns_https': ('Proof in the DNS only counts for a website with https and a valid certificate, and {detail} has none. Put the code on the website as a file instead.',
+                  'Bewijs in de DNS telt alleen bij een website met https en een geldig certificaat, en dat heeft {detail} niet. Zet de code in plaats daarvan als bestand op de website.'),
     'proof': ('We did not find your code on {detail}. Put it there as described and try again. A change in the DNS can take up to an hour.',
               'We vonden je code niet op {detail}. Zet ze daar zoals beschreven en probeer het opnieuw. Een wijziging in de DNS kan tot een uur duren.'),
     'slow': ('The website takes too long to answer, so we stopped the scan.', 'De website doet er te lang over om te antwoorden. Daarom zijn we gestopt met de scan.'),

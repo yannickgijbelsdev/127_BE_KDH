@@ -147,3 +147,9 @@ def test_domain_lookup(client, monkeypatch):
     assert client.post("/api/domain", json={"domain": "Voorbeeld.be"}).json() == {"domain": "voorbeeld.be", "found": True}
     client.post("/api/domain", json={"domain": "voorbeeld.be"})
     assert client.post("/api/domain", json={"domain": "voorbeeld.be"}).status_code == 429
+
+
+def test_forms_have_a_limit(client, monkeypatch):
+    monkeypatch.setattr(server, "form_limiter", server.domain_info.Limiter(2, 60))
+    answers = [client.post("/api/feedback", json={"rating": 5, "feedback_text": "ok"}).status_code for _ in range(3)]
+    assert answers == [200, 200, 429]
