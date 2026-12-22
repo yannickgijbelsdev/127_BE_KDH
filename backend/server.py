@@ -26,6 +26,7 @@ from urllib.parse import urlparse
 import accounts
 import domain_info
 import security_scan
+import shared_accounts
 import site_test
 import wishlists
 from indexnow import submit_new_pages
@@ -60,12 +61,14 @@ app = FastAPI()
 # Create a router with the /api prefix
 api_router = APIRouter(prefix="/api")
 
-# 127 Autosoft and its login only exist on their own domain, not on 127.be.
-# VDC sets FRONTEND_URL. frontend/next.config.mjs makes the same choice for the pages.
+# VDC sets FRONTEND_URL. Nothing is set in tests.
 SITE_HOST = urlparse(os.environ.get('FRONTEND_URL', '')).hostname
-AUTOSOFT_ENABLED = SITE_HOST not in ('127.be', 'www.127.be')
-# Accounts of visitors are for 127.be itself, so the Autosoft domain has one login. Both exist when nothing is set, as in tests.
-ACCOUNTS_ENABLED = not AUTOSOFT_ENABLED or SITE_HOST in (None, 'localhost')
+LOCAL = SITE_HOST in (None, 'localhost')
+# 127 Autosoft and its login are switched off on every live site: ascit.koodh.com is the same as 127.be. The code and
+# the data are still there. frontend/next.config.mjs makes the same choice for the pages.
+AUTOSOFT_ENABLED = LOCAL
+# Accounts of visitors are kept on 127.be. Another domain passes questions about them on (shared_accounts.py).
+ACCOUNTS_ENABLED = LOCAL or SITE_HOST in ('127.be', 'www.127.be')
 autosoft_router = APIRouter(prefix="/api")
 
 
@@ -945,6 +948,14 @@ class KoodhMayTestSites:
 
 app.add_middleware(KoodhMayTestSites)
 
+
+async def wishlist_made_here(list_id: str) -> bool:
+    return bool(await db.wishlists.find_one({"_id": list_id}, {"_id": 1}))
+
+
+if not ACCOUNTS_ENABLED:
+    app.add_middleware(shared_accounts.SharedAccounts, site=SITE_HOST, has_wishlist=wishlist_made_here)
+
 # Configure logging
 logging.basicConfig(
     level=logging.INFO,
@@ -960,7 +971,7 @@ async def startup_event():
         app.state.account_indexes = asyncio.create_task(accounts.make_indexes(db))
     if AUTOSOFT_ENABLED:
         await create_default_admin()
-    else:
+    elif ACCOUNTS_ENABLED:
         app.state.indexnow = asyncio.create_task(submit_new_pages(db))
 
 @app.on_event("shutdown")

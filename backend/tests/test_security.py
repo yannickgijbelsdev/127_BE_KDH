@@ -123,21 +123,18 @@ def test_wildcard_cors_is_ignored(client):
     assert "access-control-allow-origin" not in r.headers
 
 
-def test_no_admin_on_127_be():
-    """On 127.be the admin login and Autosoft do not exist; the public forms and the accounts of visitors do."""
-    code = "import server; print(*server.app.openapi()['paths'])"
-    env = {**os.environ, "FRONTEND_URL": "https://127.be"}
-    out = subprocess.run([sys.executable, "-c", code], cwd=Path(server.__file__).parent, env=env, capture_output=True, text=True, check=True)
-    paths = out.stdout.split()
-    assert "/api/account/signin" in paths
-    assert [p for p in paths if not p.startswith(("/api/account/", "/api/wishlists"))] == ["/api/", "/api/analytics/event", "/api/feedback", "/api/tool-suggestions", "/api/domain", "/api/site-test", "/api/security-scan"]
+PUBLIC = ["/api/", "/api/analytics/event", "/api/feedback", "/api/tool-suggestions", "/api/domain", "/api/site-test", "/api/security-scan"]
 
 
-def test_no_visitor_accounts_on_the_autosoft_domain():
-    code = "import server; print(*server.app.openapi()['paths'])"
-    env = {**os.environ, "FRONTEND_URL": "https://ascit.koodh.com"}
-    out = subprocess.run([sys.executable, "-c", code], cwd=Path(server.__file__).parent, env=env, capture_output=True, text=True, check=True)
-    assert "/api/admin/login" in out.stdout.split() and "/api/account/signin" not in out.stdout.split()
+@pytest.mark.parametrize("site,keeps_accounts", [("127.be", True), ("ascit.koodh.com", False)])
+def test_no_admin_on_the_live_sites(site, keeps_accounts):
+    """The admin login and Autosoft are off. Accounts of visitors are on 127.be, and the other site passes them on."""
+    code = "import server; print(*server.app.openapi()['paths'], *[m.cls.__name__ for m in server.app.user_middleware])"
+    env = {**os.environ, "FRONTEND_URL": f"https://{site}"}
+    out = subprocess.run([sys.executable, "-c", code], cwd=Path(server.__file__).parent, env=env, capture_output=True, text=True, check=True).stdout.split()
+    paths = [p for p in out if p.startswith("/api/")]
+    assert ("/api/account/signin" in paths) is keeps_accounts and ("SharedAccounts" in out) is not keeps_accounts
+    assert [p for p in paths if not p.startswith(("/api/account/", "/api/wishlists"))] == PUBLIC
 
 
 def test_domain_lookup(client, monkeypatch):

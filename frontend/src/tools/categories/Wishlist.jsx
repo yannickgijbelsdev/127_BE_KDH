@@ -4,7 +4,7 @@ import { Camera, ExternalLink, Gift, Pencil, Trash2 } from 'lucide-react';
 import { Btn, CopyBtn, Input, Labeled, Note, sub } from '../ui';
 import { useLang, useT } from '../../lib/i18n';
 import { localPath } from '../../lib/lang';
-import { ACCOUNTS, useAccount } from '../../account/store';
+import { useAccount } from '../../account/store';
 import { giftPhoto, myGifts, myLists, shrinkPhoto, wishApi, wishError } from '../../lib/wishlists';
 import { cleanLink, inOrder, readHash, setRank, shopOf, topMissing } from '../logic/wishlist';
 
@@ -230,9 +230,9 @@ const Mine = ({ list, listKey, onList, onClose }) => {
             <Note>{t('This browser remembers your list. To change it on another device as well, open this private link there. Do not share it: whoever has it can change your list.', 'Deze browser onthoudt je lijst. Wil je ze ook op een ander toestel aanpassen, open dan daar deze privélink. Deel hem niet: wie hem heeft, kan je lijst wijzigen.')}</Note>
             <div className="flex flex-wrap items-center gap-2">
               <CopyBtn text={`${pageUrl()}#edit=${list.id}.${listKey}`} label={t('Copy private link', 'Kopieer privélink')} testid="wish-copy-edit" />
-              {ACCOUNTS && (account
+              {account
                 ? <button type="button" className={small} style={sub} disabled={busy} onClick={() => change('POST', '/account')} data-testid="wish-to-account">{t('Keep in my account', 'Bewaar in mijn account')}</button>
-                : <Link className={small} style={sub} href={localPath(lang, '/account')}>{t('Or sign in and keep it in an account', 'Of meld je aan en bewaar ze in een account')}</Link>)}
+                : <Link className={small} style={sub} href={localPath(lang, '/account')}>{t('Or sign in and keep it in an account', 'Of meld je aan en bewaar ze in een account')}</Link>}
             </div>
           </>
         )}

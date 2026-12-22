@@ -6,7 +6,7 @@ import { useLang, useT } from '../lib/i18n';
 import { localPath } from '../lib/lang';
 import { toolText } from '../tools/registry';
 import { openCookieSettings } from '../utils/consent';
-import { ACCOUNTS, api, countActivity, keepForLater, takeOpenAgain, tellNewBadges, useAccount } from './store';
+import { api, countActivity, keepForLater, takeOpenAgain, tellNewBadges, useAccount } from './store';
 import { NewBadge } from './Badges';
 import { canSave, putBack, takeSnapshot } from './snapshot';
 import { errorText } from './texts';
@@ -39,7 +39,7 @@ export const StarDialog = ({ onClose }) => {
   return (
     <Dialog title={t('Keep your tools', 'Bewaar je tools')} text={t('Where should we remember them?', 'Waar mogen we ze onthouden?')} onClose={onClose} testid="star-dialog">
       <div className="k-dlg-body">
-        {ACCOUNTS && <Link className="k-pbtn k-pbtn-amber" href={localPath(lang, '/account')}>{t('In an account, on all my devices', 'In een account, op al mijn toestellen')}</Link>}
+        <Link className="k-pbtn k-pbtn-amber" href={localPath(lang, '/account')}>{t('In an account, on all my devices', 'In een account, op al mijn toestellen')}</Link>
         <button type="button" className="k-pbtn k-pbtn-line" onClick={() => { onClose(); openCookieSettings(); }}>{t('Only in this browser, with a cookie', 'Alleen in deze browser, met een cookie')}</button>
       </div>
     </Dialog>
@@ -118,7 +118,7 @@ const SaveBar = ({ tool, boxRef, fav, onStar }) => {
       <button type="button" className="k-back k-share" aria-pressed={fav} onClick={onStar} data-testid="save-tool">
         <Star className="k-ico" aria-hidden="true" style={fav ? { fill: '#ffb224', color: '#ffb224' } : undefined} /> {fav ? t('Tool saved', 'Tool bewaard') : t('Save tool', 'Tool bewaren')}
       </button>
-      {ACCOUNTS && canSave(tool) && (
+      {canSave(tool) && (
         <button type="button" className="k-back k-share" onClick={start} data-testid="save-result"><Bookmark className="k-ico" aria-hidden="true" /> {t('Save result', 'Resultaat bewaren')}</button>
       )}
       <span aria-live="polite">{saved && <Link className="k-saved" href={localPath(lang, '/account')} data-testid="result-saved"><Check className="k-ico" aria-hidden="true" /> {t('Saved. See your results', 'Bewaard. Bekijk je resultaten')}</Link>}</span>
