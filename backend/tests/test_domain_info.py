@@ -109,7 +109,7 @@ def test_belgian_domain(monkeypatch):
     assert r['registrar'] == {'name': 'Hosting vzw', 'website': 'https://www.example.be'}
     assert r['nameservers'] == ['ns1.example.be', 'ns2.example.be']
     assert r['status'] == ['clientTransferProhibited']
-    assert r['contacts'] == []
+    assert r['contacts'] == [{'role': 'technical', 'organisation': 'Hosting vzw', 'phone': '+32.16284970'}]
     assert 'DNS Belgium' in r['raw']
     asyncio.run(d.lookup('voorbeeld.be'))
     assert asked.count(('whois.dns.be', 'voorbeeld.be', 43)) == 1  # the second answer comes from memory
@@ -201,7 +201,7 @@ def test_other_layouts():
     two = ['ns1.example.com', 'ns2.example.com']
     r = d.read_whois(IT)
     assert (r['registrar'], r['nameservers'], r['dnssec']) == ({'name': 'Registrar S.r.l.', 'website': 'https://registrar.example'}, two, False)
-    assert r['contacts'] == [{'role': 'registrant', 'name': 'Voorbeeld S.p.A'}]
+    assert r['contacts'] == [{'role': 'registrant', 'organisation': 'Voorbeeld S.p.A'}]
     r = d.read_whois(CH)
     assert (r['registrar'], r['registered'], r['dnssec']) == ({'name': 'Registrar SAS'}, 'before 1996-01-01', False)
     assert r['nameservers'] == ['ns1.voorbeeld.ch', 'ns2.voorbeeld.ch'] and r['contacts'] == []
@@ -262,3 +262,69 @@ def test_real_connection():
 def test_unreadable_answer_is_not_taken(monkeypatch):
     registries(monkeypatch, {'whois.dns.be': 'Something new\n'})
     assert asyncio.run(d.lookup('voorbeeld.be'))['found'] is None
+
+
+def test_contacts():
+    eu = """Domain: voorbeeld.eu
+Script: LATIN
+
+Registrant:
+        NOT DISCLOSED!
+        Visit www.eurid.eu for the web-based WHOIS.
+
+On-site(s):
+        Name: An Voorbeeld
+        Organisation: Voorbeeld BV
+        Language: nl
+        Email: an@example.eu
+        Name: Jan Voorbeeld
+        Email: jan@example.eu
+
+Technical:
+        Organisation: Hosting vzw
+        Email: tech@example.eu
+
+Registrar:
+        Name: Registrar vzw
+        Website: https://www.example.eu
+"""
+    r = d.read_whois(eu)
+    assert r['contacts'] == [
+        {'role': 'onsite', 'name': 'An Voorbeeld', 'organisation': 'Voorbeeld BV', 'email': 'an@example.eu'},
+        {'role': 'onsite', 'name': 'Jan Voorbeeld', 'email': 'jan@example.eu'},
+        {'role': 'technical', 'organisation': 'Hosting vzw', 'email': 'tech@example.eu'},
+    ]
+    assert r['registrar'] == {'name': 'Registrar vzw', 'website': 'https://www.example.eu'}
+    assert d.read_contacts('Onsite Contacts:\n\tName:\tAn\n') == [{'role': 'onsite', 'name': 'An'}]
+
+
+def test_contacts_behind_a_code():
+    at = """domain:            voorbeeld.at
+registrar:         Registrar ( https://nic.at/registrar/1 )
+registrant:        VB123-NICAT
+tech-c:            GI7803025-NICAT
+tech-c:            WEG99-NICAT
+source:            AT-DOM
+
+personname:
+organization:      Voorbeeld GmbH
+country:           Austria
+phone:             +43.1
+e-mail:            info@example.at
+nic-hdl:           VB123-NICAT
+source:            AT-DOM
+
+personname:        DNS Admin
+nic-hdl:           GI7803025-NICAT
+"""
+    assert d.read_contacts(at) == [
+        {'role': 'registrant', 'organisation': 'Voorbeeld GmbH', 'country': 'Austria', 'phone': '+43.1', 'email': 'info@example.at'},
+        {'role': 'technical', 'name': 'DNS Admin'},
+    ]
+    assert d.read_contacts('holder:           stifte6931-00001\n') == []
+    assert d.read_contacts('org:           Voorbeeld LLC\n') == [{'role': 'registrant', 'name': 'Voorbeeld LLC'}]
+
+
+def test_contacts_on_separate_lines():
+    text = 'Registrant Name: REDACTED FOR PRIVACY\nAdmin Name: An\nAdmin Email: https://form.example.com\nTech Organization: Hosting\nTech Email: tech@example.com\nTech Country: BE\nBilling Country: BE\n'
+    assert d.read_contacts(text) == [{'role': 'administrative', 'name': 'An'}, {'role': 'technical', 'organisation': 'Hosting', 'email': 'tech@example.com', 'country': 'BE'}]

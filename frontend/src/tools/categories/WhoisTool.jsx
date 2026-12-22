@@ -24,7 +24,23 @@ const Row = ({ label, children }) => (children ? (
 // Registries send these addresses, so only ordinary web links become clickable.
 const Site = ({ url }) => (/^https?:\/\//i.test(url) ? <a className="underline" href={url} target="_blank" rel="noopener noreferrer nofollow">{url.replace(/^https?:\/\//i, '').replace(/\/$/, '')}</a> : url);
 
-const ROLES = { registrant: ['Owner', 'Eigenaar'], administrative: ['Administration', 'Administratie'], technical: ['Technical contact', 'Technisch contact'], reseller: ['Reseller', 'Verkoper'] };
+const ROLES = { registrant: ['Owner', 'Eigenaar'], onsite: ['Onsite contact', 'Onsite contactpersoon'], billing: ['Billing', 'Facturatie'], administrative: ['Administration', 'Administratie'], technical: ['Technical contact', 'Technisch contact'], reseller: ['Reseller', 'Verkoper'] };
+
+/** One contact, with only what the registry itself publishes. */
+const Contact = ({ c }) => {
+  const t = useT();
+  const main = c.name || c.organisation;
+  return (
+    <li className="rounded-lg p-3 text-sm break-words" style={{ background: 'rgba(255,255,255,.05)' }}>
+      <p className="text-xs text-white text-opacity-70">{t(...(ROLES[c.role] || [c.role, c.role]))}</p>
+      {main && <p className="font-semibold text-white">{main}</p>}
+      {c.organisation && c.organisation !== main && <p className="text-white">{c.organisation}</p>}
+      {c.email && <p>{/^[^\s@?&]+@[^\s@?&]+$/.test(c.email) ? <a className="underline text-white" href={`mailto:${c.email}`}>{c.email}</a> : <span className="text-white">{c.email}</span>}</p>}
+      {c.phone && <p><a className="underline text-white" href={`tel:${c.phone.replace(/[^+\d]/g, '')}`}>{c.phone}</a></p>}
+      {c.country && <p className="text-white text-opacity-70">{c.country}</p>}
+    </li>
+  );
+};
 
 const Report = ({ r, use, name }) => {
   const t = useT();
@@ -80,12 +96,17 @@ const Report = ({ r, use, name }) => {
 
       {r?.found && (r.registrar?.website || r.registrar?.abuse_email || r.registrar?.abuse_phone || contacts.length > 0) && (
         <Part title={t('Who to contact', 'Bij wie je terechtkunt')} testid="whois-contacts">
-          {contacts.map((c, i) => <Row key={i} label={t(...(ROLES[c.role] || [c.role, c.role]))}>{[c.organisation, c.name !== c.organisation && c.name, c.email, c.phone, c.country].filter(Boolean).join(', ')}</Row>)}
+          {contacts.length > 0 && <ul className="grid sm:grid-cols-2 gap-3 mb-3" data-testid="whois-people">{contacts.map((c, i) => <Contact key={i} c={c} />)}</ul>}
           <Row label={t('Website of the registrar', 'Website van de registrar')}>{r.registrar.website && <Site url={r.registrar.website} />}</Row>
           <Row label={t('Report abuse', 'Misbruik melden')}>{[r.registrar.abuse_email, r.registrar.abuse_phone].filter(Boolean).join(', ')}</Row>
         </Part>
       )}
-      {r?.found && !r.limited && !contacts.some((c) => c.role === 'registrant') && <Note>{t('The registry does not show the owner. That is normal since the privacy law GDPR.', 'Het register toont de eigenaar niet. Dat is normaal sinds de privacywet AVG.')}</Note>}
+      {r?.found && !r.limited && !contacts.some((c) => c.role === 'registrant' && (c.name || c.organisation)) && (
+        <Note>
+          {t('The registry does not show the owner here. That is normal since the privacy law GDPR.', 'Het register toont de eigenaar hier niet. Dat is normaal sinds de privacywet AVG.')}
+          {r.website && <> {t('Its own website sometimes shows more:', 'Op zijn eigen website staat soms meer:')} <Site url={r.website} /></>}
+        </Note>
+      )}
 
       {(servers.length > 0 || r?.status?.length > 0) && (
         <Part title={t('Settings', 'Instellingen')} testid="whois-settings">

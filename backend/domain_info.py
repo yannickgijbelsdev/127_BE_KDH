@@ -208,7 +208,7 @@ def read_rdap(data: dict) -> dict:
         if 'abuse' in roles:
             registrar.setdefault('abuse_email', card.get('email'))
             registrar.setdefault('abuse_phone', card.get('tel'))
-        for role in ('registrant', 'administrative', 'technical', 'reseller'):
+        for role in ('registrant', 'administrative', 'technical', 'billing', 'reseller'):
             if role in roles:
                 contact = {'role': role, **{k: v for k, v in {
                     'name': card.get('fn'), 'organisation': card.get('org'), 'email': card.get('email'), 'phone': card.get('tel'), 'country': card.get('country'),
@@ -242,9 +242,8 @@ FIELDS = {
     'registrar_id': ('registrar iana id',),
     'abuse_email': ('registrar abuse contact email', 'registrar-email'),
     'abuse_phone': ('registrar abuse contact phone',),
-    'organisation': ('registrant organization', 'registrant organisation'),
-    'registrant': ('registrant', 'registrant name', 'holder', 'org', 'owner'),
-    'country': ('registrant country', 'registrant country/economy', 'org-country'),
+    'registrant': ('registrant',),
+    'country': ('org-country',),
     'reseller': ('reseller',),
 }
 FIELD_OF = {name: field for field, names in FIELDS.items() for name in names}
@@ -255,6 +254,89 @@ FREE = re.compile(
     r'status:\s*(?:available|free)\s*$|domain status:\s*(?:no object found|available|free)\s*$)', re.I | re.M)
 LIMITED = re.compile(r'^\W*(?:-[23]\b|.{0,40}(?:quota exceeded|limit exceeded|too many (?:requests|queries)|excessive quer|query rate|access denied|blacklisted))', re.I | re.M)
 NAMESERVER = re.compile(r'^([a-z0-9_-]+(?:\.[a-z0-9_-]+)+)\.?(?:[\s(\[].*)?$', re.I)
+
+
+CONTACT_FIELDS = {
+    'name': 'name', 'personname': 'name', 'person': 'name', 'contact': 'name',
+    'organisation': 'organisation', 'organization': 'organisation', 'org': 'organisation', 'company': 'organisation',
+    'email': 'email', 'e-mail': 'email', 'phone': 'phone', 'telephone': 'phone', 'country': 'country', 'country/economy': 'country',
+}
+ROLES = (
+    ('onsite', re.compile(r'on-?site\b.*', re.I)),
+    ('registrant', re.compile(r'(?:domain )?(?:registrant|holder|owner|org)(?: contact)?', re.I)),
+    ('administrative', re.compile(r'(?:admin|administrative)(?: contacts?)?|admin-c', re.I)),
+    ('technical', re.compile(r'(?:registrar )?(?:tech|technical)(?: contacts?)?|tech-c', re.I)),
+    ('billing', re.compile(r'billing(?: contacts?)?', re.I)),
+)
+HANDLE = re.compile(r'[A-Z]{2,}\d+-[A-Z]+|[a-z]+\d+-\d{5}')
+
+
+def _role(name: str) -> str | None:
+    name = re.sub(r'\(s\)', '', name).strip()
+    return next((role for role, pattern in ROLES if pattern.fullmatch(name)), None)
+
+
+def _shown(field: str, value: str) -> bool:
+    if _hidden(value) or re.search(r'not shown|not available|not published|please (?:visit|query)', value, re.I):
+        return False
+    return '@' in value if field == 'email' else not HANDLE.fullmatch(value)
+
+
+def read_contacts(text: str) -> list[dict]:
+    """The people and companies a registry names, in the four ways that registries write them."""
+    contacts, handles, wanted = [], {}, []
+    role, block, open_block = None, {}, None
+
+    def add(kind, field, value):
+        nonlocal open_block
+        # The same field again means that the next person starts.
+        if open_block is None or open_block['role'] != kind or field in open_block:
+            open_block = {'role': kind}
+            contacts.append(open_block)
+        open_block[field] = value
+
+    for line in [*text.splitlines(), '']:
+        if line.lstrip().startswith(('%', '#', '>>>', '*')):
+            continue
+        name, colon, value = (part.strip() for part in line.partition(':'))
+        name = name.lower()
+        if not name:
+            # A block of its own that ends with its code: `registrant: ABC123-NICAT` elsewhere points to it.
+            if block.get('nic-hdl'):
+                handles[block['nic-hdl']] = {k: v for k, v in block.items() if k != 'nic-hdl'}
+            block, open_block = {}, None
+            continue
+        if not line[:1].isspace():
+            role, open_block = (_role(name) if not value else None), None
+            if role:
+                continue
+            one = re.fullmatch(r'(registrant|admin|administrative|tech|technical|billing) (.+)', name)
+            if one and value and one[2] in CONTACT_FIELDS:
+                field, kind = CONTACT_FIELDS[one[2]], _role(one[1])
+                if _shown(field, value):
+                    same = next((c for c in contacts if c['role'] == kind and field not in c), None)
+                    if same:
+                        same[field] = value
+                    else:
+                        contacts.append({'role': kind, field: value})
+            elif value and _role(name):
+                wanted.append((_role(name), value))
+            if name == 'nic-hdl':
+                block['nic-hdl'] = value
+            elif name in CONTACT_FIELDS and value and _shown(CONTACT_FIELDS[name], value):
+                block.setdefault(CONTACT_FIELDS[name], value)
+        elif role and colon and name in CONTACT_FIELDS and value:
+            if _shown(CONTACT_FIELDS[name], value):
+                add(role, CONTACT_FIELDS[name], value)
+    for kind, value in wanted:
+        if handles.get(value):
+            contacts.append({'role': kind, **handles[value]})
+        elif _shown('name', value) and not any(c['role'] == kind for c in contacts):
+            contacts.append({'role': kind, 'name': value})
+    order = [role for role, _ in ROLES]
+    # Only a country says something about an owner, but not about the others.
+    unique = [c for i, c in enumerate(contacts) if c not in contacts[:i] and (c['role'] == 'registrant' or set(c) - {'role', 'country'})]
+    return sorted(unique, key=lambda c: (c['role'] != 'registrant', order.index(c['role'])))[:12]
 
 
 def read_whois(text: str) -> dict:
@@ -284,9 +366,6 @@ def read_whois(text: str) -> dict:
                 if heading == 'registrar' and name in ('website', 'web', 'url') and value:
                     found['registrar_url'].append(value)
                     continue
-                if heading == 'registrant' and name in ('name', 'organisation', 'organization') and value:
-                    found['registrant'].append(value)
-                    continue
                 if heading == 'dnssec':
                     found['dnssec'].append(value or name)
                     continue
@@ -310,10 +389,9 @@ def read_whois(text: str) -> dict:
     servers = {m[1].lower() for v in found['nameservers'] if (m := NAMESERVER.match(v))}
     signed = [v.lower() for v in found['dnssec']]
     registrar = {'name': first('registrar'), 'website': first('registrar_url'), 'id': first('registrar_id'), 'abuse_email': first('abuse_email'), 'abuse_phone': first('abuse_phone')}
-    registrant = {'name': first('registrant'), 'organisation': first('organisation'), 'country': first('country')}
-    if registrant['name'] and re.search(r'not shown|visit|not available', registrant['name'], re.I):
-        registrant['name'] = None
-    contacts = [{'role': 'registrant', **{k: v for k, v in registrant.items() if v}}] if any(registrant.values()) else []
+    contacts = read_contacts(text)
+    if first('country') and not any(c['role'] == 'registrant' for c in contacts):
+        contacts.insert(0, {'role': 'registrant', 'country': first('country')})
     if first('reseller'):
         contacts.append({'role': 'reseller', 'name': first('reseller')})
     return {
