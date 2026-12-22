@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Engine from '@cloudflare/speedtest';
-import { ArrowDown, ArrowUp, Activity } from 'lucide-react';
-import { Btn, CopyBtn, Note, Verdict, sub } from '../ui';
+import { Activity, ArrowDown, ArrowUp, ShieldCheck, Smartphone } from 'lucide-react';
+import { Btn, CopyBtn, Verdict, sub } from '../ui';
 import { useLang, useT } from '../../lib/i18n';
 import { MARKS, place, recent, seconds, spell, uses } from '../logic/speed';
 
@@ -190,6 +190,27 @@ const Waits = ({ down, up }) => {
   );
 };
 
+const GoodToKnow = () => {
+  const t = useT();
+  const points = [
+    [Smartphone, t('Use Wi-Fi, not mobile data', 'Test liever op wifi dan op mobiele data'), t('On fast internet, one test uses up to about 500 MB.', 'Op snel internet verbruikt één test tot ongeveer 500 MB.')],
+    [ShieldCheck, t('Cloudflare does the measuring', 'Cloudflare voert de meting uit'), t('This company sees your IP address and keeps the result for its statistics on internet speed.', 'Dat bedrijf ziet je IP-adres en bewaart het resultaat voor zijn statistieken over internetsnelheid.')],
+  ];
+  return (
+    <section className="rounded-xl p-4" style={sub} data-testid="speed-note">
+      <h3 className="text-sm font-semibold text-white mb-3">{t('Good to know before you start', 'Goed om te weten voor je start')}</h3>
+      <ul className="grid sm:grid-cols-2 gap-4">
+        {points.map(([Icon, title, text]) => (
+          <li key={title} className="flex gap-3">
+            <Icon className="flex-none w-5 h-5 mt-0.5" style={{ color: '#ffb224' }} aria-hidden="true" />
+            <span className="text-sm"><strong className="block font-semibold text-white">{title}</strong><span className="text-white text-opacity-70">{text}</span></span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+};
+
 const EMPTY = { downs: [], ups: [] };
 
 const SpeedTest = () => {
@@ -311,7 +332,7 @@ const SpeedTest = () => {
           <p className="mt-2 text-xs text-white text-opacity-70">{t('Test close to your router and further away, and you see what your Wi-Fi costs. This list disappears when you leave the page.', 'Test vlak bij je router en verder weg, dan zie je wat je wifi kost. Deze lijst verdwijnt als je de pagina verlaat.')}</p>
         </section>
       )}
-      <Note>{t('The test sends and receives data with Cloudflare, which sees your IP address and keeps the results for its internet statistics. On a fast line it can use a few hundred MB, so do not run it on a small mobile plan.', 'De test wisselt gegevens uit met Cloudflare. Dat bedrijf ziet je IP-adres en bewaart de resultaten voor zijn internetstatistieken. Op een snelle lijn kan de test een paar honderd MB gebruiken, dus doe hem niet met een klein mobiel abonnement.')}</Note>
+      {(state === 'ready' || state === 'failed') && <GoodToKnow />}
     </div>
   );
 };
