@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Btn, CopyBtn, Input, Labeled, LinkLife, Note, Verdict } from '../ui';
 import { useT } from '../../lib/i18n';
+import { useFinished } from '../../account/finished';
 import { linkWith, readLink } from '../../lib/shareState';
 import { cleanDomain, inspectDomain, tags } from '../logic/domain';
 
@@ -83,6 +84,7 @@ export const DomainCheck = () => {
   const [domain, setDomain] = useState('');
   const [selector, setSelector] = useState('');
   const [state, setState] = useState({ kind: 'idle' });
+  useFinished(state.kind === 'done' && !state.checking && state.r);
 
   const run = useCallback(async (input, sel, keep = false) => {
     const name = cleanDomain(input);

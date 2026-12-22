@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Btn, CopyBtn, Input, Labeled, Note, Stat, Verdict, sub } from '../ui';
 import { useLang, useT } from '../../lib/i18n';
+import { useFinished } from '../../account/finished';
 import { linkWith, readLink } from '../../lib/shareState';
 import { EMPTY, addEvent, grade, parts, readEvents } from '../logic/siteTest';
 
@@ -182,6 +183,7 @@ const SiteTest = () => {
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const [test, setTest] = useState(EMPTY);
+  useFinished(!busy && !test.error && test.result);
   const stop = useRef(null);
   useEffect(() => () => stop.current?.abort(), []);
 

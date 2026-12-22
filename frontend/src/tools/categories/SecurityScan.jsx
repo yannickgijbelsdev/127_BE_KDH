@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Btn, Choice, CopyBtn, Input, Labeled, Note, Verdict, sub } from '../ui';
 import { useLang, useT } from '../../lib/i18n';
+import { useFinished } from '../../account/finished';
 import { EMPTY, addEvent, readEvents } from '../logic/siteTest';
 import { codeOf, hostOf, ownKey } from '../logic/securityScan';
 import { COLORS, Coded, Mark, Progress } from './SiteTest';
@@ -122,6 +123,7 @@ const SecurityScan = () => {
   const [proof, setProof] = useState(null); // { key, code }
   const [busy, setBusy] = useState(false);
   const [scan, setScan] = useState(EMPTY);
+  useFinished(!busy && !scan.error && scan.result);
   const stop = useRef(null);
   useEffect(() => () => stop.current?.abort(), []);
 

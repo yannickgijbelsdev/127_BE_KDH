@@ -377,7 +377,7 @@ const ToolsHome = ({ children }) => {
       </main>
 
       <SiteFooter onSuggest={() => setSuggest(true)} />
-      {needAccount && <NeedAccount what="tool" onGo={() => { keepToolForLater(needAccount); }} onClose={() => setNeedAccount(null)} />}
+      {needAccount && <NeedAccount onGo={() => { keepToolForLater(needAccount); }} onClose={() => setNeedAccount(null)} />}
       <ToolSuggestionModal isOpen={suggest} onClose={() => setSuggest(false)} />
     </div>
   );

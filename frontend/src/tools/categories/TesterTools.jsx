@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Btn, Note, Stat, sub } from '../ui';
 import { useT } from '../../lib/i18n';
+import { useFinished } from '../../account/finished';
 
 /* ================= Keyboard ================= */
 // Keys by position (KeyboardEvent.code), so the test works for every layout. [code, label, width]
@@ -97,6 +98,7 @@ export const RefreshRate = () => {
   const [hz, setHz] = useState(null);
   const [pct, setPct] = useState(0);
   const [run, setRun] = useState(0);
+  useFinished(hz);
   const track = useRef(null);
   useEffect(() => {
     let id; let prev = 0; let x = 0; let shown = false;

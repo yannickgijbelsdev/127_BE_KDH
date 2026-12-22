@@ -98,6 +98,8 @@ export const CopyBtn = ({ text, testid, label }) => {
   };
   return (
     <button
+      type="button"
+      data-copy
       data-testid={testid}
       onClick={copy}
       className="px-3 py-1.5 rounded-full text-xs text-white flex items-center gap-1.5 transition-all"

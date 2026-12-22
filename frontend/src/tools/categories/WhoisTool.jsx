@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ExternalLink } from 'lucide-react';
 import { useLang, useT } from '../../lib/i18n';
+import { useFinished } from '../../account/finished';
 import { linkWith, readLink } from '../../lib/shareState';
 import { getTool, toolHref } from '../registry';
 import { Btn, CopyBtn, Input, Labeled, Note, Stat, Verdict, sub } from '../ui';
@@ -154,6 +155,7 @@ export const WhoisLookup = () => {
   const t = useT();
   const [text, setText] = useState('');
   const [state, setState] = useState({});
+  useFinished(state.report);
   const latest = useRef(0);
 
   const run = useCallback(async (input) => {

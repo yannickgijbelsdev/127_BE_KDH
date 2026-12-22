@@ -42,7 +42,7 @@ Visitors can make an account on 127.be to keep tools and results. Two-step verif
 
 Badges are earned while signed in, by using, sharing and saving tools. The goals and the counting are in `backend/badges.py`, the names and looks in `src/account/Badges.jsx`. The number of badges gives the level shown with the photo (`LEVELS` in `backend/badges.py`, names in `src/account/Level.jsx`). `src/account/Emblem.jsx` draws the medals and shields: a new kind of badge needs an icon and colour there. A new tool counts by itself; end the `testid` of a button that copies a link to share with `-link`.
 
-"Save result" works for every tool without extra code: `src/account/snapshot.js` reads the fields and the answer from the open tool, and fills the fields in again later. Give fields a `testid`, so they are found again. Tools that handle files or secrets are left out in `canSave`.
+There is no button to save a result: `src/account/SavePopup.jsx` offers it once the result is there. A tool with a clear end, such as a test, says so with `useFinished(result)` from `src/account/finished.js`; an unfinished or failed run is then never offered. Every other tool counts as done when somebody copies or downloads the answer, or changes nothing for a few seconds. Saving itself works for every tool without extra code: `src/account/snapshot.js` reads the fields and the answer from the open tool, and fills the fields in again later. Give fields a `testid`, so they are found again. Tools that handle files or secrets are left out in `canSave`.
 
 ## 127 Autosoft
 
