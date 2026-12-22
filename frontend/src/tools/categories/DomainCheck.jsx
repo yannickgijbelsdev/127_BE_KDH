@@ -6,7 +6,33 @@ import { cleanDomain, inspectDomain, tags } from '../logic/domain';
 
 const Record = ({ children }) => <p className="font-mono text-xs text-[#cfe1ff] break-all">{children}</p>;
 
-const Report = ({ r }) => {
+/** Large mail providers want DKIM, so not finding it is never shown as harmless. */
+const Dkim = ({ r, selector, setSelector, onRetry, checking }) => {
+  const t = useT();
+  if (r.dkimState === 'found') return <Verdict state="ok" title={t('DKIM is set', 'DKIM is ingesteld')} testid="dom-dkim"><p>{t('Selector', 'Selector')}: {r.dkim.join(', ')}</p></Verdict>;
+  if (r.dkimState === 'no-mail') return <Verdict state="info" title={t('No DKIM found', 'Geen DKIM gevonden')} testid="dom-dkim"><p>{t('This domain does not seem to be used for mail. If it does send mail, DKIM has to be set up.', 'Dit domein lijkt niet voor mail te dienen. Verstuurt het toch mail, dan moet DKIM ingesteld zijn.')}</p></Verdict>;
+  const missing = r.dkimState === 'missing';
+  return (
+    <Verdict state={missing ? 'bad' : 'warn'} title={missing ? t('DKIM is missing', 'DKIM ontbreekt') : t('DKIM not found, check this', 'DKIM niet gevonden, kijk dit na')} testid="dom-dkim">
+      <p>{t('A domain that sends mail needs DKIM. Without it, many mail providers refuse your mail or put it in spam.', 'Een domein dat mail verstuurt, heeft DKIM nodig. Zonder DKIM weigeren veel mailproviders je mail of zetten ze die bij spam.')}</p>
+      {missing
+        ? <p>{t('Turn on DKIM at your mail provider and add the record you get there to your DNS.', 'Zet DKIM aan bij je mailprovider en voeg het record dat je daar krijgt toe aan je DNS.')}</p>
+        : (
+          <>
+            <p>{r.tried
+              ? t(`There is no DKIM under the selector ${r.tried} either. Check the name at your mail provider, or turn on DKIM there.`, `Ook onder de selector ${r.tried} staat geen DKIM. Kijk de naam na bij je mailprovider, of zet DKIM daar aan.`)
+              : t('We tried the best known names. Your provider may use another name, the selector. Fill it in to be sure. No selector? Then turn on DKIM at your mail provider.', 'We probeerden de bekendste namen. Misschien gebruikt je provider een andere naam, de selector. Vul die in om zeker te zijn. Heb je geen selector? Zet DKIM dan aan bij je mailprovider.')}</p>
+            <form className="flex flex-col sm:flex-row sm:items-end gap-3 pt-2" onSubmit={(e) => { e.preventDefault(); onRetry(); }}>
+              <div className="flex-1 min-w-0"><Labeled label={t('Your DKIM selector', 'Je DKIM-selector')}><Input value={selector} onChange={setSelector} testid="dom-selector" /></Labeled></div>
+              <Btn type="submit" disabled={checking || !selector.trim()} testid="dom-selector-run">{checking ? t('Checking…', 'Bezig met controleren…') : t('Check selector', 'Controleer selector')}</Btn>
+            </form>
+          </>
+        )}
+    </Verdict>
+  );
+};
+
+const Report = ({ r, ...retry }) => {
   const t = useT();
   const { spf, dmarc } = r;
   const policy = dmarc.records.length === 1 ? (tags(dmarc.records[0]).p || '').toLowerCase() : '';
@@ -44,9 +70,7 @@ const Report = ({ r }) => {
         </Verdict>
       )}
 
-      {r.dkim.length > 0
-        ? <Verdict state="ok" title={t('DKIM found', 'DKIM gevonden')} testid="dom-dkim"><p>{t('Selector', 'Selector')}: {r.dkim.join(', ')}</p></Verdict>
-        : <Verdict state="info" title={t('No DKIM found under the usual names', 'Geen DKIM gevonden onder de gebruikelijke namen')} testid="dom-dkim"><p>{t('That does not mean it is missing: DKIM sits under a name your mail provider picks. Fill in that name (the selector) below and check again.', 'Dat wil niet zeggen dat het ontbreekt: DKIM staat onder een naam die je mailprovider kiest. Vul die naam (de selector) hieronder in en controleer opnieuw.')}</p></Verdict>}
+      <Dkim r={r} {...retry} />
 
       <Verdict state={r.signed ? 'ok' : 'info'} title={r.signed ? t('DNSSEC is on', 'DNSSEC staat aan') : t('DNSSEC is off', 'DNSSEC staat uit')} testid="dom-dnssec">{!r.signed && <p>{t('DNSSEC protects against forged DNS answers. You turn it on where the domain is registered.', 'DNSSEC beschermt tegen vervalste DNS-antwoorden. Je zet het aan waar het domein geregistreerd is.')}</p>}</Verdict>
       <Verdict state="info" title={t('Addresses and name servers', 'Adressen en nameservers')} testid="dom-ns">{[...r.ips, ...r.ns].map((x) => <Record key={x}>{x}</Record>)}</Verdict>
@@ -60,13 +84,14 @@ export const DomainCheck = () => {
   const [selector, setSelector] = useState('');
   const [state, setState] = useState({ kind: 'idle' });
 
-  const run = useCallback(async (input, sel) => {
+  const run = useCallback(async (input, sel, keep = false) => {
     const name = cleanDomain(input);
     if (!name) { setState({ kind: 'bad' }); return; }
-    setState({ kind: 'busy' });
+    // Trying a selector leaves the report in place, so the page does not jump.
+    setState((old) => (keep ? { ...old, checking: true } : { kind: 'busy' }));
     try {
       const r = await inspectDomain(name, sel);
-      setState(r ? { kind: 'done', r: { ...r, domain: name } } : { kind: 'none', name });
+      setState(r ? { kind: 'done', r: { ...r, domain: name, tried: sel } } : { kind: 'none', name });
       window.history.replaceState(null, '', linkWith('check', name));
     } catch { setState({ kind: 'error' }); }
   }, []);
@@ -78,9 +103,8 @@ export const DomainCheck = () => {
 
   return (
     <div className="space-y-5">
-      <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); run(domain, selector); }}>
+      <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); setSelector(''); run(domain, ''); }}>
         <Labeled label={t('Domain, website or e-mail address', 'Domein, website of e-mailadres')}><Input value={domain} onChange={setDomain} placeholder="koodh.com" testid="dom-input" /></Labeled>
-        {state.kind === 'done' && state.r.dkim.length === 0 && <Labeled label={t('DKIM selector (optional)', 'DKIM-selector (mag leeg)')}><Input value={selector} onChange={setSelector} testid="dom-selector" /></Labeled>}
         <Btn type="submit" disabled={state.kind === 'busy' || !domain.trim()} testid="dom-run">{state.kind === 'busy' ? t('Checking…', 'Bezig met controleren…') : t('Check this domain', 'Controleer dit domein')}</Btn>
       </form>
       <div aria-live="polite" className="space-y-4">
@@ -94,7 +118,7 @@ export const DomainCheck = () => {
               <CopyBtn text={linkWith('check', state.r.domain)} label={t('Copy a link to this check', 'Kopieer een link naar deze controle')} testid="dom-link" />
             </div>
             <LinkLife />
-            <Report r={state.r} />
+            <Report r={state.r} selector={selector} setSelector={setSelector} checking={!!state.checking} onRetry={() => run(state.r.domain, selector.trim(), true)} />
           </>
         )}
       </div>

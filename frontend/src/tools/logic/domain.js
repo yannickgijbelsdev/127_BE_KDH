@@ -64,18 +64,21 @@ export const inspectDomain = async (domain, selector = '', query = dns, https = 
   const [a, aaaa, ns, mx, txt] = await Promise.all(['A', 'AAAA', 'NS', 'MX', 'TXT'].map((t) => query(domain, t)));
   if (a.status === 3) return null;
   const selectors = [...new Set([selector.trim(), ...DKIM_SELECTORS].filter(Boolean))];
-  const [dmarc, dkim, secure] = await Promise.all([
+  const [dmarc, dkim, under, secure] = await Promise.all([
     findDmarc(domain, query),
     Promise.all(selectors.map(async (s) => {
       const r = await query(`${s}._domainkey.${domain}`, 'TXT').catch(() => ({ data: [] }));
       return r.data.some((x) => tags(x).p) ? s : null;
     })),
+    // "No such name" for _domainkey means that there is no DKIM under any selector at all.
+    query(`_domainkey.${domain}`, 'TXT').catch(() => ({ status: null })),
     a.data.length || aaaa.data.length ? https(domain) : null,
   ]);
   const spf = txt.data.filter(isSpf);
   const mailServers = mx.data
     .map((r) => r.split(/\s+/)).map(([p, h]) => ({ prio: Number(p), host: (h || '').replace(/\.$/, '') }))
     .sort((x, y) => x.prio - y.prio);
+  const receives = mailServers.some((m) => m.host);
   return {
     ips: [...a.data, ...aaaa.data],
     ns: ns.data.map((n) => n.replace(/\.$/, '')).sort(),
@@ -86,6 +89,7 @@ export const inspectDomain = async (domain, selector = '', query = dns, https = 
     lookups: spf.length === 1 ? await spfLookups(spf[0], query).catch(() => null) : null,
     dmarc,
     dkim: dkim.filter(Boolean),
+    dkimState: dkim.some(Boolean) ? 'found' : !receives && spf.every((s) => /^v=spf1\s+-all\s*$/i.test(s)) ? 'no-mail' : under.status === 3 ? 'missing' : 'unknown',
     https: secure,
   };
 };

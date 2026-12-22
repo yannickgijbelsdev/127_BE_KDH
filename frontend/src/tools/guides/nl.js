@@ -171,9 +171,9 @@ export const NL = {
     title: 'SPF, DKIM en DMARC controleren van je domein',
     how: ['Typ je domein, je website of je e-mailadres.', 'Lees per onderdeel of het goed staat en wat je kan doen als het niet zo is.', 'Kopieer de link en stuur hem naar je IT’er of hostingbedrijf. Die ziet dezelfde controle.'],
     faq: [
-      ['Waarom komt mijn mail in spam terecht?', 'Vaak ontbreekt SPF, DKIM of DMARC, of kloppen ze niet. Grote mailproviders zoals Gmail vragen erom. Andere oorzaken, zoals een slechte reputatie van de verzendende server, zie je hier niet.'],
+      ['Waarom komt mijn mail in spam terecht?', 'Vaak ontbreekt SPF, DKIM of DMARC, of kloppen ze niet. Grote mailproviders zoals Gmail en Outlook eisen ze van wie veel mail verstuurt, en weigeren mail die niet in orde is. Andere oorzaken, zoals een slechte reputatie van de verzendende server, zie je hier niet.'],
       ['Wat doen SPF, DKIM en DMARC?', 'SPF zegt welke servers voor je domein mogen mailen. DKIM zet een handtekening op elke mail. DMARC zegt wat een ontvanger moet doen als die twee niet kloppen.'],
-      ['Er staat dat er geen DKIM is gevonden. Is dat erg?', 'Niet per se. DKIM staat onder een naam die je mailprovider kiest, en die kan niemand opvragen. We proberen de bekendste namen. Ken je de selector, vul hem dan in.'],
+      ['Er staat dat er geen DKIM is gevonden. Is dat erg?', 'Ja, als je met dit domein mail verstuurt. Zonder DKIM weigeren veel mailproviders je mail of komt die bij spam terecht. Staat er "DKIM ontbreekt", zet het dan aan bij je mailprovider. Staat er "DKIM niet gevonden", dan kan het onder een naam staan die wij niet kennen. Vul die naam, de selector, in om zeker te zijn. Je vindt hem bij de DKIM-instellingen van je mailprovider.'],
     ],
   },
   'json-formatter': {

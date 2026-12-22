@@ -108,6 +108,13 @@ test('domain names and records', async () => {
   assert.deepEqual(r.mx, [{ prio: 10, host: 'mail.x.be' }]);
   assert.equal(r.dmarc.records.length, 1);
   assert.equal((await inspectDomain('sub.x.be', '', query, async () => true)).dmarc.at, 'x.be');
+  const without = (status, spf) => async (n, t) => (n.includes('_domainkey') ? { status, data: [] } : n === 'x.be' && t === 'TXT' && spf ? { status: 0, data: [spf] } : spf ? { status: 0, data: [] } : query(n, t));
+  const dkimState = async (q) => (await inspectDomain('x.be', '', q, async () => true)).dkimState;
+  assert.equal(r.dkimState, 'found');
+  assert.equal(await dkimState(without(3)), 'missing');
+  assert.equal(await dkimState(without(0)), 'unknown');
+  assert.equal(await dkimState(without(3, 'v=spf1 -all')), 'no-mail');
+  assert.equal(await dkimState(without(3, 'v=spf1 include:y.be -all')), 'missing');
   assert.equal(await inspectDomain('x.be', '', async () => ({ status: 3, data: [] })), null);
 });
 
