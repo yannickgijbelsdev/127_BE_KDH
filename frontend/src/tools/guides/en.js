@@ -171,9 +171,9 @@ export const EN = {
     title: 'SPF, DKIM and DMARC checker for your domain',
     how: ['Type your domain, website or e-mail address.', 'Read for each part whether it is right and what to do if it is not.', 'Copy the link and send it to your IT person or hosting company. They see the same check.'],
     faq: [
-      ['Why does my mail end up in spam?', 'Often SPF, DKIM or DMARC is missing or wrong. Large mail providers such as Gmail ask for them. Other causes, such as a bad reputation of the sending server, are not visible here.'],
+      ['Why does my mail end up in spam?', 'Often SPF, DKIM or DMARC is missing or wrong. Large mail providers such as Gmail and Outlook require them from anyone who sends a lot of mail, and refuse mail that does not comply. Other causes, such as a bad reputation of the sending server, are not visible here.'],
       ['What do SPF, DKIM and DMARC do?', 'SPF says which servers may send mail for your domain. DKIM puts a signature on every mail. DMARC tells a receiver what to do when those two do not match.'],
-      ['It says no DKIM was found. Is that bad?', 'Not necessarily. DKIM sits under a name your mail provider picks, and there is no way to ask for that name. We try the best known ones. If you know the selector, fill it in.'],
+      ['It says no DKIM was found. Is that bad?', 'Yes, if you send mail from this domain. Without DKIM, many mail providers refuse your mail or put it in spam. If it says "DKIM is missing", turn it on at your mail provider. If it says "DKIM not found", it may sit under a name we do not know. Fill in that name, the selector, to be sure. You find it in the DKIM settings of your mail provider.'],
     ],
   },
   'json-formatter': {
