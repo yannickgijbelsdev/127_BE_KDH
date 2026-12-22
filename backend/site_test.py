@@ -23,8 +23,11 @@ from html.parser import HTMLParser
 from urllib.parse import quote, urljoin, urlsplit, urlunsplit
 from urllib.robotparser import RobotFileParser
 
+import dns.exception
+import dns.resolver
+
 import domain_info
-from site_test_texts import CATEGORIES, CHECKS, ERRORS, KINDS, METRICS, SCRIPTED, STEPS, amount, size, spoken
+from site_test_texts import CATEGORIES, CHECKS, ELSEWHERE, ERRORS, KINDS, METRICS, SCRIPTED, STEPS, amount, size, spoken
 
 USER_AGENT = 'Mozilla/5.0 (compatible; 127-website-test/1.0; +https://127.be/tools/website-test/)'
 TIMEOUT = 10            # seconds without a sign of life from the website
@@ -52,6 +55,16 @@ class Failed(Exception):
 def is_public(address: str) -> bool:
     ip = ipaddress.ip_address(address)
     return ip.is_global and not ip.is_multicast
+
+
+def public_addresses(host: str) -> list:
+    """What the rest of the internet gets to hear. Our own network gives websites on our servers a private address."""
+    resolver = dns.resolver.Resolver(configure=False)
+    resolver.nameservers = ['1.1.1.1', '8.8.8.8']
+    try:
+        return [record.address for record in resolver.resolve(host, 'A', lifetime=5)]
+    except dns.exception.DNSException:
+        return []
 
 
 def start_url(text: str) -> tuple:
@@ -114,6 +127,8 @@ class Session:
             except (OSError, UnicodeError) as error:
                 raise Failed('dns', host) from error
             ips = [entry[4][0] for entry in found]
+            if not all(is_public(ip) for ip in ips):
+                ips = public_addresses(host)
             # One private address among them is enough to refuse.
             if not ips or not all(is_public(ip) for ip in ips):
                 raise Failed('private', host)
@@ -762,8 +777,14 @@ class Test:
             } for f in sorted(files, key=lambda f: f['start'])],
             'left_out': left_out + missed,
             # Such a page is nearly empty until its scripts run, and we do not run them.
-            'note': self.say(SCRIPTED) if page.words < 40 and 'script' in page.files.values() else None,
+            'note': self.note(main, page),
         }
+
+    def note(self, main, page):
+        asked, landed = urlsplit(self.url).hostname, urlsplit(main.url).hostname
+        if asked.split('.')[-2:] != landed.split('.')[-2:]:
+            return spoken(self.say(ELSEWHERE), {'asked': asked, 'landed': landed}, self.lang)
+        return self.say(SCRIPTED) if page.words < 40 and 'script' in page.files.values() else None
 
     def error(self, code, detail=''):
         return {'type': 'error', 'code': code, 'text': spoken(self.say(ERRORS.get(code, ERRORS['unreachable'])), {'detail': detail}, self.lang)}

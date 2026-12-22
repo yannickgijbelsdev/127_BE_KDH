@@ -77,6 +77,7 @@ def site(monkeypatch):
         return sock
     monkeypatch.setattr(s.socket, 'create_connection', connect)
     monkeypatch.setattr(s.socket, 'getaddrinfo', lambda host, *_, **__: [(socket.AF_INET, socket.SOCK_STREAM, 0, '', ('10.0.0.5' if host.startswith('private') else '93.184.216.34', 0))])
+    monkeypatch.setattr(s, 'public_addresses', lambda host: ['93.184.216.34'] if host == 'private-here.example.com' else ['10.0.0.5'] if host == 'private-everywhere.example.com' else [])
     Site.asked.clear()
     yield server
     server.shutdown()
@@ -110,6 +111,11 @@ def test_whole_test(site):
     costs = [i['cost'] for i in result['improve']]
     assert costs == sorted(costs, reverse=True)
     assert abs(100 - result['score'] - sum(costs)) < 3
+
+
+def test_website_on_our_own_network(site):
+    assert run('http://private-here.example.com')[-1]['type'] == 'result'
+    assert run('http://private-everywhere.example.com')[-1]['code'] == 'private'
 
 
 def test_dutch(site):

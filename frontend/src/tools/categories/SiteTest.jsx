@@ -50,7 +50,7 @@ const Progress = ({ steps, files, checks, total }) => {
                 <>
                   <div className="mt-2 h-2" style={{ background: 'rgba(255,255,255,.1)' }}><div className="h-full" style={{ width: `${(files.length / total) * 100}%`, background: COLORS.warn }} /></div>
                   <ul className="mt-2 text-xs text-white text-opacity-80">
-                    {files.slice(-4).reverse().map((f, n) => <li key={files.length - n} className="flex justify-between gap-3 py-0.5"><span className="truncate">{f.kind}: {f.name}</span><span className="flex-none">{f.size}, {f.ms} ms</span></li>)}
+                    {files.slice(-4).reverse().map((f, n) => <li key={files.length - n} className="flex justify-between gap-3 py-0.5"><span className="truncate">{f.kind}: {f.name}</span><span className="flex-none">{f.status && f.status < 400 ? f.size : t('error', 'fout')}, {f.ms} ms</span></li>)}
                   </ul>
                 </>
               )}
@@ -145,7 +145,7 @@ const Report = ({ r }) => {
         </dl>
       </div>
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">{r.metrics.map((m) => <Stat key={m.id} big label={m.label} value={m.value} testid={`site-${m.id}`} />)}</div>
-      {r.note && <Verdict state="info" title={t('We see only part of this website', 'We zien maar een deel van deze website')}><p>{r.note}</p></Verdict>}
+      {r.note && <Verdict state="info" title={t('Good to know', 'Goed om te weten')}><p>{r.note}</p></Verdict>}
       <Improvements list={r.improve} />
       <section>
         <h3 className="text-lg font-semibold text-white mb-3">{t('Everything we tested', 'Alles wat we getest hebben')}</h3>
