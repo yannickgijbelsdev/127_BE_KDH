@@ -18,6 +18,9 @@ GOALS = {
     "days": (3, 14, 60),
     "saved": (1, 10, 50),      # saved results
 }
+# How many earned badges make someone newbie, beginner, skilled, expert and master. Names are in frontend/src/account/Level.jsx.
+# Earned badges stay, so nobody drops a level.
+LEVELS = (0, 1, 4, 8, 13)
 MAX_TOOLS = 300
 
 # Clicking on and on in the same tool is one use. Sharing a tool counts once a day.
@@ -28,6 +31,13 @@ all_limiter = Limiter(120, 3600)  # everything one account does together
 
 def today() -> str:
     return datetime.now(timezone.utc).date().isoformat()
+
+
+def level(account: dict) -> dict:
+    """Shown with the profile photo. next: how many badges the next level takes, None at the top."""
+    have = len(account.get("badges", {}))
+    at = sum(have >= goal for goal in LEVELS) - 1
+    return {"level": at, "badges": have, "next": LEVELS[at + 1] if at + 1 < len(LEVELS) else None}
 
 
 async def add(db, account: dict, tool: str, what: str) -> bool:
@@ -78,11 +88,19 @@ async def award(db, email: str) -> list:
     return new
 
 
+async def news(db, email: str) -> dict:
+    """What a page needs to know after something was counted: new badges, and the level they lead to."""
+    new = await award(db, email)
+    return {"new_badges": new, "level": level(await db.accounts.find_one({"_id": email}) or {})}
+
+
 async def overview(db, account: dict) -> dict:
     values, earned = await measure(db, account), account.get("badges", {})
     uses, shares = account.get("uses", {}), account.get("shares", {})
     most = sorted(uses, key=lambda tool: (-uses[tool], tool))[:5]
     return {
+        "level": level(account),
+        "levels": LEVELS,
         "badges": [{"kind": kind, "value": values[kind], "goals": goals, "earned": [earned.get(f"{kind}-{n}") for n in (1, 2, 3)]}
                    for kind, goals in GOALS.items()],
         "most_used": [{"tool": tool, "uses": uses[tool], "shares": shares.get(tool, 0)} for tool in most],

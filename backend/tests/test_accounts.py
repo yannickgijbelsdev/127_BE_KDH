@@ -307,7 +307,7 @@ RESULT = {
 def test_results(client, ann, clock):
     saved = client.post(f"{PATH}/results", json=RESULT).json()
     assert saved["preview"] == "Bedrag: 100 · € 121,00"
-    assert saved.pop("new_badges") == ["saved-1"]
+    assert saved.pop("new_badges") == ["saved-1"] and saved.pop("level")["level"] == 1
     assert client.get(f"{PATH}/results").json()["results"] == [saved]
     client.put(f"{PATH}/results/{saved['id']}", json={"title": "Factuur"})
     one = client.get(f"{PATH}/results/{saved['id']}").json()
@@ -372,6 +372,18 @@ def test_badges_for_sharing_and_days(client, ann, monkeypatch):
         monkeypatch.setattr(badges, "today", lambda: day)
         last = act(client, f"tool-{n}").json()["new_badges"]
     assert last == ["days-1"] and badge(client, "days")["value"] == 3
+
+
+def test_level_from_badges(client, ann):
+    me = lambda: client.get(f"{PATH}/me").json()["account"]["level"]  # noqa: E731
+    assert me() == {"level": 0, "badges": 0, "next": 1}
+    assert act(client, "timer", "shared").json()["level"] == me() == {"level": 1, "badges": 1, "next": 4}
+    assert client.get(f"{PATH}/badges").json()["level"] == me()
+
+
+@pytest.mark.parametrize("have, level, following", [(0, 0, 1), (3, 1, 4), (4, 2, 8), (7, 2, 8), (8, 3, 13), (12, 3, 13), (13, 4, None), (18, 4, None)])
+def test_level_limits(have, level, following):
+    assert badges.level({"badges": {str(n): "" for n in range(have)}}) == {"level": level, "badges": have, "next": following}
 
 
 def test_badges_stay_and_are_private(client, ann, clock):

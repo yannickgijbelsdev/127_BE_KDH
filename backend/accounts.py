@@ -297,6 +297,7 @@ def make_router(get_db) -> APIRouter:
             "last_name": account.get("last_name"),
             "username": account.get("username"),
             "photo": account.get("photo_version"),
+            "level": badges.level(account),
             "favorites": account["favorites"],
             "recovery_codes_left": len(account["recovery"]),
             "created_at": account["created_at"],
@@ -615,7 +616,7 @@ def make_router(get_db) -> APIRouter:
     async def add_activity(body: Activity, account: dict = Depends(current)):
         """Someone who is signed in used or shared a tool. Says only which tool, never what was done with it."""
         counted = await badges.add(get_db(), account, body.tool, body.what)
-        return {"new_badges": await badges.award(get_db(), account["_id"]) if counted else []}
+        return await badges.news(get_db(), account["_id"]) if counted else {"new_badges": []}
 
     @router.get("/badges")
     async def list_badges(account: dict = Depends(current)):
@@ -640,7 +641,7 @@ def make_router(get_db) -> APIRouter:
             raise HTTPException(status_code=409, detail="full")
         doc = {"_id": str(uuid.uuid4()), "account": account["id"], "size": size, "created_at": now().isoformat(), "preview": preview_of(body.blocks), **body.model_dump()}
         await get_db().account_results.insert_one(doc)
-        return {**result_out(doc), "new_badges": await badges.award(get_db(), account["_id"])}
+        return {**result_out(doc), **await badges.news(get_db(), account["_id"])}
 
     @router.get("/results/{result}")
     async def get_result(result: str, account: dict = Depends(current)):

@@ -71,8 +71,13 @@ export const takeOpenAgain = take('k_open_again');
 // Badges. Only for who is signed in, and only which tool it was, never what was done with it.
 const badgeListeners = new Set();
 export const onNewBadges = (l) => { badgeListeners.add(l); return () => { badgeListeners.delete(l); }; };
-export const tellNewBadges = (ids) => { if (ids?.length) badgeListeners.forEach((l) => l(ids)); };
+/** news: new_badges and level, as the server gives them after something was counted. */
+export const tellNewBadges = ({ new_badges: ids = [], level }) => {
+  const up = level && account?.level && level.level > account.level.level;
+  if (level) changeAccount({ level });
+  if (ids.length) badgeListeners.forEach((l) => l(up ? [...ids, `level-${level.level}`] : ids));
+};
 /** what: "used" or "shared". A badge is never worth an error message, so a failure stays quiet. */
 export const countActivity = (tool, what) => {
-  if (getAccount()) api('POST', '/activity', { tool, what }).then((r) => tellNewBadges(r.new_badges), () => {});
+  if (getAccount()) api('POST', '/activity', { tool, what }).then(tellNewBadges, () => {});
 };
