@@ -204,6 +204,7 @@ def test_only_koodh_may_use_it_from_elsewhere():
     def ask(origin, path='/api/site-test'):
         return client.options(path, headers={'Origin': origin, 'Access-Control-Request-Method': 'POST', 'Access-Control-Request-Headers': 'content-type'}).headers.get('access-control-allow-origin')
     assert ask('https://koodh.com') == 'https://koodh.com'
-    assert ask('https://example.com') is None
+    assert ask('https://koodh.com', '/api/security-scan') == 'https://koodh.com'
+    assert ask('https://example.com') is None and ask('https://example.com', '/api/security-scan') is None
     assert ask('https://koodh.com', '/api/domain') is None
     assert client.post('/api/site-test', json={'url': ''}, headers={'Origin': 'https://koodh.com'}).headers['access-control-allow-origin'] == 'https://koodh.com'

@@ -930,14 +930,14 @@ app.add_middleware(
 
 
 class KoodhMayTestSites:
-    """The page koodh.com/website-test uses the website test from the browser. It may use nothing else."""
+    """koodh.com uses the website test and the security scan from the browser. It may use nothing else."""
 
     def __init__(self, app):
         self.app = app
         self.shared = CORSMiddleware(app, allow_origins=["https://koodh.com"], allow_methods=["POST"], allow_headers=["content-type"])
 
     async def __call__(self, scope, receive, send):
-        shared = scope["type"] == "http" and scope["path"] == "/api/site-test"
+        shared = scope["type"] == "http" and scope["path"] in ("/api/site-test", "/api/security-scan")
         await (self.shared if shared else self.app)(scope, receive, send)
 
 
