@@ -85,9 +85,9 @@
 .k-menu-foot { margin-top: 22px; padding-top: 16px; border-top: 1px solid rgba(247, 249, 253, .1); font-size: 14px; font-weight: 600; }
 .k-menu-foot a { color: var(--paper); text-decoration: none; }
 .k-menu-foot a:hover { color: var(--slash); }
-@media (max-width: 1380px) { .k-nav > a.k-quick:nth-of-type(n+5) { display: none; } }
-@media (max-width: 1290px) { .k-nav > a.k-quick:nth-of-type(n+3) { display: none; } }
-@media (max-width: 980px) { .k-nav > a.k-quick { display: none; } }
+@media (max-width: 1460px) { .k-nav > a.k-quick:nth-of-type(n+5) { display: none; } }
+@media (max-width: 1330px) { .k-nav > a.k-quick:nth-of-type(n+3) { display: none; } }
+@media (max-width: 1000px) { .k-nav > a.k-quick { display: none; } }
 @media (max-width: 720px) {
   .k-hdr { inset: 18px 14px auto; --h: 56px; --gap: 5px; }
   .k-nav { gap: 14px; }
@@ -230,7 +230,7 @@
 @media (max-width: 480px) { .k-long { display: none; } .k-short { display: inline; } .k-lang .k-ico { display: none; } }
 /* On a phone the switch takes the place of the suggest button, which is in the footer too. */
 @media (max-width: 430px) { .k-hdr .k-hdr-btn { display: none; } .k-lang a { min-width: 40px; } }
-@media (max-width: 345px) { .k-hdr:not(.k-lhdr) .k-nav-tools { display: none; } }
+@media (max-width: 358px) { .k-hdr:not(.k-lhdr) .k-nav-tools { display: none; } }
 .k-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; }
 .k-share { border: 0; font-family: inherit; cursor: pointer; padding: 8px 16px 8px 14px; }
 .k-guide { padding-top: clamp(44px, 6vw, 80px); }
@@ -267,16 +267,16 @@
 .k-nav > a.k-nav-learn:focus-visible { outline-color: var(--ink); outline-offset: -5px; }
 @media (max-width: 720px) { .k-nav > a.k-nav-learn { height: 36px; padding: 0 18px; } }
 /* Room for that button: the suggest button is in the footer too, and on a phone the switch shows only the other language. */
-@media (max-width: 660px) { .k-hdr:not(.k-lhdr) .k-hdr-btn { display: none; } }
+@media (max-width: 850px) { .k-hdr:not(.k-lhdr) .k-hdr-btn { display: none; } }
 @media (max-width: 560px) { .k-hdr:not(.k-lhdr) .k-lang .k-ico { display: none; } }
-@media (max-width: 460px) {
+@media (max-width: 470px) {
   .k-hdr:not(.k-lhdr) .k-lang a[aria-current] { display: none; }
   .k-hdr:not(.k-lhdr) .k-hdr-right { gap: 8px; }
   .k-hdr:not(.k-lhdr) .k-nav { gap: 10px; }
   .k-hdr:not(.k-lhdr) .k-nav-tools .k-ico { display: none; }
   .k-nav > a.k-nav-learn { padding: 0 15px; }
 }
-@media (max-width: 385px) {
+@media (max-width: 395px) {
   .k-hdr:not(.k-lhdr) .k-lang { padding: 0; border-color: transparent; }
   .k-hdr:not(.k-lhdr) .k-logo .k-mark { height: 24px; }
   .k-hdr:not(.k-lhdr) .k-hdr-left { padding-inline: calc(var(--cut) - 6px) calc(var(--cut) + 4px); }
@@ -308,14 +308,14 @@
 .k-lmenu-top .k-search input:focus { box-shadow: 0 0 0 3px var(--amber); }
 .k-lmenu-top .k-lang, .k-lmenu-tools { display: none; }
 .k-lmenu-tools { align-items: center; gap: 8px; min-height: 44px; color: var(--ink); font-size: 14px; font-weight: 600; text-decoration: none; }
-@media (max-width: 720px) { .k-lhdr .k-hdr-btn { display: none; } .k-lmenu-tools { display: inline-flex; margin-right: auto; } }
-@media (max-width: 560px) {
+@media (max-width: 860px) { .k-lhdr .k-hdr-btn { display: none; } .k-lmenu-tools { display: inline-flex; margin-right: auto; } }
+@media (max-width: 580px) {
   .k-lhdr .k-hdr-right .k-lang { display: none; }
   .k-lmenu-top .k-lang { display: flex; }
   .k-lhdr .k-nav { display: flex; }
   .k-lhdr .k-logo .k-mark { height: 21px; }
 }
-@media (max-width: 370px) {
+@media (max-width: 380px) {
   .k-lhdr .k-logo .k-mark { height: 17px; }
   .k-lhdr .k-nav-tools .k-ico { display: none; }
 }
@@ -398,3 +398,23 @@
 .k-lesson-side .k-lesson-need li { position: relative; padding-left: 20px; }
 .k-lesson-need li::before { content: ""; position: absolute; left: 0; top: 5px; width: 8px; height: 12px; background: var(--slash); clip-path: polygon(65.5% 0, 100% 0, 34.5% 100%, 0 100%); }
 @media (max-width: 940px) { .k-lesson { grid-template-columns: minmax(0, 1fr); } .k-lesson-side { position: static; } }
+
+/* Signed in, the photo in the header carries the name of the level. On a phone that takes the place of the language switch, which moves into the menu. */
+.k-menu > .k-lang { display: none; width: fit-content; margin-bottom: 18px; }
+@media (max-width: 720px) { .k-hdr:has(.k-level) .k-hdr-right { padding-right: calc(var(--cut) + 1px); } }
+@media (max-width: 515px) {
+  .k-hdr:not(.k-lhdr):has(.k-level) .k-hdr-right .k-lang { display: none; }
+  .k-hdr:not(.k-lhdr):has(.k-level) .k-menu > .k-lang { display: flex; }
+  .k-hdr:not(.k-lhdr):has(.k-level) .k-menu > .k-lang a[aria-current] { display: grid; }
+  .k-hdr:not(.k-lhdr):has(.k-level) .k-nav-tools { display: inline-flex; }
+}
+@media (max-width: 440px) {
+  .k-lhdr:has(.k-level) .k-logo .k-mark { height: 17px; }
+  .k-lhdr:has(.k-level) .k-nav-tools .k-ico { display: none; }
+}
+@media (max-width: 380px) {
+  .k-lhdr .k-hdr-left { padding-inline: calc(var(--cut) - 6px) calc(var(--cut) + 4px); }
+  .k-lhdr .k-hdr-right { gap: 8px; padding-inline: calc(var(--cut) + 2px) calc(var(--cut) - 4px); }
+}
+/* No room for the name on the narrowest phones; the ring still shows the level */
+@media (max-width: 350px) { .k-acc-btn .k-level { display: none; } }
