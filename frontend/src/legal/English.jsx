@@ -94,6 +94,7 @@ export const Privacy = () => (
         <li><strong>DNS Lookup</strong> sends the domain you look up to Cloudflare's public DNS service (cloudflare-dns.com).</li>
         <li><strong>Domain &amp; E-mail Check</strong> sends the domain you check to the same Cloudflare service, and your browser contacts the website on that domain to test its certificate.</li>
         <li><strong>Website Test</strong> sends the address you fill in to our server, which fetches the page and its files. The website sees a visit from our server, not your IP address. We do not keep the address or the result.</li>
+        <li><strong>Website Security Scan</strong> sends the address to our server, which visits the website. For a full scan your browser also sends a key it made up itself. Your browser remembers that key once you choose the full scan, so your code keeps working. We do not keep the address, the key or the result.</li>
         <li><strong>WHOIS Lookup</strong> sends the domain you look up to our server, which asks the registry of that domain. The registry does not see your IP address. We keep the answer in memory for a day at most, without who asked. Your browser also asks the Cloudflare DNS service where the website and mail run.</li>
       </ul>
       <p>

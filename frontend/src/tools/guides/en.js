@@ -553,6 +553,16 @@ export const EN = {
       ['What happens to the address I fill in?', 'Our server opens the page and forgets it afterwards. The website itself sees a visit from our server, not your IP address.'],
     ],
   },
+  'security-scan': {
+    title: 'Website security scan: find leaks and what is open',
+    how: ['Type the address of a website, such as example.com, and run the quick scan.', 'Is it your own website? Choose the full scan and put your code on it. Then we also look for open files, leaked keys and open ports.', 'Solve what is urgent first. With every problem you read what to do.'],
+    faq: [
+      ['Why do I have to prove that a website is mine?', 'The full scan shows where a website leaks. Nobody else should get to see that. The quick scan only looks at what every visitor already gets, so it works on any website.'],
+      ['Can the scan break anything?', 'No. It only reads, about a hundred requests in a full scan. It does not guess passwords and changes nothing. A firewall may notice it.'],
+      ['Is my website safe when nothing is found?', 'Not for certain. We look for common mistakes from the outside. A leak behind a login or in your own code needs a test by a person.'],
+      ['What do you keep?', 'Nothing. We name an open file or leaked key, but do not show or keep what is in it. The key that belongs to your code stays in your browser.'],
+    ],
+  },
   'whois-lookup': {
     title: 'WHOIS lookup for .be and every other extension',
     how: ['Type a domain, such as example.com.', 'Read since when it exists, when it expires and which registrar it is at.', 'Look at the bottom for the full answer of the registry.'],

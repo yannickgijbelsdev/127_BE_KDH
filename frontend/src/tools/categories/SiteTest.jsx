@@ -4,11 +4,11 @@ import { useLang, useT } from '../../lib/i18n';
 import { linkWith, readLink } from '../../lib/shareState';
 import { EMPTY, addEvent, grade, parts, readEvents } from '../logic/siteTest';
 
-const COLORS = { ok: '#4ade80', warn: '#ffb224', bad: '#fca5a5', info: '#8ab4f8' };
+export const COLORS = { ok: '#4ade80', warn: '#ffb224', bad: '#fca5a5', info: '#8ab4f8' };
 const MARKS = { ok: '✓', warn: '!', bad: '✕', info: 'i' };
 const line = '1px solid rgba(255,255,255,.08)';
 
-const Mark = ({ state }) => {
+export const Mark = ({ state }) => {
   const t = useT();
   const words = { ok: t('Good', 'Goed'), warn: t('Could be better', 'Kan beter'), bad: t('Weak', 'Zwak'), info: t('Does not count', 'Telt niet mee') };
   return (
@@ -18,7 +18,7 @@ const Mark = ({ state }) => {
   );
 };
 
-const Coded = ({ children }) => parts(children).map(([text, code], i) => (code
+export const Coded = ({ children }) => parts(children).map(([text, code], i) => (code
   ? <code key={i} className="font-mono text-[#cfe1ff] px-1.5 py-0.5 rounded break-words" style={{ background: 'rgba(255,255,255,.1)', fontSize: '.92em' }}>{text}</code>
   : text));
 
@@ -35,7 +35,7 @@ const Ring = ({ score }) => {
 };
 
 /** What is being tested right now: the steps, the files as they come in and the checks as they are done. */
-const Progress = ({ steps, files, checks, total }) => {
+export const Progress = ({ steps, files, checks, total }) => {
   const t = useT();
   return (
     <div className="space-y-4" data-testid="site-progress">
