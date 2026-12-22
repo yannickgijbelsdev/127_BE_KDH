@@ -176,3 +176,31 @@ def test_names_of_links_inside_each_other():
     page = s.Page('https://example.com/', '<body><h2><a href="/1"><i></i></a></h2><h2><a href="/2"></a>Twee</h2><a href="/3" aria-label="Drie"></a><button><img src="x.png" alt="Zoek"></button>')
     assert [bool(c['named'] or c['text']) for c in page.controls] == [False, False, True, True]
     assert [node['text'].strip() for _, node in page.headings] == ['', 'Twee']
+
+
+def test_website_on_the_same_server(monkeypatch):
+    """The private way in is only for websites that everyone finds at this server, and only over checked https."""
+    monkeypatch.setattr(s, 'OWN_HOST', 'own.example.com')
+    monkeypatch.setattr(s.socket, 'getaddrinfo', lambda *_, **__: [(socket.AF_INET, socket.SOCK_STREAM, 0, '', ('172.17.0.1', 0))])
+    monkeypatch.setattr(s, 'public_addresses', lambda host: {'elsewhere.example.com': ['1.1.1.1'], 'nowhere.example.com': []}.get(host, ['93.184.216.34']))
+    session = s.Session()
+    assert session.resolve('neighbour.example.com') == '172.17.0.1'
+    assert session.resolve('elsewhere.example.com') == '1.1.1.1'
+    with pytest.raises(s.Failed):
+        session.resolve('nowhere.example.com')
+    for port, context in ((80, None), (443, None), (443, session.loose)):
+        with pytest.raises(OSError, match='only https'):
+            session.connect('neighbour.example.com', port, context)
+
+
+def test_only_koodh_may_use_it_from_elsewhere():
+    import test_security
+    from fastapi.testclient import TestClient
+    client = TestClient(test_security.server.app)
+
+    def ask(origin, path='/api/site-test'):
+        return client.options(path, headers={'Origin': origin, 'Access-Control-Request-Method': 'POST', 'Access-Control-Request-Headers': 'content-type'}).headers.get('access-control-allow-origin')
+    assert ask('https://koodh.com') == 'https://koodh.com'
+    assert ask('https://example.com') is None
+    assert ask('https://koodh.com', '/api/domain') is None
+    assert client.post('/api/site-test', json={'url': ''}, headers={'Origin': 'https://koodh.com'}).headers['access-control-allow-origin'] == 'https://koodh.com'

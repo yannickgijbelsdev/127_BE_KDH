@@ -10,6 +10,7 @@ import asyncio
 import http.client
 import ipaddress
 import logging
+import os
 import re
 import socket
 import ssl
@@ -27,7 +28,7 @@ import dns.exception
 import dns.resolver
 
 import domain_info
-from site_test_texts import CATEGORIES, CHECKS, ELSEWHERE, ERRORS, KINDS, METRICS, SCRIPTED, STEPS, amount, size, spoken
+from site_test_texts import CATEGORIES, CHECKS, ELSEWHERE, ERRORS, KINDS, METRICS, NEIGHBOUR, SCRIPTED, STEPS, amount, size, spoken
 
 USER_AGENT = 'Mozilla/5.0 (compatible; 127-website-test/1.0; +https://127.be/tools/website-test/)'
 TIMEOUT = 10            # seconds without a sign of life from the website
@@ -37,6 +38,8 @@ MAX_FILES = 80
 MAX_HTML = 2_000_000
 MAX_FILE = 8_000_000
 MAX_REDIRECTS = 6
+# The website this backend belongs to. VDC sets it.
+OWN_HOST = urlsplit(os.environ.get('FRONTEND_URL', '')).hostname
 PARALLEL = 6            # what a browser does per website
 
 logger = logging.getLogger(__name__)
@@ -58,7 +61,7 @@ def is_public(address: str) -> bool:
 
 
 def public_addresses(host: str) -> list:
-    """What the rest of the internet gets to hear. Our own network gives websites on our servers a private address."""
+    """What the rest of the internet gets to hear."""
     resolver = dns.resolver.Resolver(configure=False)
     resolver.nameservers = ['1.1.1.1', '8.8.8.8']
     try:
@@ -106,6 +109,7 @@ class Session:
         self.open = set()
         self.idle = {}
         self.addresses = {}
+        self.neighbours = set()  # websites on the same server as this test
         self.closed = False
         self.cert_error = None
         self.strict = ssl.create_default_context()
@@ -128,7 +132,15 @@ class Session:
                 raise Failed('dns', host) from error
             ips = [entry[4][0] for entry in found]
             if not all(is_public(ip) for ip in ips):
-                ips = public_addresses(host)
+                # Koodh VDC gives websites on this server a private address, because a container cannot reach the
+                # public address of its own server. That way in is only used for websites that everyone finds at
+                # this very server, only over https and with the name on the certificate checked.
+                outside = public_addresses(host)
+                if OWN_HOST and outside and set(outside) == set(public_addresses(OWN_HOST)) and all(is_public(ip) for ip in outside):
+                    self.addresses[host] = ips[0]
+                    self.neighbours.add(host)
+                    return ips[0]
+                ips = outside
             # One private address among them is enough to refuse.
             if not ips or not all(is_public(ip) for ip in ips):
                 raise Failed('private', host)
@@ -139,6 +151,8 @@ class Session:
         """A connection, with how long each part of it took in ms."""
         begin = time.monotonic()
         ip = self.resolve(host)
+        if host in self.neighbours and (port != 443 or context is None or context.verify_mode != ssl.CERT_REQUIRED):
+            raise OSError('only https to a website on our own server')
         named = time.monotonic()
         sock = socket.create_connection((ip, port), TIMEOUT)
         sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
@@ -516,7 +530,10 @@ def judge_security(page, main, session, line, to_https):
         yield 'https', 1 if line['days'] >= 10 else .5, 'is', {'count': line['days']}
     else:
         yield 'https', 1, 'ok', {}
-    yield 'to_https', 1 if to_https else 0, 'ok' if to_https else 'none', {}
+    if to_https is None:
+        yield 'to_https', None, 'unknown', {}
+    else:
+        yield 'to_https', 1 if to_https else 0, 'ok' if to_https else 'none', {}
     if https:
         mixed = [u for u in page.files if u.startswith('http://')]
         yield 'mixed', 0 if mixed else 1, 'is' if mixed else 'ok', {'count': len(mixed)}
@@ -662,6 +679,8 @@ class Test:
         return {'found': bool(text), 'blocks': bool(text) and not rules.can_fetch('Googlebot', url)}, sitemap
 
     def http_goes_to_https(self, host):
+        if host in self.session.neighbours:
+            return None  # we only get in over https
         try:
             answer, way = self.session.follow(f'http://{host}/', body=False, fresh=True)
             return way[-1].startswith('https://')
@@ -784,6 +803,8 @@ class Test:
         asked, landed = urlsplit(self.url).hostname, urlsplit(main.url).hostname
         if asked.split('.')[-2:] != landed.split('.')[-2:]:
             return spoken(self.say(ELSEWHERE), {'asked': asked, 'landed': landed}, self.lang)
+        if landed in self.session.neighbours:
+            return self.say(NEIGHBOUR)
         return self.say(SCRIPTED) if page.words < 40 and 'script' in page.files.values() else None
 
     def error(self, code, detail=''):
