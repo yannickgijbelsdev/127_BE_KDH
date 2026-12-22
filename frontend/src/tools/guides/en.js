@@ -545,7 +545,7 @@ export const EN = {
   },
   'website-test': {
     title: 'Website test: a score out of 100 and what to improve',
-    how: ['Type the address of a website, such as example.com.', 'Watch what is being tested: the response time, every file and every point we check.', 'Start with the first improvement. It wins you the most points.'],
+    how: ['Type the address of a website, such as example.com.', 'Watch what is being tested: the response time, every file and every point we check. We measure several times, so it takes about a quarter of a minute.', 'Start with the first improvement. It wins you the most points.'],
     faq: [
       ['How is the score calculated?', 'Speed counts for 40 of the 100 points. Findability, security and mobile use count for 20 each. Every improvement shows how much it costs you.'],
       ['Why does Google PageSpeed give another number?', 'Google opens the page in a real browser and imitates a slow phone. We measure from our server what your website sends. Use the numbers side by side.'],

@@ -19,7 +19,8 @@ export const EMPTY = { steps: [], files: [], checks: [], total: 0, result: null,
 export const addEvent = (s, e) => {
   if (e.type === 'plan') return { ...s, steps: e.steps.map((x) => ({ ...x, state: 'waiting' })) };
   if (e.type === 'step') return { ...s, steps: s.steps.map((x) => (x.id === e.id ? { ...x, state: e.state, detail: e.detail || x.detail } : x)) };
-  if (e.type === 'file') return { ...s, files: [...s.files, e], total: e.total };
+  // The files are downloaded a few times. Each round starts at 1 again.
+  if (e.type === 'file') return { ...s, files: e.done === 1 ? [e] : [...s.files, e], total: e.total };
   if (e.type === 'check') return { ...s, checks: [...s.checks, e] };
   if (e.type === 'result') return { ...s, result: e };
   if (e.type === 'error') return { ...s, error: e.text };
