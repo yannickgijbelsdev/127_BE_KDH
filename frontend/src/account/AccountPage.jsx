@@ -12,7 +12,7 @@ import { getTool, toolHref, toolText } from '../tools/registry';
 import { makeQr } from '../tools/qr';
 import { downloadBlob } from '../tools/fileui';
 import { moveFavoritesToAccount, toggleFavorite } from '../utils/favorites';
-import { ACCOUNTS, api, changeAccount, hasPending, openAgain, setAccount, takePending, useAccount } from './store';
+import { FROM_127, api, changeAccount, hasPending, openAgain, setAccount, takePending, useAccount } from './store';
 import { Dialog } from './SaveResult';
 import { errorText } from './texts';
 import { wishApi } from '../lib/wishlists';
@@ -446,13 +446,13 @@ const AccountPage = () => {
               <>
                 <h1>{t('Your account', 'Je account')}</h1>
                 <p className="k-desc">{t('Save tools and results, find them again on all your devices and earn badges. The tools stay free without an account.', 'Bewaar tools en resultaten, vind ze terug op al je toestellen en verdien badges. De tools blijven gratis zonder account.')}</p>
+                {FROM_127 && <p className="k-desc" data-testid="from-127">{t('This is the same account as on 127.be.', 'Dit is hetzelfde account als op 127.be.')}</p>}
               </>
             )}
           </div>
         </section>
         <div className="k-wrap k-acc" data-testid="account-page">
-          {!ACCOUNTS ? <p className="k-acc-empty">{t('Accounts are on 127.be.', 'Accounts vind je op 127.be.')}</p>
-            : account === undefined ? <p className="k-acc-empty"><Loader2 className="animate-spin" aria-label={t('Loading', 'Laden')} /></p>
+          {account === undefined ? <p className="k-acc-empty"><Loader2 className="animate-spin" aria-label={t('Loading', 'Laden')} /></p>
               : codes ? <div className="k-acc-card k-acc-narrow"><RecoveryCodes codes={codes} onDone={() => setCodes(null)} /></div>
                 : account ? (
                   <>

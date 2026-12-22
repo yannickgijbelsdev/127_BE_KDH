@@ -1,8 +1,8 @@
 import { useEffect, useSyncExternalStore } from 'react';
 
-// Accounts are for 127.be itself. The Autosoft domain has its own login. backend/server.py makes the same choice.
 const BACKEND = process.env.REACT_APP_BACKEND_URL || '';
-export const ACCOUNTS = !BACKEND || /^https?:\/\/(www\.)?(127\.be|localhost)(:\d+)?\/?$/.test(BACKEND);
+/** On another domain, such as ascit.koodh.com, people sign in with their account of 127.be (backend/shared_accounts.py). */
+export const FROM_127 = !!BACKEND && !/^https?:\/\/(www\.)?(127\.be|localhost)(:\d+)?\/?$/.test(BACKEND);
 const API = `${BACKEND.replace(/\/$/, '')}/api/account`;
 
 /** Asks the server. Throws an error whose message is the short code from the server, such as "wrong_code". */
@@ -43,7 +43,7 @@ const maybeSignedIn = () => /(?:^|; )k_signed_in=1/.test(document.cookie);
 const load = async () => {
   if (asked) return;
   asked = true;
-  if (!ACCOUNTS || !maybeSignedIn()) { setAccount(null); return; }
+  if (!maybeSignedIn()) { setAccount(null); return; }
   try { setAccount((await api('GET', '/me')).account); } catch { asked = false; setAccount(null); }
 };
 

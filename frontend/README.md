@@ -30,7 +30,7 @@ The site is Dutch; the same pages in English stand under `/en/`. Every tool need
 
 ## Accounts
 
-Visitors can make an account on 127.be to keep tools and results. Two-step verification is part of every account. The server side is `backend/accounts.py`; it is separate from the login of 127 Autosoft and has no admin. We send no e-mail: a forgotten password needs a recovery code and the authenticator app.
+Visitors can make an account on 127.be to keep tools and results. Two-step verification is part of every account. The server side is `backend/accounts.py`; it is separate from the login of 127 Autosoft and has no admin. On ascit.koodh.com the same accounts work: `backend/shared_accounts.py` passes the questions on to 127.be. We send no e-mail: a forgotten password needs a recovery code and the authenticator app.
 
 Badges are earned while signed in, by using, sharing and saving tools. The goals and the counting are in `backend/badges.py`, the names and looks in `src/account/Badges.jsx`. A new tool counts by itself; end the `testid` of a button that copies a link to share with `-link`.
 
@@ -38,6 +38,6 @@ Badges are earned while signed in, by using, sharing and saving tools. The goals
 
 ## 127 Autosoft
 
-`/autosoft` and its login are only built when the site is not 127.be: pages named `*.autosoft.jsx` are left out when `REACT_APP_BACKEND_URL` is `https://127.be`. The backend leaves out the matching API routes when `FRONTEND_URL` is `https://127.be`.
+ascit.koodh.com is the same site as 127.be. `/autosoft` and its login are switched off on both: pages named `*.autosoft.jsx` are only built without `REACT_APP_BACKEND_URL` or with localhost, and the backend leaves out the matching API routes. The code and the stored data are kept.
 
 After a deploy of 127.be the backend (`backend/indexnow.py`) tells Bing and the other IndexNow search engines when the list of pages in the sitemap changed. The `.txt` file in `public/` with the same name as its key belongs to that. Google reads the sitemap itself.

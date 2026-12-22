@@ -1,8 +1,8 @@
 const backendUrl = process.env.REACT_APP_BACKEND_URL || '';
 
-// 127 Autosoft (/autosoft, with its login) is only part of the site on its own domain, not on 127.be.
+// 127 Autosoft (/autosoft, with its login) is switched off on every live site, and only there when developing.
 // Those pages are named *.autosoft.jsx. backend/server.py makes the same choice for the API.
-const isPublicSite = /^https?:\/\/(www\.)?127\.be\/?$/.test(backendUrl);
+const isLive = !!backendUrl && !/^https?:\/\/localhost(:\d+)?\/?$/.test(backendUrl);
 
 /**
  * The site is exported to plain files in build/. Koodh VDC serves that folder with nginx and
@@ -15,7 +15,7 @@ const nextConfig = {
   distDir: 'build',
   trailingSlash: true,
   reactStrictMode: true,
-  pageExtensions: ['jsx', 'js', ...(isPublicSite ? [] : ['autosoft.jsx'])],
+  pageExtensions: ['jsx', 'js', ...(isLive ? [] : ['autosoft.jsx'])],
   // VDC sets REACT_APP_BACKEND_URL during the build. Empty means: the same domain.
   env: { REACT_APP_BACKEND_URL: backendUrl },
 };
