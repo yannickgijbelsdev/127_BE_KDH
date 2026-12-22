@@ -422,7 +422,7 @@ const AccountPage = () => {
   const [savedNow, setSavedNow] = useState(0);
   const [saveError, setSaveError] = useState('');
 
-  useEffect(() => { setWaiting(hasPending()); }, []);
+  useEffect(() => { setWaiting(hasPending()); if (window.location.hash === '#new') setView('signup'); }, []);
   // A result that was waiting for this: save it as soon as someone is signed in.
   useEffect(() => {
     if (!account) return;

@@ -129,6 +129,8 @@
 .k-search kbd { display: grid; place-items: center; min-width: 32px; height: 32px; padding: 0 10px; border-radius: 10px; background: var(--bg); color: var(--soft); font: 600 13px "Poppins", sans-serif; }
 .k-search .k-clear { height: 40px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--bg); color: var(--ink); font-weight: 600; font-size: 13px; cursor: pointer; }
 .k-search .k-clear:hover { background: var(--amber-hi); }
+.k-hero-acc { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.k-hero-acc p { flex: 1 1 260px; max-width: 420px; font-size: 14px; line-height: 1.5; color: rgba(247, 249, 253, .82); }
 .k-facts { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 14px; color: rgba(247, 249, 253, .82); }
 .k-facts span { display: inline-flex; align-items: center; gap: 8px; }
 .k-facts span::before { content: ""; width: 8px; height: 12px; background: var(--slash); clip-path: polygon(65.5% 0, 100% 0, 34.5% 100%, 0 100%); }
