@@ -1,5 +1,5 @@
 // Granular cookie consent with two categories:
-//  - toolbox: favorites + local processed-file storage (Developer Toolbox)
+//  - toolbox: local processed-file storage (Developer Toolbox)
 //  - general: usage/analytics ("regular") cookies
 // Stored as JSON in the `cookie_consent` cookie. Presence = a decision was made.
 const KEY = 'cookie_consent';
@@ -24,7 +24,7 @@ export const isDecided = () => read() !== null;
 export const getPreferences = () => read() || { toolbox: false, general: false };
 export const hasToolboxConsent = () => { const p = read(); return !!(p && p.toolbox); };
 export const hasGeneralConsent = () => { const p = read(); return !!(p && p.general); };
-// Back-compat: favorites + file storage depend on the Developer Toolbox category.
+// Back-compat: file storage depends on the Developer Toolbox category.
 export const hasConsent = () => hasToolboxConsent();
 
 export const setPreferences = (prefs) => {

@@ -51,9 +51,10 @@ export const Privacy = () => (
       </p>
       <h3>Je account, alleen als je er een maakt</h3>
       <p>
-        Je hebt geen account nodig om de tools te gebruiken. Maak je er een, dan bewaren we je naam, je e-mailadres,
-        je wachtwoord (alleen als hash, dus niet leesbaar), de sleutel voor je authenticator-app, je herstelcodes
-        (ook als hash) en wanneer je het account maakte en je aanmeldde. Daarnaast bewaren we wat je er zelf in zet: je
+        Je hebt geen account nodig om de tools te gebruiken, wel om tools en resultaten te bewaren. Maak je er een,
+        dan bewaren we je voornaam, achternaam, gebruikersnaam en e-mailadres, je wachtwoord (alleen als hash, dus niet leesbaar), de sleutel voor je authenticator-app, je back-upcodes
+        (ook als hash) en wanneer je het account maakte en je aanmeldde.
+        Een account waarmee je je nooit aanmeldt, wissen we na een week. Daarnaast bewaren we wat je er zelf in zet: je
         profielfoto, je favoriete tools en de resultaten die je bewaart, met wat je daarvoor in de tool invulde. Voor je
         badges tellen we, zolang je aangemeld bent, hoe vaak je elke tool gebruikt en deelt, op hoeveel dagen je een tool
         gebruikte en wanneer dat voor het laatst was. Wat je in een tool doet, tellen of bewaren we daarbij niet. Je foto,
@@ -99,8 +100,8 @@ export const Privacy = () => (
     <Section n={4} title="Cookies en lokale opslag">
       <p>We bewaren alleen iets in je browser voor de categorieën die je toestaat:</p>
       <ul>
-        <li><strong>Strikt noodzakelijk.</strong> Eén cookie die je cookiekeuze onthoudt. Die staat altijd aan, want anders moeten we het bij elk bezoek opnieuw vragen. Meld je je aan, dan komen er twee cookies bij die je hoogstens 30 dagen aangemeld houden. Bewaar je een resultaat voor je aangemeld bent, dan wacht het in dat tabblad tot je dat bent. Maak je een verlanglijstje of kies je er een cadeau uit, dan onthoudt je browser een sleutel, zodat alleen jij dat kunt wijzigen.</li>
-        <li><strong>Toolbox.</strong> Onthoudt je favoriete tools en bewaart bestanden die je verwerkte in je browser (IndexedDB), zodat je ze opnieuw kunt downloaden. Die bestanden verlaten je toestel nooit en worden na 24 uur automatisch gewist.</li>
+        <li><strong>Strikt noodzakelijk.</strong> Eén cookie die je cookiekeuze onthoudt. Die staat altijd aan, want anders moeten we het bij elk bezoek opnieuw vragen. Meld je je aan, dan komen er twee cookies bij die je hoogstens 30 dagen aangemeld houden. Wil je een tool of resultaat bewaren voor je aangemeld bent, dan wacht dat in je tabblad tot je dat bent. Maak je een verlanglijstje of kies je er een cadeau uit, dan onthoudt je browser een sleutel, zodat alleen jij dat kunt wijzigen.</li>
+        <li><strong>Toolbox.</strong> Bewaart bestanden die je verwerkte in je browser (IndexedDB), zodat je ze opnieuw kunt downloaden. Die bestanden verlaten je toestel nooit en worden na 24 uur automatisch gewist. Tools die je vroeger zonder account als favoriet bewaarde, blijven in een cookie staan tot je ze weghaalt of je aanmeldt.</li>
         <li><strong>Gebruiksstatistieken.</strong> Staat de statistieken uit punt 3 toe.</li>
       </ul>
       <p>
@@ -136,7 +137,7 @@ export const Privacy = () => (
 
     <Section n={7} title="Hoelang we gegevens bewaren">
       <ul>
-        <li>Je account en alles erin: tot je het verwijdert. Dat kan altijd zelf op je accountpagina en gebeurt meteen. Een aanmelding vervalt na 30 dagen, een account dat je niet afmaakt na 30 minuten.</li>
+        <li>Je account en alles erin: tot je het verwijdert. Dat kan altijd zelf op je accountpagina en gebeurt meteen. Een aanmelding vervalt na 30 dagen, een account waarmee je je nooit aanmeldt na een week.</li>
         <li>Een verlanglijstje, met de foto's en de namen van gevers: tot je het verwijdert, of tot een jaar nadat je het laatst opende.</li>
         <li>Gebruiksstatistieken: hoogstens 12 maanden. Daarna verwijderen we ze of houden we alleen totalen over die niet meer naar een persoon verwijzen.</li>
         <li>Voorstellen voor tools: zolang we ze nodig hebben om het voorstel te bekijken, en hoogstens 24 maanden.</li>
@@ -232,11 +233,22 @@ export const Terms = () => (
     <Section n={2} title="De Dienst">
       <p>
         127 is een gratis verzameling online tools, zoals omzetters, generatoren, opmaaktools, opzoektools en
-        tests voor je apparaten. Je hebt geen account nodig en je betaalt er niet voor. Met een gratis account kun je
-        tools en resultaten bewaren. Houd je wachtwoord en herstelcodes geheim: zonder die gegevens en je
-        authenticator-app kunnen we je geen toegang meer geven. Omdat de Dienst gratis
+        tests voor je apparaten. Je hebt geen account nodig om ze te gebruiken en je betaalt er niet voor. Omdat de Dienst gratis
         is, is er geen betaalde overeenkomst tussen jou en ons.
       </p>
+      <h3>Je account</h3>
+      <p>
+        Wil je tools of resultaten bewaren, dan heb je een account nodig. Dat is gratis. Je geeft je voornaam,
+        achternaam, een gebruikersnaam en je e-mailadres op en kiest een wachtwoord. De eerste keer dat je je aanmeldt,
+        koppel je een authenticator-app en krijg je back-upcodes. Die tweede stap is verplicht.
+      </p>
+      <ul>
+        <li>Vul juiste gegevens in en kies geen gebruikersnaam waarmee je je als iemand anders voordoet.</li>
+        <li>Het account is voor jou alleen. Houd je wachtwoord en back-upcodes geheim. Ben je je wachtwoord vergeten, dan heb je een back-upcode en je authenticator-app nodig. Zonder die twee kunnen we je geen toegang meer geven.</li>
+        <li>Bewaar geen wachtwoorden of gevoelige gegevens van anderen als resultaat. Je kunt hoogstens 300 resultaten bewaren.</li>
+        <li>Badges zijn er alleen voor je plezier. Ze zijn geen geld of prijzen waard.</li>
+        <li>Je kunt je account altijd zelf verwijderen op je accountpagina. Alles erin wordt dan meteen gewist. Een account waarmee je je nooit aanmeldt, wissen we na een week.</li>
+      </ul>
     </Section>
 
     <Section n={3} title="De tools gebruiken">
