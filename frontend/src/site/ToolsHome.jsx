@@ -13,7 +13,7 @@ import { TOOL_COMPONENTS } from '../tools/toolComponents';
 import { usePath } from '../lib/usePath';
 import { canKeepFavorites, getFavorites, toggleFavorite } from '../utils/favorites';
 import SaveBar, { StarDialog } from '../account/SaveResult';
-import { countActivity } from '../account/store';
+import { countActivity, useAccount } from '../account/store';
 import { logAction, logPageVisit } from '../utils/analytics';
 import ToolSuggestionModal from '../components/ToolSuggestionModal';
 import SiteHeader from './SiteHeader';
@@ -163,6 +163,23 @@ const ShareButton = ({ id, name }) => {
       {copied ? <Check className="k-ico" aria-hidden="true" /> : <Share2 className="k-ico" aria-hidden="true" />}
       <span aria-live="polite">{copied ? t('Link copied', 'Link gekopieerd') : t('Share this tool', 'Deel deze tool')}</span>
     </button>
+  );
+};
+
+/** In the hero: an account is possible, and never needed. */
+const HeroAccount = () => {
+  const lang = useLang();
+  const t = useT();
+  const account = useAccount();
+  return (
+    <div className="k-hero-acc k-rise d3" data-testid="hero-account">
+      {account
+        ? <Link href={localPath(lang, '/account')} prefetch={false} className="k-btn k-btn-slash">{t('To your account', 'Naar je account')}</Link>
+        : <Link href={`${localPath(lang, '/account')}#new`} prefetch={false} className="k-btn k-btn-slash">{t('Create an account', 'Maak een account')}</Link>}
+      <p>{account
+        ? t('Here you find your saved tools, results and badges.', 'Hier vind je je bewaarde tools, resultaten en badges.')
+        : t('You do not need one: every tool works without an account. With an account you save tools and results.', 'Dat hoeft niet: alle tools werken ook zonder account. Met een account bewaar je tools en resultaten.')}</p>
+    </div>
   );
 };
 
@@ -337,8 +354,9 @@ const ToolsHome = ({ children }) => {
               <p className="k-facts k-rise d3">
                 <span>{TOOLS.length} tools</span>
                 <span>{t(`${CATEGORIES.length} categories`, `${CATEGORIES.length} categorieën`)}</span>
-                <span>{t('Free, without signing up', 'Gratis, zonder account')}</span>
+                <span>{t('Free', 'Gratis')}</span>
               </p>
+              <HeroAccount />
             </div>
             <aside className="k-pop k-rise d3" aria-label={t('Popular tools', 'Populaire tools')}>
               <p className="k-pop-h">{t('Popular right now', 'Nu populair')}</p>
