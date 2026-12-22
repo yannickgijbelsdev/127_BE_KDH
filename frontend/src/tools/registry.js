@@ -39,7 +39,9 @@ export const TOOLS = [
 
   { id: 'decision-wheel', name: 'Decision Wheel', description: 'Fill in the choices, spin the wheel and share it with friends.', category: 'Fun',
     nl: { name: 'Rad van keuzes', description: 'Vul de keuzes in, draai aan het rad en deel het met vrienden.' }, words: 'wheel spinner random picker rad van fortuin spinwheel naam kiezen' },
-  { id: 'secret-santa', name: 'Secret Santa Generator', description: 'Draw names online. Everyone gets a private link, without accounts or e-mail.', category: 'Fun', related: ['decision-wheel', 'team-maker'],
+  { id: 'wishlist', name: 'Wishlist', description: 'Make a wishlist with photos, shop links and your top 3. Family and friends mark what they give.', category: 'Fun', related: ['secret-santa', 'countdown', 'bill-split'],
+    nl: { name: 'Verlanglijstje maken', description: 'Maak een verlanglijstje met foto’s, links om te kopen en je top 3. Familie en vrienden duiden aan wat ze geven.' }, words: 'verlanglijst wenslijst cadeau cadeaulijst kerst sinterklaas verjaardag geboortelijst wish list gift registry christmas birthday' },
+  { id: 'secret-santa', name: 'Secret Santa Generator', description: 'Draw names online. Everyone gets a private link, without accounts or e-mail.', category: 'Fun', related: ['wishlist', 'decision-wheel', 'team-maker'],
     nl: { name: 'Lootjes trekken', description: 'Trek online lootjes. Iedereen krijgt een eigen link, zonder account of e-mail.' }, words: 'kerst sinterklaas christmas draw names cadeau secret santa' },
   { id: 'team-maker', name: 'Random Team Maker', description: 'Split a list of names into fair, random teams.', category: 'Fun',
     nl: { name: 'Teams maken', description: 'Verdeel een lijst namen willekeurig in groepen of teams.' }, words: 'groepen groups indelen willekeurig shuffle' },

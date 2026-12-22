@@ -45,6 +45,16 @@ export const NL = {
       ['Wie kan mijn rad zien?', 'Alleen wie je de link geeft. De keuzes zitten in de link zelf en worden niet bij ons bewaard.'],
     ],
   },
+  wishlist: {
+    title: 'Verlanglijstje maken met foto’s, links en je top 3',
+    how: ['Geef je lijst een naam en voeg je wensen toe, met een foto, een link naar de winkel en de prijs.', 'Maak je top 3: druk op 1, 2 of 3 bij wat je het liefst wilt.', 'Stuur de link naar familie en vrienden. Zij duiden aan wat ze geven, zodat niemand hetzelfde koopt.'],
+    faq: [
+      ['Zie ik wat er al gekozen is?', 'Nee. Op je eigen lijst staat niets over wat iemand kiest, zo blijft het een verrassing. Alleen wie jouw link opent, ziet welke cadeaus al gekozen zijn.'],
+      ['Heb ik een account nodig?', 'Nee. Je browser onthoudt welke lijst van jou is. Met een account of met je privélink pas je de lijst ook op een ander toestel aan. Je familie heeft nooit een account nodig.'],
+      ['Wie kan mijn verlanglijstje zien?', 'Iedereen die de link heeft. De lijst staat niet in zoekmachines. Zet er dus geen adres of andere privégegevens op.'],
+      ['Hoelang blijft mijn lijst bestaan?', 'Tot je ze verwijdert, of tot een jaar nadat je ze laatst opende.'],
+    ],
+  },
   'secret-santa': {
     title: 'Online lootjes trekken voor kerst en Sinterklaas, zonder account',
     how: ['Zet iedereen die meedoet op een eigen regel. Schrijf erbij wie elkaar niet mag trekken, zoals koppels.', 'Klik op Trek de lootjes.', 'Stuur iedereen zijn eigen link, bijvoorbeeld via WhatsApp. Pas als die persoon op de knop klikt, verschijnt de naam.'],

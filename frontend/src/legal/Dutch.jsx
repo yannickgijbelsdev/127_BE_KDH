@@ -47,7 +47,7 @@ export const Privacy = () => (
       <p>
         De meeste tools werken volledig in je browser. Tekst die je plakt en bestanden die je omzet, verkleint,
         samenvoegt of maakt, worden op je eigen toestel verwerkt en niet naar ons gestuurd. De uitzonderingen
-        staan in punt 5, en een resultaat dat je zelf in je account bewaart.
+        staan in punt 5, een verlanglijstje dat je maakt en een resultaat dat je zelf in je account bewaart.
       </p>
       <h3>Je account, alleen als je er een maakt</h3>
       <p>
@@ -58,6 +58,15 @@ export const Privacy = () => (
         en resultaten zijn alleen voor jou zichtbaar op de website. We sturen je geen e-mails. De grondslag is de overeenkomst
         om je account te leveren (artikel 6, lid 1, onder b, AVG). Bewaar geen wachtwoorden of gevoelige gegevens
         van anderen als resultaat.
+      </p>
+      <h3>Verlanglijstjes</h3>
+      <p>
+        Maak je een verlanglijstje, dan bewaren we het op onze server: de naam, je wensen, foto's, links en je top 3.
+        Iedereen met de link kan het zien. Wie aanduidt een cadeau te geven, kan een naam achterlaten. Die naam zien
+        andere bezoekers van de lijst, maar niet de maker op de eigen pagina. Ben je aangemeld, dan hoort de lijst bij
+        je account. De grondslag is de overeenkomst om deze tool te leveren (artikel 6, lid 1, onder b, AVG) en, voor
+        de naam van een gever, ons gerechtvaardigd belang om dubbele cadeaus te helpen voorkomen (artikel 6, lid 1,
+        onder f, AVG).
       </p>
       <h3>Gebruiksstatistieken, alleen met je toestemming</h3>
       <p>
@@ -88,7 +97,7 @@ export const Privacy = () => (
     <Section n={4} title="Cookies en lokale opslag">
       <p>We bewaren alleen iets in je browser voor de categorieën die je toestaat:</p>
       <ul>
-        <li><strong>Strikt noodzakelijk.</strong> Eén cookie die je cookiekeuze onthoudt. Die staat altijd aan, want anders moeten we het bij elk bezoek opnieuw vragen. Meld je je aan, dan komen er twee cookies bij die je hoogstens 30 dagen aangemeld houden. Bewaar je een resultaat voor je aangemeld bent, dan wacht het in dat tabblad tot je dat bent.</li>
+        <li><strong>Strikt noodzakelijk.</strong> Eén cookie die je cookiekeuze onthoudt. Die staat altijd aan, want anders moeten we het bij elk bezoek opnieuw vragen. Meld je je aan, dan komen er twee cookies bij die je hoogstens 30 dagen aangemeld houden. Bewaar je een resultaat voor je aangemeld bent, dan wacht het in dat tabblad tot je dat bent. Maak je een verlanglijstje of kies je er een cadeau uit, dan onthoudt je browser een sleutel, zodat alleen jij dat kunt wijzigen.</li>
         <li><strong>Toolbox.</strong> Onthoudt je favoriete tools en bewaart bestanden die je verwerkte in je browser (IndexedDB), zodat je ze opnieuw kunt downloaden. Die bestanden verlaten je toestel nooit en worden na 24 uur automatisch gewist.</li>
         <li><strong>Gebruiksstatistieken.</strong> Staat de statistieken uit punt 3 toe.</li>
       </ul>
@@ -126,6 +135,7 @@ export const Privacy = () => (
     <Section n={7} title="Hoelang we gegevens bewaren">
       <ul>
         <li>Je account en alles erin: tot je het verwijdert. Dat kan altijd zelf op je accountpagina en gebeurt meteen. Een aanmelding vervalt na 30 dagen, een account dat je niet afmaakt na 30 minuten.</li>
+        <li>Een verlanglijstje, met de foto's en de namen van gevers: tot je het verwijdert, of tot een jaar nadat je het laatst opende.</li>
         <li>Gebruiksstatistieken: hoogstens 12 maanden. Daarna verwijderen we ze of houden we alleen totalen over die niet meer naar een persoon verwijzen.</li>
         <li>Voorstellen voor tools: zolang we ze nodig hebben om het voorstel te bekijken, en hoogstens 24 maanden.</li>
         <li>Serverlogs: hoogstens 30 dagen, tenzij we ze langer nodig hebben om een bepaald beveiligingsincident te onderzoeken.</li>

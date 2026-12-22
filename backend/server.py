@@ -27,6 +27,7 @@ import accounts
 import domain_info
 import security_scan
 import site_test
+import wishlists
 from indexnow import submit_new_pages
 from limits import FailureLimiter
 
@@ -910,6 +911,7 @@ async def delete_device(
 app.include_router(api_router)
 if ACCOUNTS_ENABLED:
     app.include_router(accounts.make_router(lambda: db))
+app.include_router(wishlists.make_router(lambda: db, ACCOUNTS_ENABLED))
 if AUTOSOFT_ENABLED:
     app.include_router(autosoft_router)
 
@@ -952,6 +954,7 @@ logger = logging.getLogger(__name__)
 
 @app.on_event("startup")
 async def startup_event():
+    app.state.wishlist_indexes = asyncio.create_task(wishlists.make_indexes(db))
     if ACCOUNTS_ENABLED:
         # Kept on the app, because the event loop only holds a weak reference to a task.
         app.state.account_indexes = asyncio.create_task(accounts.make_indexes(db))

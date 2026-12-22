@@ -29,6 +29,7 @@ from PIL import Image, ImageOps
 from pydantic import BaseModel, EmailStr, Field, field_validator, model_validator
 from pymongo.errors import DuplicateKeyError
 
+import wishlists
 from domain_info import Limiter
 from limits import FailureLimiter
 
@@ -104,17 +105,22 @@ def app_link(email: str, secret: str) -> str:
     return pyotp.TOTP(secret).provisioning_uri(name=email, issuer_name="127.be")
 
 
-def make_photo(data: bytes) -> bytes:
-    """A square JPEG drawn again from the pixels, so nothing else in the file (such as a location) stays."""
+def open_photo(data: bytes) -> Image.Image:
+    """Only the pixels of a photo, so nothing else in the file (such as a location) stays."""
     with Image.open(io.BytesIO(data), formats=("JPEG", "PNG", "WEBP")) as image:
         if image.width * image.height > 25_000_000:
             raise ValueError("too large")
         image = ImageOps.exif_transpose(image).convert("RGBA")
         flat = Image.new("RGBA", image.size, "white")
         flat.alpha_composite(image)
-        out = io.BytesIO()
-        ImageOps.fit(flat.convert("RGB"), (PHOTO_SIZE, PHOTO_SIZE)).save(out, "JPEG", quality=86)
-        return out.getvalue()
+        return flat.convert("RGB")
+
+
+def make_photo(data: bytes) -> bytes:
+    """A small square JPEG."""
+    out = io.BytesIO()
+    ImageOps.fit(open_photo(data), (PHOTO_SIZE, PHOTO_SIZE)).save(out, "JPEG", quality=86)
+    return out.getvalue()
 
 
 def check_password(password: str) -> str:
@@ -232,6 +238,14 @@ async def make_indexes(db):
         logger.exception("Could not make the indexes for accounts")
 
 
+async def signed_in_account(db, request: Request) -> Optional[dict]:
+    token = request.cookies.get(COOKIE)
+    session = token and await db.account_sessions.find_one({"_id": sha(token)})
+    if not session or past(session["expires_at"]):
+        return None
+    return await db.accounts.find_one({"id": session["account"]})
+
+
 def make_router(get_db) -> APIRouter:
     """get_db gives the database at the moment of the request."""
 
@@ -241,9 +255,7 @@ def make_router(get_db) -> APIRouter:
     router = APIRouter(prefix="/api/account", dependencies=[Depends(private)])
 
     async def current(request: Request) -> dict:
-        token = request.cookies.get(COOKIE)
-        session = token and await get_db().account_sessions.find_one({"_id": sha(token)})
-        account = session and not past(session["expires_at"]) and await get_db().accounts.find_one({"id": session["account"]})
+        account = await signed_in_account(get_db(), request)
         if not account:
             raise HTTPException(status_code=401, detail="signed_out")
         return account
@@ -451,6 +463,7 @@ def make_router(get_db) -> APIRouter:
     async def delete_account(body: Proof, response: Response, account: dict = Depends(current)):
         await prove(account, body)
         await get_db().account_results.delete_many({"account": account["id"]})
+        await wishlists.delete_of_account(get_db(), account["id"])
         await get_db().account_sessions.delete_many({"account": account["id"]})
         await get_db().accounts.delete_one({"_id": account["_id"]})
         clear_cookies(response)
@@ -458,9 +471,10 @@ def make_router(get_db) -> APIRouter:
 
     @router.get("/export")
     async def export(account: dict = Depends(current)):
-        """Everything someone put in the account, except the photo, which the page shows."""
+        """Everything someone put in the account, except photos, which the pages show."""
         results = await get_db().account_results.find({"account": account["id"]}, {"account": 0}).sort("created_at", -1).to_list(MAX_RESULTS)
-        return {"account": public(account), "results": [{"id": r.pop("_id"), **r} for r in results]}
+        return {"account": public(account), "results": [{"id": r.pop("_id"), **r} for r in results],
+                "wishlists": await wishlists.export_of_account(get_db(), account["id"])}
 
     # ---------- Photo ----------
 

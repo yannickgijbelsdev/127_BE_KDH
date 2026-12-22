@@ -39,6 +39,7 @@ export const TOOL_COMPONENTS = {
   'date-calculator': dynamic(() => import('./categories/EverydayTools').then((m) => m.DateCalculator), { ssr: false, loading: Loading }),
   timer: dynamic(() => import('./categories/EverydayTools').then((m) => m.Timer), { ssr: false, loading: Loading }),
   'decision-wheel': dynamic(() => import('./categories/FunTools').then((m) => m.DecisionWheel), { ssr: false, loading: Loading }),
+  wishlist: dynamic(() => import('./categories/Wishlist').then((m) => m.Wishlist), { ssr: false, loading: Loading }),
   'secret-santa': dynamic(() => import('./categories/FunTools').then((m) => m.SecretSanta), { ssr: false, loading: Loading }),
   'team-maker': dynamic(() => import('./categories/FunTools').then((m) => m.TeamMaker), { ssr: false, loading: Loading }),
   'dice-coin': dynamic(() => import('./categories/FunTools').then((m) => m.DiceCoin), { ssr: false, loading: Loading }),
