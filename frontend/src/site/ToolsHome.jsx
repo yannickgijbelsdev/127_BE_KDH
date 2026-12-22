@@ -8,7 +8,7 @@ import {
 } from 'lucide-react';
 import { useLang, useT } from '../lib/i18n';
 import { basePath, localPath } from '../lib/lang';
-import { CATEGORIES, POPULAR, TOOLS, categoryName, getTool, toolHref, toolText } from '../tools/registry';
+import { CATEGORIES, TOOLS, categoryName, getTool, toolHref, toolText } from '../tools/registry';
 import { TOOL_COMPONENTS } from '../tools/toolComponents';
 import { usePath } from '../lib/usePath';
 import { getFavorites, isFavorite, toggleFavorite } from '../utils/favorites';
@@ -309,29 +309,15 @@ const ToolsHome = ({ children }) => {
               </p>
               <HeroAccount />
             </div>
-            <aside className="k-pop k-rise d3" aria-label={t('Popular tools', 'Populaire tools')}>
-              <p className="k-pop-h">{t('Popular right now', 'Nu populair')}</p>
-              <ul>
-                {POPULAR.map(getTool).map((x) => {
-                  const Icon = iconFor(x.category);
-                  return (
-                    <li key={x.id}>
-                      <Link href={toolHref(x, lang)}>
-                        <span className="k-pop-ic" aria-hidden="true"><Icon className="k-ico" /></span>
-                        {toolText(x, lang).name}
-                        <ArrowRight className="k-ico k-pop-go" aria-hidden="true" />
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            </aside>
           </section>
         )}
 
         {children}
 
-        <section id="tools" ref={toolsRef} className="k-wrap k-tools" aria-labelledby="tools-title">
+        {/* 127 Learn stands right above all tools, and steps aside for search results. */}
+        <div ref={toolsRef} className="k-tools-start">
+        {!tool && !missing && !q && <LearnBand />}
+        <section id="tools" className="k-wrap k-tools" aria-labelledby="tools-title">
           <div className="k-tools-head">
             <h2 id="tools-title">{q ? `${shown.length} ${shown.length === 1 ? t('result for', 'resultaat voor') : t('results for', 'resultaten voor')} "${q}"` : tool ? t('More tools', 'Meer tools') : t('All tools', 'Alle tools')}</h2>
             {tool ? <div style={{ width: 'min(100%, 520px)' }}>{searchBox}</div> : <p>{t('Pick a tool, or search for one above. Press / to search from anywhere.', 'Kies een tool of zoek er hierboven een. Druk op / om overal te zoeken.')}</p>}
@@ -385,8 +371,8 @@ const ToolsHome = ({ children }) => {
             )}
           </div>
         </section>
+        </div>
 
-        {!tool && !missing && <LearnBand />}
         {!tool && !missing && <SiteAbout />}
       </main>
 
