@@ -1,4 +1,5 @@
 import { ORIGIN, languagesOf } from '@/lib/seo';
+import { LESSONS } from '@/learn/registry';
 import { TOOLS } from '@/tools/registry';
 
 export const dynamic = 'force-static';
@@ -10,5 +11,5 @@ const both = (path) => {
 };
 
 export default function sitemap() {
-  return ['/', '/tools', ...TOOLS.map((t) => `/tools/${t.id}`), '/privacy', '/terms'].flatMap(both);
+  return ['/', '/tools', ...TOOLS.map((t) => `/tools/${t.id}`), '/learn', ...LESSONS.map((l) => `/learn/${l.id}`), '/privacy', '/terms'].flatMap(both);
 }

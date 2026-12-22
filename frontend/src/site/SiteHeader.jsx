@@ -6,6 +6,7 @@ import AccountButton from '../account/AccountButton';
 import { useLang, useT } from '../lib/i18n';
 import { basePath, localPath } from '../lib/lang';
 import { CATEGORIES, TOOLS, categoryName, getTool, toolHref, toolText } from '../tools/registry';
+import { getLesson } from '../learn/registry';
 import Logo from './Logo';
 
 // Shown straight in the bar on wide screens; everything is in the Tools menu.
@@ -20,7 +21,7 @@ const SiteHeader = ({ onSuggest }) => {
   const ref = useRef(null);
   // The page the language switch stays on, or the homepage when this page does not exist.
   const base = basePath(pathname);
-  const page = ['/tools', '/privacy', '/terms', '/account'].includes(base) || getTool(base.replace('/tools/', '')) ? base : '/';
+  const page = ['/tools', '/learn', '/privacy', '/terms', '/account'].includes(base) || getTool(base.replace('/tools/', '')) || getLesson(base.replace('/learn/', '')) ? base : '/';
 
   useEffect(() => setOpen(false), [pathname]);
   useEffect(() => {
@@ -48,6 +49,7 @@ const SiteHeader = ({ onSuggest }) => {
             <button type="button" className="k-nav-tools" aria-expanded={open} aria-controls="k-menu" onClick={() => setOpen(!open)}>
               Tools <ChevronDown className="k-ico" aria-hidden="true" />
             </button>
+            <Link className="k-nav-learn" href={localPath(lang, '/learn')} prefetch={false} aria-current={base.startsWith('/learn') ? 'page' : undefined} data-testid="nav-learn">Learn</Link>
             {QUICK.map(getTool).map((x) => (
               <Link key={x.id} className="k-quick" href={toolHref(x, lang)} aria-current={pathname === toolHref(x, lang) ? 'page' : undefined}>{toolText(x, lang).name}</Link>
             ))}
@@ -65,6 +67,7 @@ const SiteHeader = ({ onSuggest }) => {
 
       {open && (
         <div id="k-menu" className="k-menu">
+          <p className="k-menu-learn"><Link href={localPath(lang, '/learn')} prefetch={false}>127 Learn</Link> {t('Step-by-step tutorials', 'Tutorials, stap voor stap')}</p>
           <div className="k-menu-grid">
             {CATEGORIES.map((c) => {
               const items = TOOLS.filter((x) => x.category === c);

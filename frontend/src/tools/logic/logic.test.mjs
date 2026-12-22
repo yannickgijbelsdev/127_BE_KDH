@@ -12,6 +12,9 @@ import { EN } from '../guides/en.js';
 import { NL } from '../guides/nl.js';
 import { cleanLink, inOrder, readHash, setRank, topMissing } from './wishlist.js';
 import { TOOLS, getTool } from '../registry.js';
+import { EN as LEARN_EN } from '../../learn/en.js';
+import { NL as LEARN_NL } from '../../learn/nl.js';
+import { GROUPS, LESSONS, getLesson, relatedLessons, searchLessons } from '../../learn/registry.js';
 import { convert } from './units.js';
 import { bridgeDay, holidays } from './holidays.js';
 import { momentIn, mondayOf, pageList, scaleRecipe, sleepTimes, weeksIn } from './daily.js';
@@ -377,4 +380,31 @@ test('Microsoft 365: records', async () => {
   assert.equal(r.dmarc.value, 'v=DMARC1; p=quarantine');
   assert.equal((await ask(done, { tenant: 'yy' })).dkim1.state, 'copy');
   await assert.rejects(m365Records({ domain: 'x.be' }, async () => ({ status: 2, data: [] })));
+});
+
+test('127 Learn: every tutorial is complete in both languages', () => {
+  assert.equal(new Set(LESSONS.map((l) => l.id)).size, LESSONS.length);
+  for (const texts of [LEARN_NL, LEARN_EN]) assert.deepEqual(Object.keys(texts).sort(), LESSONS.map((l) => l.id).sort());
+  for (const l of LESSONS) {
+    assert.ok(GROUPS.some((g) => g.id === l.group), l.id);
+    assert.ok(l.tools.every(getTool), l.id);
+    assert.match(l.checked, /^\d{4}-\d\d-\d\d$/);
+    assert.ok(l.sources.length && l.sources.every((s) => s.nl.startsWith('https://') && s.en.startsWith('https://')), l.id);
+    const [nl, en] = [LEARN_NL[l.id], LEARN_EN[l.id]];
+    // The same steps in both languages, so neither falls behind.
+    assert.deepEqual(nl.parts.map((p) => p.steps.length), en.parts.map((p) => p.steps.length), l.id);
+    assert.deepEqual([nl.need.length, nl.faq.length, !!nl.warn], [en.need.length, en.faq.length, !!en.warn], l.id);
+    for (const text of [nl, en]) {
+      assert.ok(text.parts.length === 1 || text.parts.every((p) => p.title), l.id);
+      for (const [, kind, to] of JSON.stringify(text).matchAll(/\]\(\/(learn|tools)\/([^)]+)\)/g)) assert.ok((kind === 'learn' ? getLesson : getTool)(to), `${l.id}: ${to}`);
+    }
+    assert.equal(relatedLessons(l).length, 3);
+  }
+});
+
+test('127 Learn: searching', () => {
+  assert.equal(searchLessons('handtekening gmail', 'nl')[0].id, 'gmail-signature');
+  assert.equal(searchLessons('back-up', 'nl')[0].id, 'onedrive-backup');
+  assert.equal(searchLessons('printer', 'en')[0].id, 'windows-printer');
+  assert.equal(searchLessons('xyzzy', 'nl').length, 0);
 });

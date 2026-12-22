@@ -23,6 +23,7 @@ const SiteFooter = ({ onSuggest }) => {
         </ul>
         <ul>
           <li><Link href={localPath(lang, '/tools')}>{t('All tools', 'Alle tools')}</Link></li>
+          <li><Link href={localPath(lang, '/learn')} prefetch={false}>127 Learn</Link></li>
           <li><Link href={localPath(lang, '/account')} prefetch={false}>{t('Your account', 'Je account')}</Link></li>
           <li><button type="button" onClick={onSuggest}>{t('Suggest a tool', 'Stel een tool voor')}</button></li>
           <li><a href="https://koodh.com" target="_blank" rel="noopener noreferrer">koodh.com</a></li>
