@@ -51,8 +51,8 @@ const Card = ({ list, gift, dim, children }) => {
         <p className="text-white font-semibold break-words">{gift.name}{gift.price && <> <span className="font-normal text-opacity-70 text-white whitespace-nowrap">{gift.price}</span></>}</p>
         {gift.note && <p className="text-sm text-white text-opacity-70 break-words">{gift.note}</p>}
         {gift.link && (
-          <a className={`${small} font-semibold`} style={AMBER} href={gift.link} target="_blank" rel="noopener noreferrer nofollow ugc" data-testid="wish-shop">
-            <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" /> <span className="min-w-0 break-words">{t(`Buy at ${shopOf(gift.link)}`, `Kopen bij ${shopOf(gift.link)}`)}</span>
+          <a className={`${small} font-semibold max-w-full`} style={AMBER} href={gift.link} target="_blank" rel="noopener noreferrer nofollow ugc" data-testid="wish-shop">
+            <ExternalLink className="flex-none w-3.5 h-3.5" aria-hidden="true" /> <span className="min-w-0" style={{ overflowWrap: 'anywhere' }}>{t(`Buy at ${shopOf(gift.link)}`, `Kopen bij ${shopOf(gift.link)}`)}</span>
           </a>
         )}
         {children}
