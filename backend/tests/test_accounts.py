@@ -17,6 +17,7 @@ from mongomock_motor import AsyncMongoMockClient
 from PIL import Image
 
 import accounts
+import badges
 import server
 
 ME = {"email": "Ann@Example.com", "name": "Ann", "password": "a-long-test-password"}
@@ -42,7 +43,8 @@ def clock(monkeypatch):
 def client(monkeypatch, clock):
     monkeypatch.setattr(server, "db", AsyncMongoMockClient()["test"])
     accounts.sign_in_limiter.failures.clear()
-    for limiter in (accounts.signup_limiter, accounts.all_signups_limiter, accounts.photo_limiter):
+    for limiter in (accounts.signup_limiter, accounts.all_signups_limiter, accounts.photo_limiter,
+                    badges.use_limiter, badges.share_limiter, badges.all_limiter):
         limiter.asked.clear()
     with TestClient(server.app, base_url="https://127.be") as c:
         yield c
@@ -216,6 +218,7 @@ RESULT = {
 def test_results(client, ann, clock):
     saved = client.post(f"{PATH}/results", json=RESULT).json()
     assert saved["preview"] == "Bedrag: 100 · € 121,00"
+    assert saved.pop("new_badges") == ["saved-1"]
     assert client.get(f"{PATH}/results").json()["results"] == [saved]
     client.put(f"{PATH}/results/{saved['id']}", json={"title": "Factuur"})
     one = client.get(f"{PATH}/results/{saved['id']}").json()
@@ -247,3 +250,49 @@ def test_export_and_delete(client, ann, clock):
     assert client.post(f"{PATH}/delete", json={"password": ME["password"], "code": code(ann[0], clock)}).status_code == 200
     assert client.get(f"{PATH}/me").json() == {"account": None}
     assert detail(sign_in(client)) == (403, "wrong_password")
+
+
+def act(client, tool, what="used"):
+    return client.post(f"{PATH}/activity", json={"tool": tool, "what": what})
+
+
+def badge(client, kind):
+    return next(b for b in client.get(f"{PATH}/badges").json()["badges"] if b["kind"] == kind)
+
+
+def test_badges_for_using_tools(client, ann, monkeypatch):
+    assert [act(client, "timer").json()["new_badges"] for _ in range(3)] == [[], [], []]
+    assert badge(client, "uses")["value"] == 1  # clicking on is one use
+
+    monkeypatch.setattr(badges, "use_limiter", accounts.Limiter(1000, 1))
+    new = [act(client, "timer").json()["new_badges"] for _ in range(9)]
+    assert new[:-1] == [[]] * 8 and new[-1] == ["uses-1", "fan-1"]
+    assert act(client, "timer").json()["new_badges"] == []  # given once
+    for tool in ("a", "b", "c"):
+        act(client, tool)
+    assert act(client, "d").json()["new_badges"] == ["tools-1"]
+    assert badge(client, "fan")["earned"][0] and badge(client, "fan")["earned"][1:] == [None, None]
+    assert client.get(f"{PATH}/badges").json()["most_used"][0] == {"tool": "timer", "uses": 11, "shares": 0}
+
+
+def test_badges_for_sharing_and_days(client, ann, monkeypatch):
+    assert act(client, "timer", "shared").json()["new_badges"] == ["shares-1"]
+    act(client, "timer", "shared")
+    assert badge(client, "shares")["value"] == 1  # once a day per tool
+    for n, day in enumerate(("2026-12-22", "2026-12-22", "2026-12-23", "2026-12-27")):
+        monkeypatch.setattr(badges, "today", lambda: day)
+        last = act(client, f"tool-{n}").json()["new_badges"]
+    assert last == ["days-1"] and badge(client, "days")["value"] == 3
+
+
+def test_badges_stay_and_are_private(client, ann, clock):
+    saved = client.post(f"{PATH}/results", json=RESULT).json()
+    client.delete(f"{PATH}/results/{saved['id']}")
+    assert badge(client, "saved")["value"] == 0 and badge(client, "saved")["earned"][0]
+    act(client, "timer")
+    assert client.get(f"{PATH}/export").json()["activity"]["uses"] == {"timer": 1}
+    assert act(client, "a.b").status_code == act(client, "$x").status_code == act(client, "timer", "won").status_code == 422
+    client.cookies.clear()
+    assert act(client, "timer").status_code == client.get(f"{PATH}/badges").status_code == 401
+    sign_up(client, clock, email="bob@example.com")
+    assert badge(client, "uses")["value"] == 0

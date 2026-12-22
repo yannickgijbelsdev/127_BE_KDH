@@ -64,3 +64,12 @@ export const takePending = take('k_pending_result');
 export const hasPending = () => { try { return !!sessionStorage.getItem('k_pending_result'); } catch { return false; } };
 export const openAgain = put('k_open_again');
 export const takeOpenAgain = take('k_open_again');
+
+// Badges. Only for who is signed in, and only which tool it was, never what was done with it.
+const badgeListeners = new Set();
+export const onNewBadges = (l) => { badgeListeners.add(l); return () => { badgeListeners.delete(l); }; };
+export const tellNewBadges = (ids) => { if (ids?.length) badgeListeners.forEach((l) => l(ids)); };
+/** what: "used" or "shared". A badge is never worth an error message, so a failure stays quiet. */
+export const countActivity = (tool, what) => {
+  if (getAccount()) api('POST', '/activity', { tool, what }).then((r) => tellNewBadges(r.new_badges), () => {});
+};

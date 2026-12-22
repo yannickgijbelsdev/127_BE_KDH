@@ -54,8 +54,10 @@ export const Privacy = () => (
         You do not need an account to use the tools. If you create one, we keep your name, your e-mail address, your
         password (only as a hash, so it cannot be read), the key for your authenticator app, your recovery codes (also
         as a hash) and when you created the account and signed in. We also keep what you put in it yourself: your
-        profile photo, your favourite tools and the results you save, with what you filled in for them. On the
-        website only you can see your photo and results. We send you no e-mail. The legal basis is the
+        profile photo, your favourite tools and the results you save, with what you filled in for them. For your
+        badges we count, while you are signed in, how often you use and share each tool, on how many days you used a
+        tool and when that last was. We do not count or keep what you do in a tool. On the
+        website only you can see your photo, results and badges. We send you no e-mail. The legal basis is the
         agreement to provide your account (article 6(1)(b) GDPR). Please do not save passwords or sensitive data of
         others as a result.
       </p>

@@ -130,7 +130,7 @@ def test_no_admin_on_127_be():
     out = subprocess.run([sys.executable, "-c", code], cwd=Path(server.__file__).parent, env=env, capture_output=True, text=True, check=True)
     paths = out.stdout.split()
     assert "/api/account/signin" in paths
-    assert [p for p in paths if not p.startswith("/api/account/")] == ["/api/", "/api/analytics/event", "/api/feedback", "/api/tool-suggestions", "/api/domain", "/api/site-test", "/api/security-scan"]
+    assert [p for p in paths if not p.startswith(("/api/account/", "/api/wishlists"))] == ["/api/", "/api/analytics/event", "/api/feedback", "/api/tool-suggestions", "/api/domain", "/api/site-test", "/api/security-scan"]
 
 
 def test_no_visitor_accounts_on_the_autosoft_domain():

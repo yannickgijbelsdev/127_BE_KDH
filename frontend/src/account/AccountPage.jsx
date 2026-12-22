@@ -16,6 +16,7 @@ import { ACCOUNTS, api, changeAccount, hasPending, openAgain, setAccount, takePe
 import { Dialog } from './SaveResult';
 import { errorText } from './texts';
 import { wishApi } from '../lib/wishlists';
+import Badges from './Badges';
 import Photo, { squarePhoto } from './Photo';
 
 const locale = (lang) => (lang === 'nl' ? 'nl-BE' : 'en-GB');
@@ -355,7 +356,7 @@ const Security = ({ account, onCodes }) => {
         {row(t('Password', 'Wachtwoord'), t('Other devices are signed out when you change it.', 'Andere toestellen worden afgemeld als je het wijzigt.'), t('Change', 'Wijzigen'), start('password'))}
         {row(t('Other devices', 'Andere toestellen'), t('Signed in somewhere you should not be?', 'Nog ergens aangemeld waar het niet hoort?'), t('Sign out everywhere else', 'Overal elders afmelden'), () => task.run(async () => { setDone(''); await api('POST', '/signout-others'); setDone(t('All other devices are signed out.', 'Alle andere toestellen zijn afgemeld.')); }))}
         {row(t('Your data', 'Je gegevens'), t('Everything in your account, in one file.', 'Alles in je account, in één bestand.'), t('Download', 'Downloaden'), () => task.run(async () => downloadBlob(new Blob([JSON.stringify(await api('GET', '/export'), null, 2)], { type: 'application/json' }), '127-account.json')))}
-        {row(t('Delete account', 'Account verwijderen'), t('Your profile, tools, results and wishlists are deleted at once.', 'Je profiel, tools, resultaten en verlanglijstjes worden meteen gewist.'), t('Delete', 'Verwijderen'), start('delete'), true)}
+        {row(t('Delete account', 'Account verwijderen'), t('Your profile, tools, results, badges and wishlists are deleted at once.', 'Je profiel, tools, resultaten, badges en verlanglijstjes worden meteen gewist.'), t('Delete', 'Verwijderen'), start('delete'), true)}
       </ul>
 
       {open === 'app' && !next && <ProofDialog title={t('Link another app', 'Andere app koppelen')} action={t('Next', 'Volgende')} onClose={close} onSend={async (f) => { setNext(await api('POST', '/app', f)); }} />}
@@ -444,7 +445,7 @@ const AccountPage = () => {
             {account ? <Profile account={account} /> : (
               <>
                 <h1>{t('Your account', 'Je account')}</h1>
-                <p className="k-desc">{t('Save tools and results and find them again on all your devices. The tools stay free without an account.', 'Bewaar tools en resultaten en vind ze terug op al je toestellen. De tools blijven gratis zonder account.')}</p>
+                <p className="k-desc">{t('Save tools and results, find them again on all your devices and earn badges. The tools stay free without an account.', 'Bewaar tools en resultaten, vind ze terug op al je toestellen en verdien badges. De tools blijven gratis zonder account.')}</p>
               </>
             )}
           </div>
@@ -459,6 +460,7 @@ const AccountPage = () => {
                     {saveError && <p className="k-dlg-err" role="alert">{saveError}</p>}
                     <div className="k-acc-grid"><Results first={savedNow} /><Tools account={account} /></div>
                     <Wishlists />
+                    <Badges fresh={savedNow} />
                     <Security account={account} onCodes={(c) => { setCodes(c); window.scrollTo(0, 0); }} />
                   </>
                 ) : (

@@ -19,7 +19,7 @@ yarn build                                                # writes build/
 | Homepage, header, footer | `src/site/` |
 | Titles, descriptions, structured data | `src/lib/seo.js` |
 | Wishlists: the tool, and its talks with `backend/wishlists.py` | `src/tools/categories/Wishlist.jsx`, `src/lib/wishlists.js` |
-| Accounts: signing in, saved tools and results, photo | `src/account/` |
+| Accounts: signing in, saved tools and results, badges, photo | `src/account/` |
 | Privacy and terms | `src/legal/Dutch.jsx`, `src/legal/English.jsx` |
 
 A new tool needs a line in `registry.js` and one in `toolComponents.jsx`. Its page and sitemap entry follow from that.
@@ -31,6 +31,8 @@ The site is Dutch; the same pages in English stand under `/en/`. Every tool need
 ## Accounts
 
 Visitors can make an account on 127.be to keep tools and results. Two-step verification is part of every account. The server side is `backend/accounts.py`; it is separate from the login of 127 Autosoft and has no admin. We send no e-mail: a forgotten password needs a recovery code and the authenticator app.
+
+Badges are earned while signed in, by using, sharing and saving tools. The goals and the counting are in `backend/badges.py`, the names and looks in `src/account/Badges.jsx`. A new tool counts by itself; end the `testid` of a button that copies a link to share with `-link`.
 
 "Save result" works for every tool without extra code: `src/account/snapshot.js` reads the fields and the answer from the open tool, and fills the fields in again later. Give fields a `testid`, so they are found again. Tools that handle files or secrets are left out in `canSave`.
 
