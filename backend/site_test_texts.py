@@ -49,6 +49,11 @@ ELSEWHERE = (
     '{asked} stuurde onze test door naar {landed}, bijvoorbeeld om toestemming voor cookies te vragen. Deze score gaat over die pagina.',
 )
 
+NEIGHBOUR = (
+    'This website is on the same server as our test. For visitors the response time and loading time are a bit longer.',
+    'Deze website staat op dezelfde server als onze test. Voor bezoekers zijn de reactietijd en laadtijd wat langer.',
+)
+
 SCRIPTED = (
     'This page is built by scripts in the browser. We test what the server sends, so images, links and texts that appear later do not count.',
     'Deze pagina wordt pas in de browser opgebouwd door scripts. We testen wat de server stuurt, dus afbeeldingen, links en teksten die later verschijnen, tellen niet mee.',
@@ -178,7 +183,7 @@ CHECKS = {
          'broken': ('The certificate is not right: {reason}.', 'Het certificaat klopt niet: {reason}.')},
         ('Install a valid certificate that renews itself, for example free from Let’s Encrypt.', 'Installeer een geldig certificaat dat zichzelf verlengt, bijvoorbeeld gratis van Let’s Encrypt.')),
     'to_https': ('security', 4, ('From http to https', 'Van http naar https'),
-        {'ok': ('Visitors always end up on the secure version.', 'Bezoekers komen altijd op de beveiligde versie uit.'), 'none': ('Who types http:// does not end up on a secure page.', 'Wie http:// typt, komt niet op een beveiligde pagina uit.')},
+        {'ok': ('Visitors always end up on the secure version.', 'Bezoekers komen altijd op de beveiligde versie uit.'), 'unknown': ('We cannot check this for a website on our own server.', 'Dit kunnen we niet nakijken bij een website op onze eigen server.'), 'none': ('Who types http:// does not end up on a secure page.', 'Wie http:// typt, komt niet op een beveiligde pagina uit.')},
         ('Redirect every http address to https.', 'Verwijs elk http-adres door naar https.')),
     'mixed': ('security', 3, ('Insecure files', 'Onveilige bestanden'),
         {'ok': ('All files are asked for securely.', 'Alle bestanden worden veilig opgevraagd.'), 'is': ('{count|file is|files are} asked for without encryption.', '{count|bestand wordt|bestanden worden} zonder versleuteling opgevraagd.')},
