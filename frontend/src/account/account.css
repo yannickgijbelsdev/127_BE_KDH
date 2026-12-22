@@ -92,12 +92,8 @@
 .k-dlg-body > .k-linkbtn { justify-self: start; font-size: 14px; }
 @media (max-width: 480px) { .k-hdr .k-photo { width: 32px !important; height: 32px !important; } }
 
-/* Badges: tiles that lean like the slash in the logo */
-.k-medal { flex: none; display: grid; place-items: center; width: 52px; height: 44px; clip-path: polygon(32% 0, 100% 0, 68% 100%, 0 100%); background: #e1e5ee; color: #5a6275; }
-.k-medal svg { width: 18px; height: 18px; }
-.k-medal-1 { background: #c98a55; color: #0b0f19; }
-.k-medal-2 { background: #b4bdcc; color: #0b0f19; }
-.k-medal-3 { background: #ffb224; color: #0b0f19; }
+/* Badges: drawn in Emblem.jsx */
+.k-medal, .k-shield { flex: none; display: block; }
 .k-badges { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 10px; }
 .k-badges > li { padding: 20px; border-radius: 18px; background: var(--bg); }
 .k-badges b { font-weight: 600; }
@@ -125,17 +121,23 @@
 @media (prefers-reduced-motion: reduce) { .k-newbadge { animation: none; } }
 
 /* The level, from newbie to master: a label on the photo and a ring in the same colour */
-.k-level { flex: none; display: inline-block; padding: 5px 14px; border-radius: 999px; font-size: 14px; font-weight: 600; line-height: 1.3; white-space: nowrap; background: var(--lv); color: #0b0f19; }
+.k-level { flex: none; display: inline-flex; align-items: center; gap: 5px; padding: 5px 14px; border-radius: 999px; font-size: 14px; font-weight: 600; line-height: 1.3; white-space: nowrap; background: var(--lv); color: #0b0f19; }
 .k-photo[class*="k-ring-"] { box-shadow: 0 0 0 2px #0b0f19, 0 0 0 4px var(--lv); }
 .k-level-0, .k-ring-0 { --lv: #dfe4ee; }
 .k-level-1, .k-ring-1 { --lv: #d99a66; }
 .k-level-2, .k-ring-2 { --lv: #9fb3d1; }
 .k-level-3, .k-ring-3 { --lv: #ffb224; }
 .k-level-4, .k-ring-4 { --lv: #7ddba3; }
-.k-levels { list-style: none; margin: 0 0 22px; padding: 0; display: flex; flex-wrap: wrap; gap: 14px 18px; }
-.k-levels li { display: grid; justify-items: center; gap: 6px; }
-.k-levels li:not(.on) .k-level { background: var(--bg); color: #5a6275; }
-.k-levels [aria-current] .k-level { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #0b0f19; }
+.k-levels { list-style: none; margin: 0 0 22px; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+.k-levels li { display: grid; justify-items: center; align-content: start; gap: 2px; min-width: 88px; padding: 12px 10px 10px; border-radius: 18px; font-size: 14px; }
+.k-levels b { margin-top: 6px; font-weight: 600; }
+.k-levels small { font-size: 12.5px; color: var(--soft); }
+.k-levels li:not(.on) b { color: var(--soft); font-weight: 500; }
+.k-levels [aria-current] { background: var(--bg); box-shadow: inset 0 0 0 2px #0b0f19; }
+.k-level .k-ico { width: 15px; height: 15px; stroke-width: 2.4; }
+.k-acc-btn .k-level { gap: 3px; }
+.k-acc-btn .k-level .k-ico { width: 11px; height: 11px; }
+@media (max-width: 720px) { .k-acc-btn .k-level .k-ico { display: none; } }
 /* In the header the label lies over the bottom of the photo */
 .k-acc-btn { display: grid; justify-items: center; }
 .k-acc-btn .k-level { margin-top: -7px; padding: 1px 7px; font-size: 11px; line-height: 15px; position: relative; box-shadow: 0 0 0 2px #1a2132; }
