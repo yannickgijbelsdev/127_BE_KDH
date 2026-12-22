@@ -18,6 +18,7 @@ yarn build                                                # writes build/
 | Calculations and checks of the tools, with tests (`yarn test`) | `src/tools/logic/` |
 | Homepage, header, footer | `src/site/` |
 | Titles, descriptions, structured data | `src/lib/seo.js` |
+| Accounts: signing in, saved tools and results, photo | `src/account/` |
 | Privacy and terms | `src/legal/Dutch.jsx`, `src/legal/English.jsx` |
 
 A new tool needs a line in `registry.js` and one in `toolComponents.jsx`. Its page and sitemap entry follow from that.
@@ -25,6 +26,12 @@ A new tool needs a line in `registry.js` and one in `toolComponents.jsx`. Its pa
 ## Languages
 
 The site is Dutch; the same pages in English stand under `/en/`. Every tool needs both languages: `nl` in `registry.js` and a text in both guides (`yarn test` checks this). In a component, `const t = useT()` gives `t('English', 'Nederlands')`. The title of the homepage is English in both languages, on purpose.
+
+## Accounts
+
+Visitors can make an account on 127.be to keep tools and results. Two-step verification is part of every account. The server side is `backend/accounts.py`; it is separate from the login of 127 Autosoft and has no admin. We send no e-mail: a forgotten password needs a recovery code and the authenticator app.
+
+"Save result" works for every tool without extra code: `src/account/snapshot.js` reads the fields and the answer from the open tool, and fills the fields in again later. Give fields a `testid`, so they are found again. Tools that handle files or secrets are left out in `canSave`.
 
 ## 127 Autosoft
 

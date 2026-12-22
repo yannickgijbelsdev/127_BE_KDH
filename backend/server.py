@@ -10,11 +10,9 @@ import logging
 from pathlib import Path
 from pydantic import BaseModel, Field, ConfigDict, EmailStr, field_validator
 from typing import List, Literal, Optional
-from collections import defaultdict, deque
 import hashlib
 import hmac
 import json
-import time
 import uuid
 from datetime import datetime, timezone, timedelta
 import bcrypt
@@ -25,10 +23,12 @@ import qrcode
 import io
 from urllib.parse import urlparse
 
+import accounts
 import domain_info
 import security_scan
 import site_test
 from indexnow import submit_new_pages
+from limits import FailureLimiter
 
 
 ROOT_DIR = Path(__file__).parent
@@ -61,7 +61,10 @@ api_router = APIRouter(prefix="/api")
 
 # 127 Autosoft and its login only exist on their own domain, not on 127.be.
 # VDC sets FRONTEND_URL. frontend/next.config.mjs makes the same choice for the pages.
-AUTOSOFT_ENABLED = urlparse(os.environ.get('FRONTEND_URL', '')).hostname not in ('127.be', 'www.127.be')
+SITE_HOST = urlparse(os.environ.get('FRONTEND_URL', '')).hostname
+AUTOSOFT_ENABLED = SITE_HOST not in ('127.be', 'www.127.be')
+# Accounts of visitors are for 127.be itself, so the Autosoft domain has one login. Both exist when nothing is set, as in tests.
+ACCOUNTS_ENABLED = not AUTOSOFT_ENABLED or SITE_HOST in (None, 'localhost')
 autosoft_router = APIRouter(prefix="/api")
 
 
@@ -210,37 +213,6 @@ DUMMY_PASSWORD_HASH = hash_password(uuid.uuid4().hex)
 def password_fingerprint(password_hash: str) -> str:
     """Ties a token to the current password: changing it ends existing sessions."""
     return hmac.new(SECRET_KEY.encode(), password_hash.encode(), hashlib.sha256).hexdigest()[:16]
-
-class FailureLimiter:
-    """Counts failed attempts per key in memory (per worker process)."""
-
-    def __init__(self, max_failures: int, window_seconds: int):
-        self.max_failures = max_failures
-        self.window = window_seconds
-        self.failures = defaultdict(deque)
-
-    def _prune(self, now: float):
-        for key in list(self.failures):
-            entries = self.failures[key]
-            while entries and now - entries[0] > self.window:
-                entries.popleft()
-            if not entries:
-                del self.failures[key]
-
-    def check(self, key: str):
-        self._prune(time.monotonic())
-        if len(self.failures.get(key, ())) >= self.max_failures:
-            raise HTTPException(
-                status_code=429,
-                detail="Too many failed attempts. Try again later.",
-                headers={"Retry-After": str(self.window)},
-            )
-
-    def fail(self, key: str):
-        self.failures[key].append(time.monotonic())
-
-    def reset(self, key: str):
-        self.failures.pop(key, None)
 
 # Per account, not per IP: X-Forwarded-For can be set by the client
 login_limiter = FailureLimiter(max_failures=10, window_seconds=15 * 60)
@@ -936,6 +908,8 @@ async def delete_device(
 
 # Include the router in the main app
 app.include_router(api_router)
+if ACCOUNTS_ENABLED:
+    app.include_router(accounts.make_router(lambda: db))
 if AUTOSOFT_ENABLED:
     app.include_router(autosoft_router)
 
@@ -978,10 +952,12 @@ logger = logging.getLogger(__name__)
 
 @app.on_event("startup")
 async def startup_event():
+    if ACCOUNTS_ENABLED:
+        # Kept on the app, because the event loop only holds a weak reference to a task.
+        app.state.account_indexes = asyncio.create_task(accounts.make_indexes(db))
     if AUTOSOFT_ENABLED:
         await create_default_admin()
     else:
-        # Kept on the app, because the event loop only holds a weak reference to a task.
         app.state.indexnow = asyncio.create_task(submit_new_pages(db))
 
 @app.on_event("shutdown")

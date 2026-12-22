@@ -11,8 +11,8 @@ import { basePath, localPath } from '../lib/lang';
 import { CATEGORIES, POPULAR, TOOLS, categoryName, getTool, toolHref, toolText } from '../tools/registry';
 import { TOOL_COMPONENTS } from '../tools/toolComponents';
 import { usePath } from '../lib/usePath';
-import { getFavorites, toggleFavorite } from '../utils/favorites';
-import { hasConsent } from '../utils/consent';
+import { canKeepFavorites, getFavorites, toggleFavorite } from '../utils/favorites';
+import SaveBar, { StarDialog } from '../account/SaveResult';
 import { logAction, logPageVisit } from '../utils/analytics';
 import ToolSuggestionModal from '../components/ToolSuggestionModal';
 import SiteHeader from './SiteHeader';
@@ -117,7 +117,7 @@ const HeroShape = () => {
   );
 };
 
-const ToolCard = ({ tool, fav, onStar, current, consent }) => {
+const ToolCard = ({ tool, fav, onStar, current }) => {
   const lang = useLang();
   const t = useT();
   const { name, description } = toolText(tool, lang);
@@ -136,7 +136,7 @@ const ToolCard = ({ tool, fav, onStar, current, consent }) => {
         data-testid={`fav-toggle-${tool.id}`}
         aria-pressed={fav}
         aria-label={fav ? t(`Remove ${name} from favorites`, `${name} uit favorieten halen`) : t(`Add ${name} to favorites`, `${name} aan favorieten toevoegen`)}
-        title={consent ? (fav ? t('Remove from favorites', 'Uit favorieten halen') : t('Add to favorites', 'Aan favorieten toevoegen')) : t('Accept toolbox cookies to save favorites', 'Sta toolboxcookies toe om favorieten te bewaren')}
+        title={fav ? t('Remove from favorites', 'Uit favorieten halen') : t('Add to favorites', 'Aan favorieten toevoegen')}
         onClick={() => onStar(tool.id)}
       >
         <Star className="k-ico" style={{ fill: fav ? 'currentColor' : 'none' }} />
@@ -177,7 +177,8 @@ const ToolsHome = ({ children }) => {
   const [query, setQuery] = useState('');
   const [cat, setCat] = useState('All');
   const [favs, setFavs] = useState([]);
-  const [consent, setConsent] = useState(false);
+  const [askWhere, setAskWhere] = useState(false);
+  const boxRef = useRef(null);
   const [suggest, setSuggest] = useState(false);
   const [missing, setMissing] = useState(null);
   const searchRef = useRef(null);
@@ -197,7 +198,7 @@ const ToolsHome = ({ children }) => {
     setMissing(known ? null : path.startsWith('/tools/') ? 'tool' : 'page');
   }, [toolId, pathname]);
 
-  const refreshFavs = useCallback(() => { setFavs(getFavorites()); setConsent(hasConsent()); }, []);
+  const refreshFavs = useCallback(() => { setFavs(getFavorites()); }, []);
   useEffect(() => {
     refreshFavs();
     window.addEventListener('favchange', refreshFavs);
@@ -207,7 +208,7 @@ const ToolsHome = ({ children }) => {
       window.removeEventListener('consentchange', refreshFavs);
     };
   }, [refreshFavs]);
-  const onStar = (id) => { toggleFavorite(id); refreshFavs(); };
+  const onStar = (id) => { if (!canKeepFavorites()) { setAskWhere(true); return; } toggleFavorite(id); refreshFavs(); };
 
   // A newly opened tool starts at the top of the page; /tools jumps to the list.
   useEffect(() => {
@@ -312,7 +313,8 @@ const ToolsHome = ({ children }) => {
                 <h1 id="tool-title" data-testid="tool-title">{toolText(tool, lang).name}</h1>
                 <p className="k-desc">{toolText(tool, lang).description}</p>
               </div>
-              <div className="k-toolbox">
+              <SaveBar key={tool.id} tool={tool} boxRef={boxRef} fav={favs.includes(tool.id)} onStar={() => onStar(tool.id)} />
+              <div className="k-toolbox" ref={boxRef}>
                 <Tool key={tool.id} />
               </div>
             </div>
@@ -391,7 +393,7 @@ const ToolsHome = ({ children }) => {
                 {favTools.length > 0 && (
                   <div className="k-group" data-testid="favorites-section">
                     <h3 className="k-group-h"><Star className="k-ico" style={{ fill: '#e6a700', color: '#e6a700' }} aria-hidden="true" /> {t('Favorites', 'Favorieten')}</h3>
-                    <ul className="k-grid">{favTools.map((x) => <ToolCard key={x.id} tool={x} fav onStar={onStar} consent={consent} current={x.id === toolId} />)}</ul>
+                    <ul className="k-grid">{favTools.map((x) => <ToolCard key={x.id} tool={x} fav onStar={onStar} current={x.id === toolId} />)}</ul>
                   </div>
                 )}
                 {CATEGORIES.map((c) => {
@@ -400,14 +402,14 @@ const ToolsHome = ({ children }) => {
                   return (
                     <div className="k-group" key={c}>
                       <h3 className="k-group-h">{categoryName(c, lang)} <small>{items.length}</small></h3>
-                      <ul className="k-grid">{items.map((x) => <ToolCard key={x.id} tool={x} fav={favs.includes(x.id)} onStar={onStar} consent={consent} current={x.id === toolId} />)}</ul>
+                      <ul className="k-grid">{items.map((x) => <ToolCard key={x.id} tool={x} fav={favs.includes(x.id)} onStar={onStar} current={x.id === toolId} />)}</ul>
                     </div>
                   );
                 })}
               </>
             ) : (
               <ul className="k-grid" data-testid="toolbox-search-results">
-                {shown.map((x) => <ToolCard key={x.id} tool={x} fav={favs.includes(x.id)} onStar={onStar} consent={consent} current={x.id === toolId} />)}
+                {shown.map((x) => <ToolCard key={x.id} tool={x} fav={favs.includes(x.id)} onStar={onStar} current={x.id === toolId} />)}
               </ul>
             )}
           </div>
@@ -417,6 +419,7 @@ const ToolsHome = ({ children }) => {
       </main>
 
       <SiteFooter onSuggest={() => setSuggest(true)} />
+      {askWhere && <StarDialog onClose={() => setAskWhere(false)} />}
       <ToolSuggestionModal isOpen={suggest} onClose={() => setSuggest(false)} />
     </div>
   );

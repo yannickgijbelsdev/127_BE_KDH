@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePath } from '@/lib/usePath';
 import { ChevronDown, Globe } from 'lucide-react';
+import AccountButton from '../account/AccountButton';
 import { useLang, useT } from '../lib/i18n';
 import { basePath, localPath } from '../lib/lang';
 import { CATEGORIES, TOOLS, categoryName, getTool, toolHref, toolText } from '../tools/registry';
@@ -18,7 +19,7 @@ const SiteHeader = ({ onSuggest }) => {
   const ref = useRef(null);
   // The page the language switch stays on, or the homepage when this page does not exist.
   const base = basePath(pathname);
-  const page = ['/tools', '/privacy', '/terms'].includes(base) || getTool(base.replace('/tools/', '')) ? base : '/';
+  const page = ['/tools', '/privacy', '/terms', '/account'].includes(base) || getTool(base.replace('/tools/', '')) ? base : '/';
 
   useEffect(() => setOpen(false), [pathname]);
   useEffect(() => {
@@ -57,6 +58,7 @@ const SiteHeader = ({ onSuggest }) => {
             ))}
           </div>
           <button type="button" className="k-hdr-btn" onClick={onSuggest} data-testid="suggest-tool-button" aria-label={t('Suggest a tool', 'Stel een tool voor')}><span className="k-long">{t('Suggest a tool', 'Stel een tool voor')}</span><span className="k-short">{t('Suggest', 'Voorstel')}</span></button>
+          <AccountButton />
         </div>
       </div>
 

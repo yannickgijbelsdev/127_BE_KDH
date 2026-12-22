@@ -1,0 +1,66 @@
+import { useEffect, useSyncExternalStore } from 'react';
+
+// Accounts are for 127.be itself. The Autosoft domain has its own login. backend/server.py makes the same choice.
+const BACKEND = process.env.REACT_APP_BACKEND_URL || '';
+export const ACCOUNTS = !BACKEND || /^https?:\/\/(www\.)?(127\.be|localhost)(:\d+)?\/?$/.test(BACKEND);
+const API = `${BACKEND.replace(/\/$/, '')}/api/account`;
+
+/** Asks the server. Throws an error whose message is the short code from the server, such as "wrong_code". */
+export const api = async (method, path, body) => {
+  const raw = body instanceof Blob;
+  let r;
+  try {
+    r = await fetch(API + path, {
+      method,
+      credentials: 'include',
+      headers: body && !raw ? { 'Content-Type': 'application/json' } : undefined,
+      body: body && !raw ? JSON.stringify(body) : body,
+    });
+  } catch { throw new Error('offline'); }
+  const data = await r.json().catch(() => null);
+  if (r.ok) return data;
+  if (r.status === 401) setAccount(null);
+  throw new Error(r.status === 429 ? 'busy' : typeof data?.detail === 'string' ? data.detail : r.status === 422 ? 'invalid' : 'failed');
+};
+
+export const photoUrl = (account) => (account?.photo ? `${API}/photo?v=${account.photo}` : null);
+
+// undefined: not known yet, null: signed out, otherwise the account.
+let account;
+let asked = false;
+const listeners = new Set();
+
+export const getAccount = () => account || null;
+export const setAccount = (next) => {
+  account = next;
+  listeners.forEach((l) => l());
+  window.dispatchEvent(new Event('favchange'));
+};
+export const changeAccount = (part) => account && setAccount({ ...account, ...part });
+
+// This cookie holds no secret. Without it nobody is signed in, so visitors without an account cause no request.
+const maybeSignedIn = () => /(?:^|; )k_signed_in=1/.test(document.cookie);
+const load = async () => {
+  if (asked) return;
+  asked = true;
+  if (!ACCOUNTS || !maybeSignedIn()) { setAccount(null); return; }
+  try { setAccount((await api('GET', '/me')).account); } catch { asked = false; setAccount(null); }
+};
+
+const subscribe = (l) => { listeners.add(l); return () => listeners.delete(l); };
+export const useAccount = () => {
+  const now = useSyncExternalStore(subscribe, () => account, () => undefined);
+  useEffect(() => { load(); }, []);
+  return now;
+};
+
+// What waits in this tab while someone signs in: a result to save, or a tool to open again.
+const put = (key) => (value) => { try { sessionStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; } };
+const take = (key) => () => {
+  try { const v = JSON.parse(sessionStorage.getItem(key)); sessionStorage.removeItem(key); return v; } catch { return null; }
+};
+export const keepForLater = put('k_pending_result');
+export const takePending = take('k_pending_result');
+export const hasPending = () => { try { return !!sessionStorage.getItem('k_pending_result'); } catch { return false; } };
+export const openAgain = put('k_open_again');
+export const takeOpenAgain = take('k_open_again');
