@@ -248,6 +248,6 @@
 @media (max-width: 860px) { .k-guide-in { grid-template-columns: 1fr; } }
 
 /* The start button in the middle of the speed test. */
-.k-speed-go { width: clamp(96px, 27vw, 128px); aspect-ratio: 1; border-radius: 50%; background: #ffb224; color: #0b0f19; font-weight: 700; font-size: 1.25rem; transition: background-color .15s; }
+.k-speed-go { width: clamp(96px, 27vw, 128px); aspect-ratio: 1; border-radius: 50%; background: #ffb224; color: #0b0f19; font-weight: 700; font-size: clamp(1rem, 4.6vw, 1.25rem); transition: background-color .15s; }
 .k-speed-go:hover { background: #ffc65c; }
 .k-speed-go:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }

@@ -237,7 +237,7 @@ const SpeedTest = () => {
 
   const round = (x) => x.toLocaleString(locale(lang), { minimumFractionDigits: 0, maximumFractionDigits: x < 10 ? 1 : 0 });
   const steps = { ping: t('Measuring response time', 'Reactietijd meten'), down: t('Measuring download', 'Download meten'), up: t('Measuring upload', 'Upload meten') };
-  const live = phase === 'down' ? recent(r.downs) : phase === 'up' ? recent(r.ups) : state === 'done' ? r.down : 0;
+  const live = phase === 'down' ? recent(r.downs) : phase === 'up' ? recent(r.ups) : 0;
   const down = r.down || 0;
   const fit = down >= 100 ? t('Fast: plenty for a whole household', 'Snel: ruim genoeg voor een heel gezin')
     : down >= 25 ? t('Good: fine for 4K films and a few people online', 'Goed: prima voor 4K-films en een paar mensen tegelijk')
@@ -247,26 +247,25 @@ const SpeedTest = () => {
 
   return (
     <div className="space-y-5">
-      <Dial
+      {(state === 'ready' || state === 'running') && <Dial
         mbps={live}
         color={phase === 'up' ? UP : DOWN}
         value={(x) => (phase === 'ping' ? (r.ping === undefined ? '…' : Math.round(r.ping)) : round(x))}
         unit={phase === 'ping' ? 'ms' : 'Mbps'}
-        label={phase ? steps[phase] : 'Download'}
+        label={steps[phase]}
       >
-        {(state === 'ready' || state === 'failed') && (
+        {state === 'ready' && (
           <button type="button" onClick={start} data-testid="speed-start" aria-label={t('Start the speed test', 'Start de speedtest')} className="k-speed-go">
-            {state === 'ready' ? 'Start' : t('Again', 'Opnieuw')}
+            Start
           </button>
         )}
-      </Dial>
+      </Dial>}
       <p role="status" className="sr-only">{phase ? steps[phase] : state === 'done' ? t('Done', 'Klaar') : ''}</p>
 
       {state === 'running' && <div className="flex justify-center"><Btn variant="secondary" onClick={stop} testid="speed-stop">Stop</Btn></div>}
-      {state === 'done' && (
-        <div className="flex flex-wrap justify-center items-center gap-3">
-          <Btn onClick={start} testid="speed-again">{t('Test again', 'Test opnieuw')}</Btn>
-          <CopyBtn text={summary} label={t('Copy the result', 'Kopieer het resultaat')} testid="speed-copy" />
+      {(state === 'done' || state === 'failed') && (
+        <div className="flex justify-center">
+          <button type="button" onClick={start} data-testid="speed-again" className="k-speed-go">{t('Again', 'Opnieuw')}</button>
         </div>
       )}
       {state === 'failed' && <Verdict state="bad" title={t('The test could not reach the measuring server.', 'De test kon de meetserver niet bereiken.')} testid="speed-verdict"><p>{t('Check your connection, or switch off your ad blocker or VPN for this page.', 'Controleer je verbinding of zet je adblocker of VPN uit voor deze pagina.')}</p></Verdict>}
@@ -291,6 +290,7 @@ const SpeedTest = () => {
             <Responses r={r} />
             <Waits down={r.down} up={r.up} />
           </div>
+          <CopyBtn text={summary} label={t('Copy the result', 'Kopieer het resultaat')} testid="speed-copy" />
         </>
       )}
 
