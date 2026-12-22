@@ -26,6 +26,7 @@ import io
 from urllib.parse import urlparse
 
 import domain_info
+import security_scan
 import site_test
 from indexnow import submit_new_pages
 
@@ -719,7 +720,18 @@ class SiteTestRequest(BaseModel):
 @api_router.post("/site-test")
 async def test_site(body: SiteTestRequest, request: Request):
     """Tests a website. Answers with one JSON event per line while it works; koodh.com uses this as well."""
-    test = site_test.Test(body.url, body.lang)
+    return stream_test(site_test.Test(body.url, body.lang), request)
+
+class SecurityScanRequest(SiteTestRequest):
+    # Asks for the full scan, which only runs on a website that carries the code belonging to this key.
+    key: Optional[str] = Field(default=None, pattern=security_scan.KEY)
+
+@api_router.post("/security-scan")
+async def scan_site(body: SecurityScanRequest, request: Request):
+    """Looks for security problems of a website. Answers like the website test."""
+    return stream_test(security_scan.Scan(body.url, body.lang, body.key), request)
+
+def stream_test(test: site_test.Test, request: Request):
     client_ip = (request.headers.get("x-forwarded-for") or "").split(",")[0].strip() or (request.client.host if request.client else "")
     if test.url and (tests_running >= MAX_TESTS_AT_ONCE or not test_limiter.take(client_ip) or not all_tests_limiter.take("all") or not tested_site_limiter.take(urlparse(test.url).hostname)):
         raise HTTPException(status_code=429, detail="busy")

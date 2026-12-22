@@ -21,6 +21,7 @@ import { PROJECTS, arePlayerNames, composeFile, isMinecraftVersion, minecraftFil
 import { age, inUse, mailProvider, nameProvider, readDate, reverseName, statusText } from './whois.js';
 import { MARKS, place, recent, seconds, spell, uses } from './speed.js';
 import { EMPTY, addEvent, grade, parts, readEvents } from './siteTest.js';
+import { codeOf, hostOf } from './securityScan.js';
 import { energyCost, loan, loanLeft, settle } from './household.js';
 
 test('numbers as people type them', () => {
@@ -278,4 +279,9 @@ test('website test', async () => {
   assert.deepEqual([state.files.length, state.total], [1, 2]);
   assert.deepEqual([100, 90, 89, 50, 49].map(grade), ['ok', 'ok', 'warn', 'warn', 'bad']);
   assert.deepEqual(parts('Use `a` now'), [['Use ', false], ['a', true], [' now', false]]);
+});
+
+test('security scan: the code and the name of the website', async () => {
+  assert.equal(await codeOf('a'.repeat(48)), '127-97daac0ee9998dfcad6c9c0970da5ca411c86233'); // the same as in backend/tests/test_security_scan.py
+  for (const s of ['https://www.Example.com/contact?a=1', 'www.example.com', ' www.example.com:443/ ']) assert.equal(hostOf(s), 'www.example.com');
 });

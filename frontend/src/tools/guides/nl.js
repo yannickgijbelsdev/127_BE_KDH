@@ -553,6 +553,16 @@ export const NL = {
       ['Wat gebeurt er met het adres dat ik invul?', 'Onze server opent de pagina en vergeet haar daarna. De website zelf ziet een bezoek van onze server, niet je IP-adres.'],
     ],
   },
+  'security-scan': {
+    title: 'Website scannen op lekken en wat openstaat',
+    how: ['Typ het adres van een website, zoals voorbeeld.be, en doe de snelle scan.', 'Is het je eigen website? Kies dan de volledige scan en zet je code erop. Dan zoeken we ook naar openstaande bestanden, gelekte sleutels en open poorten.', 'Los eerst op wat dringend is. Bij elk probleem lees je wat je moet doen.'],
+    faq: [
+      ['Waarom moet ik bewijzen dat een website van mij is?', 'De volledige scan toont waar een website lekt. Dat hoort niemand anders te zien. De snelle scan kijkt alleen naar wat elke bezoeker al krijgt en werkt dus op elke website.'],
+      ['Kan de scan iets stukmaken?', 'Nee. Hij leest alleen, met ongeveer honderd aanvragen bij een volledige scan. Hij raadt geen wachtwoorden en verandert niets. Een firewall kan hem wel opmerken.'],
+      ['Is mijn website veilig als er niets gevonden wordt?', 'Dat is niet zeker. We zoeken van buitenaf naar veelgemaakte fouten. Voor een lek achter een login of in je eigen code is een test door een mens nodig.'],
+      ['Wat bewaren jullie?', 'Niets. We noemen een openstaand bestand of gelekte sleutel, maar tonen of bewaren niet wat erin staat. De sleutel die bij je code hoort, blijft in je browser.'],
+    ],
+  },
   'whois-lookup': {
     title: 'WHOIS opzoeken voor .be en elke andere extensie',
     how: ['Typ een domein, zoals voorbeeld.be.', 'Lees sinds wanneer het bestaat, wanneer het vervalt en bij welke registrar het staat.', 'Kijk onderaan voor het volledige antwoord van het register.'],

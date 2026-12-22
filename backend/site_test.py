@@ -194,7 +194,7 @@ class Session:
             self.open.discard(connection.sock)
         connection.close()
 
-    def get(self, url: str, limit: int = MAX_FILE, body: bool = True, fresh: bool = False, until: float = None, encoding: str = 'gzip, deflate') -> Answer:
+    def get(self, url: str, limit: int = MAX_FILE, body: bool = True, fresh: bool = False, until: float = None, encoding: str = 'gzip, deflate', extra: dict = None) -> Answer:
         """One request, without following redirects. The body stops at `limit` bytes."""
         parts = urlsplit(url)
         if parts.scheme not in ('http', 'https') or not parts.hostname or parts.username is not None:
@@ -210,7 +210,7 @@ class Session:
             kept = None if fresh or not self.idle.get(key) else self.idle[key].pop()
         if kept:
             try:
-                return self._ask(kept, key, parts, {'dns': 0, 'connect': 0, 'tls': 0}, limit, body, until, encoding)
+                return self._ask(kept, key, parts, {'dns': 0, 'connect': 0, 'tls': 0}, limit, body, until, encoding, extra)
             except (OSError, http.client.HTTPException):
                 pass  # the website had closed it already, so open a new one
         context = None
@@ -220,9 +220,9 @@ class Session:
         connection = http.client.HTTPConnection(host, port)
         connection.sock = sock
         connection.auto_open = 0  # or http.client opens a connection by itself, past the check above
-        return self._ask(connection, key, parts, times, limit, body, until, encoding)
+        return self._ask(connection, key, parts, times, limit, body, until, encoding, extra)
 
-    def _ask(self, connection, key, parts, times, limit, body, until, encoding):
+    def _ask(self, connection, key, parts, times, limit, body, until, encoding, extra):
         keep = False
         try:
             begin = time.monotonic()
@@ -231,7 +231,7 @@ class Session:
             connection.putrequest('GET', target, skip_host=True, skip_accept_encoding=True)
             for name, value in {
                 'Host': key[1] if key[2] == default else f'{key[1]}:{key[2]}', 'User-Agent': USER_AGENT, 'Accept': '*/*' if encoding != 'gzip, deflate' else 'text/html,application/xhtml+xml,*/*;q=0.8',
-                'Accept-Encoding': encoding, 'Accept-Language': 'nl,en;q=0.8',
+                'Accept-Encoding': encoding, 'Accept-Language': 'nl,en;q=0.8', **(extra or {}),
             }.items():
                 connection.putheader(name, value)
             connection.endheaders()
@@ -601,6 +601,8 @@ def judge_access(page):
 # ---------- putting it together ----------
 
 class Test:
+    seconds = None  # for the whole test, when it is not TOTAL_SECONDS
+
     def __init__(self, text: str, lang: str):
         self.lang = 'en' if lang == 'en' else 'nl'
         self.url, self.chosen = start_url(text)
@@ -854,7 +856,7 @@ class Test:
         """run(), with an end to it: a result, or an error the visitor can read."""
         steps = self.run()
         # Closing the connections ends whatever the threads are waiting for.
-        end = asyncio.get_running_loop().call_later(TOTAL_SECONDS, self.session.close)
+        end = asyncio.get_running_loop().call_later(self.seconds or TOTAL_SECONDS, self.session.close)
         try:
             async for event in steps:
                 if self.session.closed:

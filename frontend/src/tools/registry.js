@@ -206,8 +206,10 @@ export const TOOLS = [
   { id: 'cron-generator', name: 'Cron Expression Generator', description: 'Build and explain cron expressions.', category: 'Developer',
     nl: { name: 'Cron-expressie maken', description: 'Maak een cron-expressie en lees wat ze doet.' }, words: 'crontab taak planner' },
 
-  { id: 'website-test', name: 'Website Test', description: 'Test a website on speed, findability, security and mobile use. You get a score out of 100 and see what to improve.', category: 'Web', related: ['domain-check', 'whois-lookup', 'speed-test'],
+  { id: 'website-test', name: 'Website Test', description: 'Test a website on speed, findability, security and mobile use. You get a score out of 100 and see what to improve.', category: 'Web', related: ['security-scan', 'domain-check', 'whois-lookup', 'speed-test'],
     nl: { name: 'Website testen', description: 'Test een website op snelheid, vindbaarheid, beveiliging en mobiel gebruik. Je krijgt een score op 100 en ziet wat beter kan.' }, words: 'websitetest website tester pagespeed lighthouse seo score snelheid site check laadtijd' },
+  { id: 'security-scan', name: 'Website Security Scan', description: 'Scan a website for security problems. On your own website it also finds open files, leaked keys, backups and open ports.', category: 'Web', related: ['website-test', 'domain-check', 'whois-lookup'],
+    nl: { name: 'Website scannen op lekken', description: 'Scan een website op beveiligingsproblemen. Op je eigen website zoekt hij ook openstaande bestanden, gelekte sleutels, back-ups en open poorten.' }, words: 'security scanner beveiliging veiligheid lek kwetsbaarheid vulnerability pentest hack open poorten port scan env git' },
   { id: 'http-status', name: 'HTTP Status Code Lookup', description: 'Look up HTTP status codes and meanings.', category: 'Web',
     nl: { name: 'HTTP-statuscodes', description: 'Zoek op wat een HTTP-statuscode betekent.' }, words: '404 500 foutcode' },
   { id: 'mime-type', name: 'MIME Type Lookup', description: 'Find MIME types for file extensions.', category: 'Web',
@@ -218,7 +220,7 @@ export const TOOLS = [
     nl: { name: 'DNS opzoeken', description: 'Zoek de DNS-records van een domein op.' }, words: 'dns records mx txt' },
   { id: 'whois-lookup', name: 'WHOIS Lookup', description: 'See since when a domain exists, when it expires, at which registrar, and where its website and mail run.', category: 'Web',
     nl: { name: 'WHOIS opzoeken', description: 'Zie sinds wanneer een domein bestaat, wanneer het vervalt, bij welke registrar, en waar de website en mail draaien.' }, words: 'domein eigenaar registratie vervalt' },
-  { id: 'domain-check', name: 'Domain & E-mail Check', description: 'See SPF, DKIM, DMARC, mail servers and certificate of a domain at once.', category: 'Web', related: ['website-test', 'dns-lookup', 'whois-lookup'],
+  { id: 'domain-check', name: 'Domain & E-mail Check', description: 'See SPF, DKIM, DMARC, mail servers and certificate of a domain at once.', category: 'Web', related: ['website-test', 'security-scan', 'dns-lookup', 'whois-lookup'],
     nl: { name: 'Domein en e-mail controleren', description: 'Zie SPF, DKIM, DMARC, mailservers en certificaat van een domein in één keer.' }, words: 'spf dkim dmarc mx ssl mail spam dns' },
 
   { id: 'color-palette', name: 'Color Palette Generator', description: 'Generate color palettes and shades.', category: 'Design',
