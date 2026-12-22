@@ -78,6 +78,8 @@ def site(monkeypatch):
     monkeypatch.setattr(s.socket, 'create_connection', connect)
     monkeypatch.setattr(s.socket, 'getaddrinfo', lambda host, *_, **__: [(socket.AF_INET, socket.SOCK_STREAM, 0, '', ('10.0.0.5' if host.startswith('private') else '93.184.216.34', 0))])
     monkeypatch.setattr(s, 'public_addresses', lambda host: ['93.184.216.34'] if host == 'private-here.example.com' else ['10.0.0.5'] if host == 'private-everywhere.example.com' else [])
+    monkeypatch.setattr(s, 'BETWEEN', 0)
+    monkeypatch.setattr(s, 'READING', 0)
     Site.asked.clear()
     yield server
     server.shutdown()
@@ -107,6 +109,7 @@ def test_whole_test(site):
     assert said['blocking'] == 'Before anything shows, the browser waits for 1 script and 1 style file.'
     assert 'bread.jpg' in said['images'] and 'old.js' in said['broken'] and 'nginx/1.2.3' in said['versions']
     assert {f['name'] for f in result['files']} == {'style.css', 'old.js', 'new.js', 'bread.jpg'}
+    assert Site.asked.count('/bread.jpg') == s.ROUNDS and len(result['files']) == 4
     assert '/later.jpg' not in Site.asked and '/pixel.gif' not in Site.asked
     costs = [i['cost'] for i in result['improve']]
     assert costs == sorted(costs, reverse=True)

@@ -545,7 +545,7 @@ export const NL = {
   },
   'website-test': {
     title: 'Website testen: score op 100 en verbeterpunten',
-    how: ['Typ het adres van een website, zoals voorbeeld.be.', 'Volg live wat er getest wordt: de reactietijd, elk bestand en elk punt dat we nakijken.', 'Begin bij het bovenste verbeterpunt. Daar win je de meeste punten mee.'],
+    how: ['Typ het adres van een website, zoals voorbeeld.be.', 'Volg live wat er getest wordt: de reactietijd, elk bestand en elk punt dat we nakijken. We meten meerdere keren, dus het duurt ongeveer een kwart minuut.', 'Begin bij het bovenste verbeterpunt. Daar win je de meeste punten mee.'],
     faq: [
       ['Hoe wordt de score berekend?', 'Snelheid telt voor 40 van de 100 punten. Vindbaarheid, beveiliging en mobiel gebruik tellen elk voor 20. Bij elk verbeterpunt zie je hoeveel het kost.'],
       ['Waarom geeft Google PageSpeed een ander cijfer?', 'Google opent de pagina in een echte browser en doet een trage telefoon na. Wij meten vanaf onze server wat je website verstuurt. Gebruik de cijfers naast elkaar.'],

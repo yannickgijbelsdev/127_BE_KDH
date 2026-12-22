@@ -273,6 +273,9 @@ test('website test', async () => {
   await readEvents(body, (e) => { state = addEvent(state, e); });
   assert.deepEqual(state.steps, [{ id: 'open', label: 'Één', state: 'done', detail: undefined }]);
   assert.equal(state.result.score, 80);
+  // Every round of downloading starts the list again.
+  state = [1, 2, 1].reduce((t, done) => addEvent(t, { type: 'file', name: `f${done}`, done, total: 2 }), EMPTY);
+  assert.deepEqual([state.files.length, state.total], [1, 2]);
   assert.deepEqual([100, 90, 89, 50, 49].map(grade), ['ok', 'ok', 'warn', 'warn', 'bad']);
   assert.deepEqual(parts('Use `a` now'), [['Use ', false], ['a', true], [' now', false]]);
 });

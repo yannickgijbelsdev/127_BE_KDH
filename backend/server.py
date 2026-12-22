@@ -709,7 +709,7 @@ async def look_up_domain(body: DomainLookup, request: Request):
 test_limiter = domain_info.Limiter(6, 60)
 tested_site_limiter = domain_info.Limiter(10, 300)
 all_tests_limiter = domain_info.Limiter(40, 60)
-MAX_TESTS_AT_ONCE = 5
+MAX_TESTS_AT_ONCE = 10
 tests_running = 0
 
 class SiteTestRequest(BaseModel):

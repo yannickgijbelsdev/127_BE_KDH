@@ -28,7 +28,7 @@ import dns.exception
 import dns.resolver
 
 import domain_info
-from site_test_texts import CATEGORIES, CHECKS, ELSEWHERE, ERRORS, KINDS, METRICS, NEIGHBOUR, SCRIPTED, STEPS, amount, size, spoken
+from site_test_texts import CATEGORIES, CHECKED, CHECKS, ELSEWHERE, ERRORS, KINDS, METRICS, NEIGHBOUR, ROUND, SCRIPTED, STEPS, amount, size, spoken
 
 USER_AGENT = 'Mozilla/5.0 (compatible; 127-website-test/1.0; +https://127.be/tools/website-test/)'
 TIMEOUT = 10            # seconds without a sign of life from the website
@@ -40,6 +40,10 @@ MAX_FILE = 8_000_000
 MAX_REDIRECTS = 6
 # The website this backend belongs to. VDC sets it.
 OWN_HOST = urlsplit(os.environ.get('FRONTEND_URL', '')).hostname
+MEASUREMENTS = 7        # of the response time, spread over a few seconds so one hiccup does not count
+ROUNDS = 3              # of downloading all files
+BETWEEN = .4            # seconds between two measurements
+READING = .2            # seconds each check stays in view while the test runs
 PARALLEL = 6            # what a browser does per website
 
 logger = logging.getLogger(__name__)
@@ -123,6 +127,14 @@ class Session:
                     sock.shutdown(socket.SHUT_RDWR)
                 except OSError:
                     pass
+
+    def hang_up(self):
+        """Ends the connections that wait for another request, so the next round starts like a new visitor."""
+        with self.lock:
+            waiting = [connection for kept in self.idle.values() for connection in kept]
+            self.idle.clear()
+        for connection in waiting:
+            self.drop(connection)
 
     def resolve(self, host: str) -> str:
         if host not in self.addresses:
@@ -446,6 +458,10 @@ def read_page(answer: Answer) -> Page:
 
 # ---------- judging ----------
 
+def first_byte(times: dict) -> float:
+    return times['connect'] + times['tls'] + times['wait']
+
+
 def scale(value: float, good: float, bad: float) -> float:
     """1 up to `good`, 0 from `bad`, and in between in proportion."""
     return max(0.0, min(1.0, (bad - value) / (bad - good)))
@@ -695,6 +711,32 @@ class Test:
         except (Failed, OSError):
             return None
 
+    async def download(self, wanted, files):
+        """All files once, the way a browser does it. Fills `files`, and ends with how many did not make it in time."""
+        zero = time.monotonic()
+        until = zero + FILES_SECONDS
+        waiting = {asyncio.get_running_loop().run_in_executor(self.files_pool, self.file, url, sort, zero, until) for url, sort in wanted}
+        while waiting and time.monotonic() < until:
+            done, waiting = await asyncio.wait(waiting, timeout=max(.1, until - time.monotonic()), return_when=asyncio.FIRST_COMPLETED)
+            for job in done:
+                entry = job.result()
+                files.append(entry)
+                yield {'type': 'file', 'name': entry['name'], 'host': entry['host'], 'kind': self.say(KINDS[entry['kind']]), 'size': spoken('{size}', {'size': size(entry['bytes'])}, self.lang), 'ms': round(entry['ms']), 'status': entry['status'], 'done': len(files), 'total': len(wanted)}
+        for job in waiting:
+            job.cancel()
+        yield {'type': 'missed', 'count': len(waiting)}
+
+    async def show(self, step, found):
+        """The checks of a step one by one, slowly enough to read along."""
+        count = 0
+        for one in found:
+            result = self.check(*one)
+            count += 1
+            yield self.step(step, 'busy', result['title'])
+            yield result
+            await asyncio.sleep(READING)
+        yield self.step(step, 'done', spoken(self.say(CHECKED), {'count': count}, self.lang))
+
     # The test itself.
 
     async def run(self):
@@ -716,56 +758,54 @@ class Test:
         yield self.step('open', 'done', main.url)
 
         yield self.step('response', 'busy')
-        measured = [main.times]
-        for turn in range(2):
+        measured, begin = [main.times], time.monotonic()
+        while len(measured) < MEASUREMENTS and time.monotonic() - begin < 10:
+            yield self.step('response', 'busy', f'{len(measured)}/{MEASUREMENTS}, {spoken("{time}", {"time": amount(first_byte(measured[-1]))}, self.lang)}')
+            await asyncio.sleep(BETWEEN)
             try:
-                again = await self.thread(self.session.get, main.url, body=False, fresh=True)
-                measured.append(again.times)
+                measured.append((await self.thread(self.session.get, main.url, body=False, fresh=True)).times)
             except (Failed, OSError, http.client.HTTPException):
-                pass
-            yield self.step('response', 'busy', f'{turn + 2}/3')
-        firsts = [m['connect'] + m['tls'] + m['wait'] for m in measured]
-        times = {'dns': main.times['dns'], **{part: statistics.median(m[part] for m in measured) for part in ('connect', 'tls', 'wait')}, 'first': statistics.median(firsts)}
+                break
+        times = {'dns': main.times['dns'], **{part: statistics.median(m[part] for m in measured) for part in ('connect', 'tls', 'wait')}, 'first': statistics.median(map(first_byte, measured))}
         yield self.step('response', 'done', spoken('{time}', {'time': amount(times['first'])}, self.lang))
 
         yield self.step('files', 'busy')
         wanted = list(page.files.items())[:MAX_FILES]
-        zero = time.monotonic()
-        until = zero + FILES_SECONDS
-        jobs = [asyncio.get_running_loop().run_in_executor(self.files_pool, self.file, url, sort, zero, until) for url, sort in wanted]
-        files, waiting = [], set(jobs)
-        while waiting and time.monotonic() < until:
-            done, waiting = await asyncio.wait(waiting, timeout=max(.1, until - time.monotonic()), return_when=asyncio.FIRST_COMPLETED)
-            for job in done:
-                entry = job.result()
-                files.append(entry)
-                yield {'type': 'file', 'name': entry['name'], 'host': entry['host'], 'kind': self.say(KINDS[entry['kind']]), 'size': spoken('{size}', {'size': size(entry['bytes'])}, self.lang), 'ms': round(entry['ms']), 'status': entry['status'], 'done': len(files), 'total': len(wanted)}
-        for job in waiting:
-            job.cancel()
-        missed = len(waiting)
-        after_page = times['first'] + main.times['read']
-        loaded = after_page + max((f['start'] + f['ms'] for f in files), default=0)
-        yield self.step('files', 'done', f'{len(files)}/{len(wanted)}')
+        rounds = []
+        while True:
+            begin, files, missed = time.monotonic(), [], 0
+            async for event in self.download(wanted, files):
+                if event['type'] == 'missed':
+                    missed = event['count']
+                else:
+                    yield event
+            if not rounds or not missed:
+                rounds.append((max((f['start'] + f['ms'] for f in files), default=0), files, missed))
+            # Not again when it is slow or heavy: that would only bother the website.
+            if missed or not files or len(rounds) == ROUNDS or time.monotonic() - begin > 5 or sum(f['bytes'] for f in files) > 10_000_000:
+                break
+            await asyncio.sleep(BETWEEN)
+            self.session.hang_up()
+            yield self.step('files', 'busy', spoken(self.say(ROUND), {'round': len(rounds) + 1, 'rounds': ROUNDS}, self.lang))
+        took, files, missed = sorted(rounds, key=lambda x: x[0])[(len(rounds) - 1) // 2]
+        loaded = times['first'] + main.times['read'] + took
         line = await self.thread(self.handshake, host) if main.url.startswith('https://') else None
-        for found in judge_speed(times, loaded, page, main, files, missed, way, line and line['http2']):
-            yield self.check(*found)
+        async for event in self.show('files', judge_speed(times, loaded, page, main, files, missed, way, line and line['http2'])):
+            yield event
 
         yield self.step('seo', 'busy')
         robots, sitemap = await self.thread(self.robots, main.url)
-        for found in judge_seo(page, main, robots, sitemap):
-            yield self.check(*found)
-        yield self.step('seo', 'done')
+        async for event in self.show('seo', judge_seo(page, main, robots, sitemap)):
+            yield event
 
         yield self.step('security', 'busy')
         to_https = main.url.startswith('https://') and await self.thread(self.http_goes_to_https, host)
-        for found in judge_security(page, main, self.session, line, to_https):
-            yield self.check(*found)
-        yield self.step('security', 'done')
+        async for event in self.show('security', judge_security(page, main, self.session, line, to_https)):
+            yield event
 
         yield self.step('access', 'busy')
-        for found in judge_access(page):
-            yield self.check(*found)
-        yield self.step('access', 'done')
+        async for event in self.show('access', judge_access(page)):
+            yield event
         yield self.result(main, times, loaded, files, missed, len(page.files) - len(wanted), page)
 
     def result(self, main, times, loaded, files, missed, left_out, page):

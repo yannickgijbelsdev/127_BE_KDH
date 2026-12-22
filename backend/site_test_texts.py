@@ -37,8 +37,8 @@ def spoken(text: str, values: dict, lang: str) -> str:
 # (id, name, what happens in it)
 STEPS = [
     ('open', ('Open the website', 'Website openen'), ('Look up the address, follow redirects and read the page.', 'Het adres opzoeken, doorverwijzingen volgen en de pagina lezen.')),
-    ('response', ('Response time', 'Reactietijd'), ('Ask for the page three times and take the middle time.', 'De pagina drie keer opvragen en de middelste tijd nemen.')),
-    ('files', ('Speed and files', 'Snelheid en bestanden'), ('Download the images, styles and scripts the page asks for.', 'De afbeeldingen, opmaak en scripts downloaden die de pagina opvraagt.')),
+    ('response', ('Response time', 'Reactietijd'), ('Ask for the page seven times, spread out, and take the middle time.', 'De pagina zeven keer verspreid opvragen en de middelste tijd nemen.')),
+    ('files', ('Speed and files', 'Snelheid en bestanden'), ('Download everything the page asks for, up to three times, and take the middle time.', 'Alles downloaden wat de pagina opvraagt, tot drie keer, en de middelste tijd nemen.')),
     ('seo', ('Findability', 'Vindbaarheid'), ('Check what search engines get to see.', 'Nakijken wat zoekmachines te zien krijgen.')),
     ('security', ('Security', 'Beveiliging'), ('Check the certificate and the settings the server sends.', 'Het certificaat en de instellingen van de server nakijken.')),
     ('access', ('Mobile and accessible', 'Mobiel en toegankelijk'), ('Check whether everyone can use the page, on a phone too.', 'Nakijken of iedereen de pagina kan gebruiken, ook op een telefoon.')),
@@ -58,6 +58,9 @@ SCRIPTED = (
     'This page is built by scripts in the browser. We test what the server sends, so images, links and texts that appear later do not count.',
     'Deze pagina wordt pas in de browser opgebouwd door scripts. We testen wat de server stuurt, dus afbeeldingen, links en teksten die later verschijnen, tellen niet mee.',
 )
+
+ROUND = ('Round {round} of {rounds}', 'Ronde {round} van {rounds}')
+CHECKED = ('{count|point|points} checked', '{count|punt|punten} nagekeken')
 
 # (id, share of the score, name)
 CATEGORIES = [
