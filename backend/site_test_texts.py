@@ -44,6 +44,11 @@ STEPS = [
     ('access', ('Mobile and accessible', 'Mobiel en toegankelijk'), ('Check whether everyone can use the page, on a phone too.', 'Nakijken of iedereen de pagina kan gebruiken, ook op een telefoon.')),
 ]
 
+ELSEWHERE = (
+    '{asked} sent our test on to {landed}, for example to ask about cookies. This score is about that page.',
+    '{asked} stuurde onze test door naar {landed}, bijvoorbeeld om toestemming voor cookies te vragen. Deze score gaat over die pagina.',
+)
+
 SCRIPTED = (
     'This page is built by scripts in the browser. We test what the server sends, so images, links and texts that appear later do not count.',
     'Deze pagina wordt pas in de browser opgebouwd door scripts. We testen wat de server stuurt, dus afbeeldingen, links en teksten die later verschijnen, tellen niet mee.',
