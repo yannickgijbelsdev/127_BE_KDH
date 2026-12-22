@@ -5,6 +5,7 @@ import { localPath } from '../lib/lang';
 import { getTool, toolHref, toolText } from '../tools/registry';
 import { openCookieSettings } from '../utils/consent';
 import { ACCOUNTS } from '../account/store';
+import Logo from './Logo';
 
 const POPULAR = ['qr-code', 'secret-santa', 'pdf-merge', 'image-compressor', 'domain-check', 'dead-pixel'];
 
@@ -28,7 +29,7 @@ const SiteFooter = ({ onSuggest }) => {
           <li><a href="https://koodh.com" target="_blank" rel="noopener noreferrer">koodh.com</a></li>
         </ul>
       </div>
-      <div className="k-wrap k-ftr-big" aria-hidden="true"><img src="/img/127-on-light.svg" alt="" draggable="false" /></div>
+      <div className="k-wrap k-ftr-big" aria-hidden="true"><Logo ink="#0b0f19" slash="#f59e0b" /></div>
       <div className="k-wrap k-ftr-legal">
         <span>© {new Date().getFullYear()} Koodh</span>
         <Link href={localPath(lang, '/privacy')} data-testid="footer-privacy-link">{t('Privacy policy', 'Privacybeleid')}</Link>
