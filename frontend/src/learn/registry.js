@@ -136,7 +136,9 @@ export const LESSONS = [
 export const getLesson = (id) => LESSONS.find((l) => l.id === id);
 export const lessonText = (lesson, lang) => (lang === 'nl' ? lesson.nl : lesson);
 export const groupName = (id, lang) => { const g = GROUPS.find((x) => x.id === id); return lang === 'nl' ? g.nl : g.name; };
-export const lessonHref = (lesson, lang) => localPath(lang, `/learn/${lesson.id}`);
+/** The start page of 127 Learn. Every link to it goes through here and lessonHref, so it can move to its own address. */
+export const learnHref = (lang) => localPath(lang, '/learn');
+export const lessonHref = (lesson, lang) => `${learnHref(lang)}/${lesson.id}`;
 
 /** Other tutorials to read next: the same group first, then the ones around it. */
 export const relatedLessons = (lesson, n = 3) => {

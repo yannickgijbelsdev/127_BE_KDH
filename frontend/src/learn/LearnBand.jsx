@@ -2,38 +2,32 @@
 import React from 'react';
 import Link from 'next/link';
 import { useLang, useT } from '../lib/i18n';
-import { localPath } from '../lib/lang';
-import LessonCard from './LessonCard';
-import { LESSONS, getLesson, searchLessons } from './registry';
+import Logo from '../site/Logo';
+import { LESSONS, learnHref, searchLessons } from './registry';
 
-const SHOWN = ['outlook-signature', 'microsoft-authenticator', 'onedrive-restore', 'windows-printer'];
-
-/** On the homepage: a few tutorials and the way to all of them. */
+/** On the homepage of the tools: the way to 127 Learn. */
 const LearnBand = () => {
   const lang = useLang();
   const t = useT();
   return (
-    <section className="k-wrap k-learnband" aria-labelledby="k-learnband">
-      <div className="k-tools-head">
-        <h2 id="k-learnband">127 Learn</h2>
-        <p>{t('Step-by-step tutorials for Microsoft, Google, iPhone and other software, in plain language.', 'Tutorials, stap voor stap, voor Microsoft, Google, iPhone en andere software. In gewone taal.')}</p>
-      </div>
-      <ul className="k-grid">{SHOWN.map(getLesson).map((l) => <LessonCard key={l.id} lesson={l} />)}</ul>
-      <p><Link href={localPath(lang, '/learn')} prefetch={false} className="k-btn" data-testid="all-lessons">{t(`See all ${LESSONS.length} tutorials`, `Bekijk alle ${LESSONS.length} tutorials`)}</Link></p>
+    <section className="k-frame k-learnband" aria-label="127 Learn">
+      <Logo learn ink="#0b0f19" slash="#f7f9fd" />
+      <p>{t(`${LESSONS.length} tutorials to set up Microsoft, Google, iPhone and other software yourself.`, `${LESSONS.length} tutorials om Microsoft, Google, iPhone en andere software zelf in te stellen.`)}</p>
+      <Link href={learnHref(lang)} prefetch={false} className="k-btn" data-testid="to-learn">{t('Go to 127 Learn', 'Ga naar 127 Learn')}</Link>
     </section>
   );
 };
 
-/** Tutorials that match what someone searches on the homepage, above the tools. */
+/** Says how many tutorials match what someone searches among the tools. */
 export const LearnFound = ({ query }) => {
   const lang = useLang();
-  const found = searchLessons(query, lang).slice(0, 4);
-  if (!found.length) return null;
+  const t = useT();
+  const n = searchLessons(query, lang).length;
+  if (!n) return null;
   return (
-    <div className="k-group k-learnfound" data-testid="lessons-found">
-      <h3 className="k-group-h">Tutorials</h3>
-      <ul className="k-grid">{found.map((l) => <LessonCard key={l.id} lesson={l} />)}</ul>
-    </div>
+    <p className="k-learnfound" data-testid="lessons-found">
+      <Link href={`${learnHref(lang)}/?q=${encodeURIComponent(query)}`} prefetch={false}>{t(`${n} ${n === 1 ? 'tutorial' : 'tutorials'} about this in 127 Learn`, `${n} ${n === 1 ? 'tutorial' : 'tutorials'} hierover in 127 Learn`)}</Link>
+    </p>
   );
 };
 

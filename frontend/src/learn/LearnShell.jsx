@@ -1,20 +1,20 @@
 'use client';
 import React, { useState } from 'react';
-import SiteHeader from '../site/SiteHeader';
-import SiteFooter from '../site/SiteFooter';
 import ToolSuggestionModal from '../components/ToolSuggestionModal';
 import { useLang } from '../lib/i18n';
+import LearnFooter from './LearnFooter';
+import LearnHeader from './LearnHeader';
 
-/** Header and footer around the pages of 127 Learn. */
+/** 127 Learn around its pages: its own header and footer. */
 const LearnShell = ({ children }) => {
   const lang = useLang();
   const [suggest, setSuggest] = useState(false);
   return (
-    <div className="k-site" lang={lang}>
-      <SiteHeader onSuggest={() => setSuggest(true)} />
+    <div className="k-site k-learn" lang={lang}>
+      <LearnHeader />
       <main>{children}</main>
-      <SiteFooter onSuggest={() => setSuggest(true)} />
-      <ToolSuggestionModal isOpen={suggest} onClose={() => setSuggest(false)} />
+      <LearnFooter onSuggest={() => setSuggest(true)} />
+      <ToolSuggestionModal lesson isOpen={suggest} onClose={() => setSuggest(false)} />
     </div>
   );
 };

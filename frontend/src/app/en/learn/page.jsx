@@ -1,10 +1,9 @@
 import JsonLd from '@/components/JsonLd';
-import LearnHome from '@/learn/LearnHome';
-import LearnShell from '@/learn/LearnShell';
+import LearnStart from '@/learn/LearnStart';
 import { lessonListLd, pageMetadata } from '@/lib/seo';
 
 export const metadata = pageMetadata('/learn', 'en');
 
 export default function EnglishLearnPage() {
-  return <LearnShell><JsonLd data={lessonListLd('en')} /><LearnHome /></LearnShell>;
+  return <><JsonLd data={lessonListLd('en')} /><LearnStart lang="en" /></>;
 }

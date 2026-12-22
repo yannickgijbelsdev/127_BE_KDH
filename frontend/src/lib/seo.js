@@ -38,12 +38,16 @@ export const languagesOf = (path) => ({ nl: slash(path), en: slash(localPath('en
 /** Title, description, canonical address, language versions and sharing tags of one page. */
 export const pageMetadata = (path, lang, { title, description } = SEO[lang][path]) => {
   const url = slash(localPath(lang, path));
-  const image = { url: lang === 'nl' ? '/img/og-nl.png' : '/img/og.png', width: 1200, height: 630, alt: SEO[lang]['/'].title };
+  const learn = path.startsWith('/learn');
+  const image = learn
+    ? { url: lang === 'nl' ? '/img/og-learn-nl.png' : '/img/og-learn.png', width: 1200, height: 630, alt: '127 Learn' }
+    : { url: lang === 'nl' ? '/img/og-nl.png' : '/img/og.png', width: 1200, height: 630, alt: SEO[lang]['/'].title };
   return {
     title,
     description,
     alternates: { canonical: url, languages: languagesOf(path) },
-    openGraph: { title, description, url, type: 'website', siteName: '127', locale: lang === 'nl' ? 'nl_BE' : 'en_GB', images: [image] },
+    openGraph: { title, description, url, type: 'website', siteName: learn ? '127 Learn' : '127', locale: lang === 'nl' ? 'nl_BE' : 'en_GB', images: [image] },
+    ...(learn && { icons: { icon: [{ url: '/img/127-learn-icon.svg', type: 'image/svg+xml' }], apple: '/apple-touch-icon.png' } }),
     twitter: { card: 'summary_large_image', title, description, images: [image.url] },
   };
 };

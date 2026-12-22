@@ -32,7 +32,9 @@ The site is Dutch; the same pages in English stand under `/en/`. Every tool need
 
 ## 127 Learn
 
-`/learn` holds tutorials. A new one needs an entry in `src/learn/registry.js` and its text in both `nl.js` and `en.js`, with the same number of steps (`yarn test` checks this). The page, the sitemap entry, the search and the links from the tools in `tools` follow from that. Write steps from the official help page of the maker, put that page in `sources` and the day you checked it in `checked`; both are shown on the page.
+`/learn` is a site of its own next to the tools: its own logo (`Logo` with `learn`), header, footer and start page, all in `src/learn/`. Links to it go through `learnHref` and `lessonHref`, so it can move to its own address later.
+
+It holds tutorials. A new one needs an entry in `src/learn/registry.js` and its text in both `nl.js` and `en.js`, with the same number of steps (`yarn test` checks this). The page, the sitemap entry, the search and the links from the tools in `tools` follow from that. Write steps from the official help page of the maker, put that page in `sources` and the day you checked it in `checked`; both are shown on the page.
 
 ## Accounts
 

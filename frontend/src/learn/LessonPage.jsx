@@ -1,14 +1,13 @@
 import React from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Clock, TriangleAlert } from 'lucide-react';
-import { localPath } from '@/lib/lang';
 import { getTool, toolHref, toolText } from '@/tools/registry';
 import { EN } from './en';
 import { NL } from './nl';
 import LearnShell from './LearnShell';
 import LessonSteps from './LessonSteps';
 import Rich from './Rich';
-import { groupName, lessonHref, lessonText, relatedLessons } from './registry';
+import { groupName, learnHref, lessonHref, lessonText, relatedLessons } from './registry';
 
 const host = (url) => new URL(url).host.replace(/^www\./, '');
 
@@ -20,9 +19,9 @@ const LessonPage = ({ lesson, lang }) => {
   const checked = new Intl.DateTimeFormat(lang === 'nl' ? 'nl-BE' : 'en-GB', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(lesson.checked));
   return (
     <LearnShell>
-      <section className="k-frame k-toolview" aria-labelledby="lesson-title">
+      <section className="k-frame k-toolview k-learntop" aria-labelledby="lesson-title">
         <div className="k-toolview-in">
-          <Link href={localPath(lang, '/learn')} className="k-back" data-testid="back-to-learn"><ArrowLeft className="k-ico" aria-hidden="true" /> {t('All tutorials', 'Alle tutorials')}</Link>
+          <Link href={learnHref(lang)} className="k-back" data-testid="back-to-learn"><ArrowLeft className="k-ico" aria-hidden="true" /> {t('All tutorials', 'Alle tutorials')}</Link>
           <div>
             <span className="k-tag">{groupName(lesson.group, lang)}</span>
             <h1 id="lesson-title">{name}</h1>

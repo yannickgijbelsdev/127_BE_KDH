@@ -85,7 +85,7 @@
 .k-menu-foot { margin-top: 22px; padding-top: 16px; border-top: 1px solid rgba(247, 249, 253, .1); font-size: 14px; font-weight: 600; }
 .k-menu-foot a { color: var(--paper); text-decoration: none; }
 .k-menu-foot a:hover { color: var(--slash); }
-@media (max-width: 1340px) { .k-nav > a.k-quick:nth-of-type(n+5) { display: none; } }
+@media (max-width: 1380px) { .k-nav > a.k-quick:nth-of-type(n+5) { display: none; } }
 @media (max-width: 1240px) { .k-nav > a.k-quick:nth-of-type(n+3) { display: none; } }
 @media (max-width: 980px) { .k-nav > a.k-quick { display: none; } }
 @media (max-width: 720px) {
@@ -275,12 +275,97 @@
 .k-menu-learn a { margin-right: 8px; color: var(--paper); font-weight: 600; text-decoration: none; }
 .k-menu-learn a:hover { color: var(--slash); }
 @media (max-width: 640px) { .k-nav > a.k-nav-learn { display: none; } }
-.k-learnhead { display: grid; gap: 18px; }
-.k-learnhead .k-search { margin-top: 10px; }
-.k-site h2.k-group-h { font-size: 20px; line-height: 1.3; letter-spacing: -.015em; }
-.k-learnfound { margin-bottom: 44px; }
-.k-learnband { display: grid; gap: 24px; padding-bottom: clamp(24px, 4vw, 48px); }
-.k-empty a { color: var(--ink); text-underline-offset: 3px; }
+/* 127 Learn is a site of its own: the same shapes as the tools with the colours turned around.
+   A light header, an amber hero with a dark slash, and a dark footer. */
+.k-lhdr .k-hdr-in { color: var(--ink); filter: drop-shadow(0 10px 18px rgba(11, 15, 25, .22)); }
+.k-lhdr .k-hdr-part { background: var(--paper); }
+.k-lhdr .k-logo .k-mark { height: 26px; }
+.k-lhdr .k-nav-tools .k-ico, .k-lhdr .k-nav-tools[aria-expanded="true"] .k-ico { width: 18px; height: 18px; transform: none; }
+.k-lhdr .k-nav-tools[aria-expanded="true"] { color: var(--amber-text); }
+.k-lhdr .k-lang { border-color: #b9c1d2; }
+.k-lhdr .k-lang a:hover { background: var(--bg); }
+.k-lhdr .k-lang a[aria-current] { background: var(--ink); color: var(--paper); }
+.k-lhdr .k-photo-out { background: #dfe4ee; color: var(--ink); }
+.k-totools { display: inline-flex; align-items: center; gap: 8px; background: var(--ink); color: var(--paper); text-decoration: none; }
+.k-totools:hover { color: var(--ink); }
+.k-lhdr .k-menu { background: var(--paper); color: var(--ink); box-shadow: 0 24px 48px -16px rgba(11, 15, 25, .4); }
+.k-lhdr .k-menu-h { color: var(--ink); font-size: 15px; letter-spacing: -.01em; text-transform: none; }
+.k-lhdr .k-menu-grid { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+.k-lhdr .k-menu ul a { color: var(--soft); }
+.k-lhdr .k-menu ul a:hover, .k-lhdr .k-menu ul a[aria-current="page"] { color: var(--amber-text); }
+.k-lmenu-top { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-bottom: 26px; }
+.k-lmenu-top .k-search input { height: 52px; padding-right: 24px; background: #fff; box-shadow: 0 0 0 1px #b9c1d2; font-size: 16px; }
+.k-lmenu-top .k-search input:focus { box-shadow: 0 0 0 3px var(--amber); }
+.k-lmenu-top .k-lang, .k-lmenu-tools { display: none; }
+.k-lmenu-tools { align-items: center; gap: 8px; min-height: 44px; color: var(--ink); font-size: 14px; font-weight: 600; text-decoration: none; }
+@media (max-width: 720px) { .k-lhdr .k-hdr-btn { display: none; } .k-lmenu-tools { display: inline-flex; margin-right: auto; } }
+@media (max-width: 560px) {
+  .k-lhdr .k-hdr-right .k-lang { display: none; }
+  .k-lmenu-top .k-lang { display: flex; }
+  .k-lhdr .k-nav { display: flex; }
+  .k-lhdr .k-logo .k-mark { height: 21px; }
+}
+@media (max-width: 370px) {
+  .k-lhdr .k-logo .k-mark { height: 17px; }
+  .k-lhdr .k-nav-tools .k-ico { display: none; }
+}
+
+.k-site .k-lhero { color: var(--ink); min-height: max(600px, 78svh); align-items: center; }
+.k-lhero .k-shape .dark { fill: var(--slash); }
+.k-lhero .k-shape .amber { fill: var(--ink); }
+.k-site .k-lhero h1 { font-size: clamp(42px, 5.8vw, 88px); max-width: 9.5em; }
+.k-lhero .k-search { max-width: 620px; }
+.k-lhero .k-search input { box-shadow: none; }
+.k-lhero .k-search input:focus { box-shadow: 0 0 0 4px var(--ink); }
+.k-lhero .k-search .k-ico { color: var(--ink); }
+.k-lhero-groups { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 22px; max-width: 620px; font-size: 15px; font-weight: 500; }
+.k-lhero-groups a { display: block; padding: 3px 0; color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.k-lhero-groups a:hover { text-decoration-thickness: 3px; }
+/* The first steps of a real tutorial, to tick off right here */
+.k-try { width: 380px; padding: 28px 26px; border-radius: 22px; background: var(--paper); }
+.k-try h2 { margin-bottom: 20px; font-size: 21px; line-height: 1.25; }
+.k-try .k-steps { gap: 16px; font-size: 15px; }
+.k-try .k-btn { margin-top: 24px; }
+.k-try strong { font-weight: 600; }
+.k-try a:not(.k-btn) { color: var(--ink); text-decoration: underline; text-decoration-color: var(--amber); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+@media (max-width: 1080px) { .k-site .k-lhero { grid-template-columns: minmax(0, 1fr); min-height: 0; } .k-try { width: min(100%, 520px); } }
+
+/* Every tutorial, as an index by program */
+.k-index { padding-block: clamp(36px, 5vw, 72px) clamp(56px, 7vw, 96px); scroll-margin-top: 80px; }
+.k-index-group { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 16px 40px; padding-block: 34px; scroll-margin-top: 84px; }
+.k-index-group + .k-index-group { border-top: 2px solid var(--ink); }
+.k-index-group h2 { display: flex; gap: 14px; font-size: clamp(22px, 2.3vw, 30px); line-height: 1.2; }
+.k-index-group h2 .k-ico { width: 26px; height: 26px; margin-top: 3px; }
+.k-index-group ul { list-style: none; margin: 0; padding: 0; }
+.k-index-group li a { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; padding: 14px 18px; border-radius: 14px; color: var(--soft); font-size: 15px; line-height: 1.5; text-decoration: none; transition: background-color .2s; }
+.k-index-group li a:hover { background: var(--slash); color: var(--ink); }
+.k-index-group li strong { display: block; color: var(--ink); font-size: 18px; font-weight: 600; letter-spacing: -.01em; }
+.k-index-group li small { flex: none; font-size: 14px; }
+@media (max-width: 760px) { .k-index-group { grid-template-columns: minmax(0, 1fr); } .k-index-group li a { padding-inline: 0; } .k-index-group li a:hover { background: none; } }
+
+/* The top of a tutorial */
+.k-learntop.k-frame { background: var(--slash); color: var(--ink); }
+.k-learntop .k-desc, .k-learntop .k-lesson-time { color: var(--ink); }
+.k-learntop .k-tag { background: var(--ink); color: var(--paper); }
+.k-learntop .k-back { background: rgba(11, 15, 25, .1); color: var(--ink); }
+.k-learntop .k-back:hover { background: rgba(11, 15, 25, .2); }
+.k-learn .k-frame :focus-visible { outline-color: var(--ink); }
+
+.k-lftr { background: var(--ink); color: var(--paper); }
+.k-lftr a, .k-lftr button { color: var(--paper); }
+.k-lftr a:hover, .k-lftr button:hover { color: var(--slash); }
+.k-lftr .k-ftr-tag em { display: block; color: var(--slash); }
+.k-lftr li button { text-align: left; }
+.k-lftr .k-ftr-big .k-mark { width: clamp(240px, 38vw, 480px); }
+.k-lftr .k-ftr-legal { color: #a9b1c4; }
+.k-lftr .k-by img { filter: invert(1); }
+
+/* On the homepage of the tools */
+.k-learnband.k-frame { display: flex; flex-wrap: wrap; align-items: center; gap: 20px 40px; padding: clamp(28px, 4vw, 48px) clamp(22px, 4vw, 56px); background: var(--slash); color: var(--ink); }
+.k-learnband .k-mark { width: clamp(200px, 24vw, 300px); height: auto; }
+.k-learnband p { flex: 1 1 300px; max-width: 46ch; font-weight: 500; }
+.k-learnfound { margin: 0 0 24px; font-weight: 600; }
+.k-learnfound a, .k-empty a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--amber); text-decoration-thickness: 2px; text-underline-offset: 4px; }
 .k-lesson-time { display: flex; align-items: center; gap: 8px; margin-top: 14px; font-size: 14px; color: rgba(247, 249, 253, .82); }
 .k-lesson { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 12px; align-items: start; padding-block: 12px; }
 .k-lesson-body { display: grid; gap: 44px; padding: clamp(22px, 4vw, 52px); border-radius: var(--r); background: var(--paper); }
