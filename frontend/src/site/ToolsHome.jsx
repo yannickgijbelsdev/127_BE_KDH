@@ -13,6 +13,7 @@ import { TOOL_COMPONENTS } from '../tools/toolComponents';
 import { usePath } from '../lib/usePath';
 import { canKeepFavorites, getFavorites, toggleFavorite } from '../utils/favorites';
 import SaveBar, { StarDialog } from '../account/SaveResult';
+import { countActivity } from '../account/store';
 import { logAction, logPageVisit } from '../utils/analytics';
 import ToolSuggestionModal from '../components/ToolSuggestionModal';
 import SiteHeader from './SiteHeader';
@@ -146,16 +147,16 @@ const ToolCard = ({ tool, fav, onStar, current }) => {
 };
 
 /** Opens the phone's share menu; elsewhere it copies the address. */
-const ShareButton = ({ name }) => {
+const ShareButton = ({ id, name }) => {
   const t = useT();
   const [copied, setCopied] = useState(false);
   const share = async () => {
     const url = window.location.origin + window.location.pathname;
     if (navigator.share && window.matchMedia('(pointer: coarse)').matches) {
-      try { await navigator.share({ title: `${name} | 127`, url }); } catch { /* closed without sharing */ }
+      try { await navigator.share({ title: `${name} | 127`, url }); countActivity(id, 'shared'); } catch { /* closed without sharing */ }
       return;
     }
-    try { await navigator.clipboard.writeText(url); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { window.prompt(t('Copy this link', 'Kopieer deze link'), url); }
+    try { await navigator.clipboard.writeText(url); countActivity(id, 'shared'); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { window.prompt(t('Copy this link', 'Kopieer deze link'), url); }
   };
   return (
     <button type="button" className="k-back k-share" onClick={share} data-testid="share-tool">
@@ -306,7 +307,7 @@ const ToolsHome = ({ children }) => {
             <div className="k-toolview-in">
               <div className="k-toolbar">
                 <Link href={localPath(lang, '/')} className="k-back" data-testid="back-to-toolbox"><ArrowLeft className="k-ico" aria-hidden="true" /> {t('All tools', 'Alle tools')}</Link>
-                <ShareButton key={tool.id} name={toolText(tool, lang).name} />
+                <ShareButton key={tool.id} id={tool.id} name={toolText(tool, lang).name} />
               </div>
               <div>
                 <span className="k-tag">{categoryName(tool.category, lang)}</span>

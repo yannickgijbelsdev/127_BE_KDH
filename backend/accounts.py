@@ -1,4 +1,4 @@
-"""Accounts of visitors of 127.be: signing in with two steps, favourite tools, saved results and a photo.
+"""Accounts of visitors of 127.be: signing in with two steps, favourite tools, saved results, badges and a photo.
 
 Separate from the users of 127 Autosoft (collection `users`): these accounts have no roles and no admin.
 Every account has two-step verification from the start, and it cannot be switched off.
@@ -29,6 +29,7 @@ from PIL import Image, ImageOps
 from pydantic import BaseModel, EmailStr, Field, field_validator, model_validator
 from pymongo.errors import DuplicateKeyError
 
+import badges
 import wishlists
 from domain_info import Limiter
 from limits import FailureLimiter
@@ -216,6 +217,11 @@ class NewResult(Strict):
 
 class Title(Strict):
     title: str = Field(min_length=1, max_length=120)
+
+
+class Activity(Strict):
+    tool: str = Field(pattern=f"^{TOOL_ID}$")
+    what: Literal["used", "shared"]
 
 
 def result_out(doc: dict) -> dict:
@@ -473,7 +479,8 @@ def make_router(get_db) -> APIRouter:
     async def export(account: dict = Depends(current)):
         """Everything someone put in the account, except photos, which the pages show."""
         results = await get_db().account_results.find({"account": account["id"]}, {"account": 0}).sort("created_at", -1).to_list(MAX_RESULTS)
-        return {"account": public(account), "results": [{"id": r.pop("_id"), **r} for r in results],
+        activity = {key: account.get(key, empty) for key, empty in (("uses", {}), ("shares", {}), ("days", 0), ("last_day", None), ("badges", {}))}
+        return {"account": public(account), "activity": activity, "results": [{"id": r.pop("_id"), **r} for r in results],
                 "wishlists": await wishlists.export_of_account(get_db(), account["id"])}
 
     # ---------- Photo ----------
@@ -520,6 +527,20 @@ def make_router(get_db) -> APIRouter:
         await get_db().accounts.update_one({"_id": account["_id"]}, {"$pull": {"favorites": tool}})
         return {"ok": True}
 
+    # ---------- Badges ----------
+
+    @router.post("/activity")
+    async def add_activity(body: Activity, account: dict = Depends(current)):
+        """Someone who is signed in used or shared a tool. Says only which tool, never what was done with it."""
+        counted = await badges.add(get_db(), account, body.tool, body.what)
+        return {"new_badges": await badges.award(get_db(), account["_id"]) if counted else []}
+
+    @router.get("/badges")
+    async def list_badges(account: dict = Depends(current)):
+        # Results saved before there were badges count too
+        await badges.award(get_db(), account["_id"])
+        return await badges.overview(get_db(), await get_db().accounts.find_one({"_id": account["_id"]}))
+
     # ---------- Saved results ----------
 
     @router.get("/results")
@@ -533,7 +554,7 @@ def make_router(get_db) -> APIRouter:
             raise HTTPException(status_code=409, detail="full")
         doc = {"_id": str(uuid.uuid4()), "account": account["id"], "created_at": now().isoformat(), "preview": preview_of(body.blocks), **body.model_dump()}
         await get_db().account_results.insert_one(doc)
-        return result_out(doc)
+        return {**result_out(doc), "new_badges": await badges.award(get_db(), account["_id"])}
 
     @router.get("/results/{result}")
     async def get_result(result: str, account: dict = Depends(current)):

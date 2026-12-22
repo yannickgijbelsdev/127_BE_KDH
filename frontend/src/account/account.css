@@ -86,3 +86,35 @@
 .k-acc-inline label { flex: 1 1 200px; }
 .k-dlg-body > .k-linkbtn { justify-self: start; font-size: 14px; }
 @media (max-width: 480px) { .k-hdr .k-photo { width: 32px !important; height: 32px !important; } }
+
+/* Badges: tiles that lean like the slash in the logo */
+.k-medal { flex: none; display: grid; place-items: center; width: 52px; height: 44px; clip-path: polygon(32% 0, 100% 0, 68% 100%, 0 100%); background: #e1e5ee; color: #5a6275; }
+.k-medal svg { width: 18px; height: 18px; }
+.k-medal-1 { background: #c98a55; color: #0b0f19; }
+.k-medal-2 { background: #b4bdcc; color: #0b0f19; }
+.k-medal-3 { background: #ffb224; color: #0b0f19; }
+.k-badges { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 10px; }
+.k-badges > li { padding: 20px; border-radius: 18px; background: var(--bg); }
+.k-badges b { font-weight: 600; }
+.k-badges ul { list-style: none; display: flex; gap: 6px; margin: 12px 0 14px; padding: 0; }
+.k-badges ul li { display: grid; justify-items: center; gap: 6px; font-size: 12.5px; color: var(--soft); }
+.k-badges ul .on { color: var(--ink); font-weight: 600; }
+.k-badges p { font-size: 14px; }
+.k-badges small { font-size: 12.5px; color: var(--soft); }
+.k-badge-bar { height: 6px; margin: 8px 0 4px; border-radius: 999px; background: #d3d9e6; overflow: hidden; }
+.k-badge-bar i { display: block; height: 100%; background: var(--amber); }
+.k-most { margin-top: 26px; }
+.k-most h3 { font-size: 17px; margin-bottom: 8px; }
+.k-most ol { list-style: none; margin: 0; padding: 0; }
+.k-most li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; padding: 10px 0; border-top: 1px solid var(--line); }
+.k-most a { color: var(--ink); font-weight: 500; text-decoration: none; }
+.k-most a:hover { color: var(--amber-text); }
+.k-most span { font-size: 14px; color: var(--soft); }
+.k-newbadge-at { position: fixed; z-index: 60; left: 16px; right: 16px; bottom: 16px; display: grid; justify-items: center; pointer-events: none; }
+.k-newbadge { pointer-events: auto; display: flex; align-items: center; gap: 14px; max-width: 100%; padding: 14px 14px 14px 18px; border-radius: 20px; background: #fff; color: #0b0f19; border: 1.5px solid #d9deea; font: 400 15px "Poppins", sans-serif; animation: k-badge-in .4s cubic-bezier(.16, 1, .3, 1); }
+.k-newbadge p { margin: 0; display: grid; gap: 2px; }
+.k-newbadge b { font-weight: 600; }
+.k-newbadge a { color: #a85d00; font-size: 14px; font-weight: 500; }
+.k-newbadge button { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border: 0; border-radius: 50%; background: #eef1f7; color: inherit; cursor: pointer; }
+@keyframes k-badge-in { from { opacity: 0; transform: translateY(16px); } }
+@media (prefers-reduced-motion: reduce) { .k-newbadge { animation: none; } }

@@ -54,8 +54,10 @@ export const Privacy = () => (
         Je hebt geen account nodig om de tools te gebruiken. Maak je er een, dan bewaren we je naam, je e-mailadres,
         je wachtwoord (alleen als hash, dus niet leesbaar), de sleutel voor je authenticator-app, je herstelcodes
         (ook als hash) en wanneer je het account maakte en je aanmeldde. Daarnaast bewaren we wat je er zelf in zet: je
-        profielfoto, je favoriete tools en de resultaten die je bewaart, met wat je daarvoor in de tool invulde. Je foto
-        en resultaten zijn alleen voor jou zichtbaar op de website. We sturen je geen e-mails. De grondslag is de overeenkomst
+        profielfoto, je favoriete tools en de resultaten die je bewaart, met wat je daarvoor in de tool invulde. Voor je
+        badges tellen we, zolang je aangemeld bent, hoe vaak je elke tool gebruikt en deelt, op hoeveel dagen je een tool
+        gebruikte en wanneer dat voor het laatst was. Wat je in een tool doet, tellen of bewaren we daarbij niet. Je foto,
+        resultaten en badges zijn alleen voor jou zichtbaar op de website. We sturen je geen e-mails. De grondslag is de overeenkomst
         om je account te leveren (artikel 6, lid 1, onder b, AVG). Bewaar geen wachtwoorden of gevoelige gegevens
         van anderen als resultaat.
       </p>

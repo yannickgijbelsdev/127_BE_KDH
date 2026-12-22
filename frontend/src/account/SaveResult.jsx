@@ -6,9 +6,13 @@ import { useLang, useT } from '../lib/i18n';
 import { localPath } from '../lib/lang';
 import { toolText } from '../tools/registry';
 import { openCookieSettings } from '../utils/consent';
-import { ACCOUNTS, api, keepForLater, takeOpenAgain, useAccount } from './store';
+import { ACCOUNTS, api, countActivity, keepForLater, takeOpenAgain, tellNewBadges, useAccount } from './store';
+import { NewBadge } from './Badges';
 import { canSave, putBack, takeSnapshot } from './snapshot';
 import { errorText } from './texts';
+
+// What sends a link to somebody else: the buttons that copy one, WhatsApp and e-mail.
+const SHARES = 'button[data-testid$="-link"], [data-testid="wish-copy"], [data-testid="santa-copy"], a[href^="https://wa.me/"], a[href^="mailto:?"]';
 
 export const Dialog = ({ title, text, onClose, children, testid }) => {
   const t = useT();
@@ -63,6 +67,29 @@ const SaveBar = ({ tool, boxRef, fav, onStar }) => {
     if (again?.tool === tool.id && boxRef.current) putBack(boxRef.current, again.controls);
   }, [tool.id, boxRef]);
 
+  // For the badges: someone does something in the tool, or copies one of its links to share.
+  const signedIn = !!account;
+  const signedOut = account === null;
+  const lastUse = useRef(-Infinity);
+  const early = useRef(new Set()); // what happened before we knew whether someone is signed in
+  useEffect(() => {
+    const box = boxRef.current;
+    if (signedOut || !box) return undefined;
+    const count = (what) => (signedIn ? countActivity(tool.id, what) : early.current.add(what));
+    if (signedIn) { early.current.forEach(count); early.current.clear(); }
+    const used = (e) => {
+      if (!e.isTrusted) return; // a saved result that is put back
+      if (e.type === 'click' && !e.target.closest('button, a, input, canvas, [role=button]')) return;
+      if (e.type === 'click' && e.target.closest(SHARES)) count('shared');
+      if (e.timeStamp - lastUse.current < 10 * 60 * 1000) return; // the server counts no more than this either
+      lastUse.current = e.timeStamp;
+      count('used');
+    };
+    const events = ['input', 'change', 'click', 'drop'];
+    events.forEach((name) => box.addEventListener(name, used, true));
+    return () => events.forEach((name) => box.removeEventListener(name, used, true));
+  }, [signedIn, signedOut, tool.id, boxRef]);
+
   const start = async () => {
     setError(''); setSaved(false);
     const snapshot = await takeSnapshot(boxRef.current);
@@ -81,12 +108,13 @@ const SaveBar = ({ tool, boxRef, fav, onStar }) => {
       return;
     }
     setBusy(true);
-    try { await api('POST', '/results', result); setDraft(null); setSaved(true); } catch (err) { setError(errorText(err.message, t)); }
+    try { const r = await api('POST', '/results', result); setDraft(null); setSaved(true); tellNewBadges(r.new_badges); } catch (err) { setError(errorText(err.message, t)); }
     setBusy(false);
   };
 
   return (
     <div className="k-savebar">
+      {signedIn && <NewBadge />}
       <button type="button" className="k-back k-share" aria-pressed={fav} onClick={onStar} data-testid="save-tool">
         <Star className="k-ico" aria-hidden="true" style={fav ? { fill: '#ffb224', color: '#ffb224' } : undefined} /> {fav ? t('Tool saved', 'Tool bewaard') : t('Save tool', 'Tool bewaren')}
       </button>
