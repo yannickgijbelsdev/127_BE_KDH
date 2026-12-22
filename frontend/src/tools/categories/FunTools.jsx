@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Btn, Choice, CopyBtn, Input, Labeled, LinkLife, Note, Stat, TextArea, sub } from '../ui';
 import { useLang, useT } from '../../lib/i18n';
+import { useFinished } from '../../account/finished';
 import { randomInt, shuffle } from '../../lib/random';
 import { linkWith, readLink } from '../../lib/shareState';
 import { drawNames, makeTeams, readNames } from '../logic/draw';
@@ -24,6 +25,7 @@ export const DecisionWheel = () => {
   const [turn, setTurn] = useState(0);
   const [winner, setWinner] = useState(null);
   const [spinning, setSpinning] = useState(false);
+  useFinished(!spinning && winner, true);
   const timer = useRef(null);
   useEffect(() => () => clearTimeout(timer.current), []);
   const n = items.length;
@@ -114,6 +116,8 @@ export const DiceCoin = () => {
   const [flips, setFlips] = useState([]);
   const [lo, setLo] = useState('1'); const [hi, setHi] = useState('100');
   const [numbers, setNumbers] = useState([]);
+  const thrown = { dice, coin: flips, number: numbers }[mode];
+  useFinished(thrown.length > 0 && thrown, true);
   const a = Number(lo); const b = Number(hi);
   const range = lo.trim() !== '' && hi.trim() !== '' && Number.isSafeInteger(a) && Number.isSafeInteger(b) && b > a && b - a < 2 ** 32 - 1;
   const heads = flips.filter(Boolean).length;
@@ -169,6 +173,7 @@ export const ReactionTest = () => {
   const t = useT();
   const [state, setState] = useState('idle'); // idle, wait, go, early, hit, done
   const [times, setTimes] = useState([]);
+  useFinished(state === 'done' && times);
   const since = useRef(0);
   const timer = useRef(null);
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -232,6 +237,7 @@ export const TypingTest = () => {
   const [end, setEnd] = useState(null);
   const [left, setLeft] = useState(60);
   const [over, setOver] = useState(false);
+  useFinished(over && typed.length > 0 && typed);
   const input = useRef(null);
   const here = useRef(null);
   const box = useRef(null);
@@ -327,6 +333,7 @@ export const SecretSanta = () => {
   const [budget, setBudget] = useState('');
   const [pairs, setPairs] = useState(null);
   const [error, setError] = useState('');
+  useFinished(pairs);
   useEffect(() => {
     const onHash = () => setMine(readDraw());
     window.addEventListener('hashchange', onHash);
@@ -392,6 +399,7 @@ export const TeamMaker = () => {
   const [by, setBy] = useState('teams');
   const [n, setN] = useState('2');
   const [teams, setTeams] = useState(null);
+  useFinished(teams, true);
   const names = readNames(text);
   const num = Math.floor(Number(n));
   const count = by === 'teams' ? num : Math.ceil(names.length / num);

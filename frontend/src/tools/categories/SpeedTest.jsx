@@ -3,6 +3,7 @@ import Engine from '@cloudflare/speedtest';
 import { Activity, ArrowDown, ArrowUp, ShieldCheck, Smartphone } from 'lucide-react';
 import { Btn, CopyBtn, Verdict, sub } from '../ui';
 import { useLang, useT } from '../../lib/i18n';
+import { useFinished } from '../../account/finished';
 import { MARKS, place, recent, seconds, spell, uses } from '../logic/speed';
 
 const locale = (lang) => (lang === 'nl' ? 'nl-BE' : 'en-GB');
@@ -221,6 +222,7 @@ const SpeedTest = () => {
   const [phase, setPhase] = useState(null); // ping, down or up
   const [r, setR] = useState(EMPTY);
   const [earlier, setEarlier] = useState([]);
+  useFinished(state === 'done' && earlier[0]);
   useEffect(() => () => { engine.current?.pause(); engine.current = null; }, []);
 
   const measure = (part, got) => {

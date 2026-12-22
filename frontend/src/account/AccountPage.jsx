@@ -283,7 +283,7 @@ const Results = ({ first }) => {
         {list?.length > 0 && <div className="k-acc-search"><Search className="k-ico" aria-hidden="true" /><input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('Search your results', 'Zoek in je resultaten')} aria-label={t('Search your results', 'Zoek in je resultaten')} data-testid="results-search" /></div>}
       </div>
       {error && <p className="k-dlg-err" role="alert">{error}</p>}
-      {list?.length === 0 && <p className="k-acc-empty">{t('Nothing here yet. Open a tool, use it and choose "Save result" above it.', 'Hier staat nog niets. Open een tool, gebruik hem en kies erboven "Resultaat bewaren".')}</p>}
+      {list?.length === 0 && <p className="k-acc-empty">{t('Nothing here yet. Use a tool. When the result is there, you can save it.', 'Hier staat nog niets. Gebruik een tool. Zodra het resultaat er is, kun je het bewaren.')}</p>}
       {list?.length > 0 && !shown.length && <p className="k-acc-empty">{t('No result matches this.', 'Geen resultaat gevonden.')}</p>}
       <ul className="k-acc-list" data-testid="results-list">
         {shown.map((r) => (

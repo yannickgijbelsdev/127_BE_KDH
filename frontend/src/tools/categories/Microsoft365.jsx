@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useLang, useT } from '../../lib/i18n';
+import { useFinished } from '../../account/finished';
 import { linkWith, readLink } from '../../lib/shareState';
 import { getTool, toolHref } from '../registry';
 import { Btn, Choice, CopyBtn, Input, Labeled, Note, Verdict, sub } from '../ui';
@@ -33,6 +34,7 @@ const TenantInput = ({ value, onChange, placeholder, testid }) => (
 const TenantCheck = ({ name, setName, onUse }) => {
   const t = useT();
   const [state, setState] = useState({});
+  useFinished((state.kind === 'free' || state.kind === 'taken') && state);
   const latest = useRef(0);
   const run = async () => {
     const tenant = cleanTenant(name);
@@ -204,6 +206,7 @@ export const Microsoft365 = () => {
   const [name, setName] = useState('');
   const [f, setF] = useState({ domain: '', tenant: '', policy: 'none', report: '', teams: true, devices: false });
   const [state, setState] = useState({});
+  useFinished(state.d);
   const latest = useRef(0);
   const set = (key) => (value) => setF((old) => ({ ...old, [key]: value }));
 

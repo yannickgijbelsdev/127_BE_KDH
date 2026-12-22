@@ -8,7 +8,6 @@
 
 .k-savebar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 22px; }
 .k-savebar .k-back { margin: 0; }
-.k-saved { display: inline-flex; align-items: center; gap: 8px; color: var(--amber-hi); font-size: 14px; font-weight: 500; }
 
 .k-acc { display: grid; gap: 12px; padding-block: 12px; }
 .k-acc-grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 12px; align-items: start; }
@@ -143,3 +142,23 @@
 .k-acc-btn .k-level { margin-top: -7px; padding: 1px 7px; font-size: 11px; line-height: 15px; position: relative; box-shadow: 0 0 0 2px #1a2132; }
 .k-lhdr .k-acc-btn .k-level { box-shadow: 0 0 0 2px var(--paper); }
 @media (max-width: 480px) { .k-acc-btn .k-level { padding: 0 5px; font-size: 10px; line-height: 14px; } }
+
+/* Offers to save a result. In a corner, so the result stays in view; the cookie question goes first. */
+.k-savepop-at { position: fixed; z-index: 58; right: 16px; bottom: 16px; left: 16px; display: grid; justify-items: end; pointer-events: none; }
+.k-savepop { pointer-events: auto; position: relative; width: 100%; max-width: 380px; padding: 18px 20px 20px; border-radius: 24px; background: #f7f9fd; color: #0b0f19; border-top: 6px solid #ffb224; box-shadow: 0 24px 60px -12px rgba(0, 0, 0, .6); font: 400 14.5px/1.5 "Poppins", system-ui, sans-serif; animation: k-badge-in .4s cubic-bezier(.16, 1, .3, 1); }
+.k-savepop h2 { margin: 0; padding-right: 44px; font-size: 19px; font-weight: 600; line-height: 1.3; letter-spacing: -.01em; }
+.k-savepop form { display: grid; gap: 12px; }
+.k-savepop p { margin: 0; color: #5a6275; }
+.k-savepop label { display: grid; gap: 6px; font-size: 14px; font-weight: 600; }
+.k-savepop input { width: 100%; min-width: 0; padding: 11px 16px; border: 1.5px solid #d9deea; border-radius: 16px; background: #fff; color: inherit; font: inherit; font-size: 16px; font-weight: 400; outline: none; }
+.k-savepop input:focus { border-color: #f59e0b; }
+.k-savepop form > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.k-savepop .k-pbtn { flex: 1 1 auto; padding: 0 18px; }
+.k-savepop-x { position: absolute; top: 10px; right: 12px; display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 50%; background: #e6eaf3; color: inherit; cursor: pointer; }
+.k-savepop-x:hover { background: #ffb224; }
+.k-savepop .k-savepop-done { display: flex; align-items: center; gap: 12px; min-height: 28px; padding-right: 48px; color: inherit; font-weight: 500; }
+.k-savepop a { color: #a85d00; font-weight: 600; }
+.k-savepop-done svg { flex: none; color: #17784a; }
+body:has(.k-savepop) .k-newbadge-at { bottom: auto; top: 100px; }
+@media (max-width: 480px) { .k-savepop-at { right: 8px; bottom: 8px; left: 8px; } }
+@media (prefers-reduced-motion: reduce) { .k-savepop { animation: none; } }

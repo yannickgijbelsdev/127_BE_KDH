@@ -114,6 +114,12 @@ export const takeSnapshot = async (root) => ({
   controls: fieldsOf(root).map(({ el, key }) => (isToggle(el) ? { key, on: isOn(el) } : { key, value: el.value })),
 });
 
+/** False while nothing is filled in, or while the tool says that something is wrong. */
+export const isAnswer = (root, { blocks, controls }) => {
+  const typed = controls.filter((c) => /^(input|textarea):/.test(c.key));
+  const texts = typed.filter((c) => 'value' in c);
+  return blocks.length > 0 && !root.querySelector('[role=alert], .text-red-300') && (!texts.length || typed.length > texts.length || texts.some((c) => c.value.trim()));
+};
 
 const fill = (el, value) => {
   // React only notices a change when the value is set the way the browser does it.

@@ -1,15 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Bookmark, Check, Star, X } from 'lucide-react';
+import { Star, X } from 'lucide-react';
 import { useLang, useT } from '../lib/i18n';
 import { localPath } from '../lib/lang';
-import { toolText } from '../tools/registry';
-import { api, countActivity, keepForLater, takeOpenAgain, tellNewBadges, useAccount } from './store';
+import { countActivity, takeOpenAgain, useAccount } from './store';
 import { NewBadge } from './Badges';
-import { canSave, putBack, takeSnapshot } from './snapshot';
-import { errorText } from './texts';
+import SavePopup from './SavePopup';
+import { canSave, putBack } from './snapshot';
 
 // What sends a link to somebody else: the buttons that copy one, WhatsApp and e-mail.
 const SHARES = 'button[data-testid$="-link"], [data-testid="wish-copy"], [data-testid="santa-copy"], a[href^="https://wa.me/"], a[href^="mailto:?"]';
@@ -32,8 +30,8 @@ export const Dialog = ({ title, text, onClose, children, testid }) => {
     </div>, document.querySelector('.k-site') || document.body);
 };
 
-/** Shown when someone who is not signed in wants to save a tool or a result. onGo keeps it for later, or returns what is wrong. */
-export const NeedAccount = ({ what, onGo, onClose }) => {
+/** Shown when someone who is not signed in wants to save a tool. onGo keeps it for later, or returns what is wrong. */
+export const NeedAccount = ({ onGo, onClose }) => {
   const t = useT();
   const lang = useLang();
   const router = useRouter();
@@ -45,9 +43,7 @@ export const NeedAccount = ({ what, onGo, onClose }) => {
   return (
     <Dialog title={t('You need an account for this', 'Hiervoor heb je een account nodig')} onClose={onClose} testid="need-account">
       <div className="k-dlg-body">
-        <p>{what === 'tool'
-          ? t('You can save tools in a free account. We save this tool as soon as you are signed in.', 'Tools bewaar je in een gratis account. We bewaren deze tool zodra je aangemeld bent.')
-          : t('You can save results in a free account. What you filled in is kept until you are signed in.', 'Resultaten bewaar je in een gratis account. Wat je invulde, houden we klaar tot je aangemeld bent.')}</p>
+        <p>{t('You can save tools in a free account. We save this tool as soon as you are signed in.', 'Tools bewaar je in een gratis account. We bewaren deze tool zodra je aangemeld bent.')}</p>
         <button type="button" className="k-pbtn k-pbtn-amber" onClick={go('#new')} data-testid="need-new">{t('Create an account', 'Account maken')}</button>
         <button type="button" className="k-pbtn k-pbtn-line" onClick={go('')} data-testid="need-signin">{t('I already have an account', 'Ik heb al een account')}</button>
         <p className="k-dlg-note">{t('You can keep using all tools without an account.', 'Alle tools gebruiken kan ook gewoon zonder account.')}</p>
@@ -57,16 +53,10 @@ export const NeedAccount = ({ what, onGo, onClose }) => {
   );
 };
 
-/** Under the name of an open tool: keep the tool, and keep what it says now. */
+/** Under the name of an open tool: keep the tool. When there is a result, SavePopup offers to keep that. */
 const SaveBar = ({ tool, boxRef, fav, onStar }) => {
   const t = useT();
-  const lang = useLang();
   const account = useAccount();
-  const [draft, setDraft] = useState(null);
-  const [title, setTitle] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-  const [saved, setSaved] = useState(false);
   const restored = useRef(false);
 
   // Someone pressed "Open in the tool" on a saved result.
@@ -100,52 +90,13 @@ const SaveBar = ({ tool, boxRef, fav, onStar }) => {
     return () => events.forEach((name) => box.removeEventListener(name, used, true));
   }, [signedIn, signedOut, tool.id, boxRef]);
 
-  const start = async () => {
-    setError(''); setSaved(false);
-    const snapshot = await takeSnapshot(boxRef.current);
-    // What someone typed says more than which button was on
-    const typed = snapshot.controls.find((c) => /^(input|textarea):/.test(c.key) && c.value?.trim() && !/^#[0-9a-f]{6}$/i.test(c.value))?.value.trim().split('\n')[0].slice(0, 60);
-    setTitle(`${toolText(tool, lang).name}${typed ? `: ${typed}` : ''}`.slice(0, 120));
-    setDraft(snapshot);
-  };
-  const tooLarge = (result) => new Blob([JSON.stringify(result)]).size > 390000 && t('This result is too large to save.', 'Dit resultaat is te groot om te bewaren.');
-  const wait = () => {
-    if (!draft.blocks.length) return ''; // nothing filled in yet, so only the account
-    const result = { tool: tool.id, title, ...draft };
-    return tooLarge(result) || (keepForLater(result) ? '' : errorText('', t));
-  };
-  const save = async (e) => {
-    e.preventDefault();
-    const result = { tool: tool.id, title: title.trim(), ...draft };
-    if (tooLarge(result)) { setError(tooLarge(result)); return; }
-    setBusy(true);
-    try { const r = await api('POST', '/results', result); setDraft(null); setSaved(true); tellNewBadges(r); } catch (err) { setError(errorText(err.message, t)); }
-    setBusy(false);
-  };
-
   return (
     <div className="k-savebar">
       {signedIn && <NewBadge />}
       <button type="button" className="k-back k-share" aria-pressed={fav} onClick={onStar} data-testid="save-tool">
         <Star className="k-ico" aria-hidden="true" style={fav ? { fill: '#ffb224', color: '#ffb224' } : undefined} /> {fav ? t('Tool saved', 'Tool bewaard') : t('Save tool', 'Tool bewaren')}
       </button>
-      {canSave(tool) && (
-        <button type="button" className="k-back k-share" onClick={start} data-testid="save-result"><Bookmark className="k-ico" aria-hidden="true" /> {t('Save result', 'Resultaat bewaren')}</button>
-      )}
-      <span aria-live="polite">{saved && <Link className="k-saved" href={localPath(lang, '/account')} data-testid="result-saved"><Check className="k-ico" aria-hidden="true" /> {t('Saved. See your results', 'Bewaard. Bekijk je resultaten')}</Link>}</span>
-      {draft && signedOut && <NeedAccount what="result" onGo={wait} onClose={() => setDraft(null)} />}
-      {draft && !signedOut && (
-        <Dialog title={t('Save result', 'Resultaat bewaren')} text={toolText(tool, lang).name} onClose={() => setDraft(null)} testid="save-dialog">
-          {draft.blocks.length === 0 ? <div className="k-dlg-body"><p className="k-dlg-note">{t('There is nothing to save yet. Use the tool first.', 'Er is nog niets om te bewaren. Gebruik eerst de tool.')}</p></div> : (
-            <form className="k-dlg-body" onSubmit={save}>
-              <label>{t('Name, to find it again', 'Naam, om het terug te vinden')}<input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} required autoFocus data-testid="result-title" /></label>
-              <p className="k-dlg-note">{t('We keep what you filled in and the answer in your account, on our server. Do not save passwords this way.', 'We bewaren wat je invulde en het antwoord in je account, op onze server. Bewaar zo geen wachtwoorden.')}</p>
-              {error && <p className="k-dlg-err" role="alert">{error}</p>}
-              <button type="submit" className="k-pbtn k-pbtn-amber" disabled={busy || !title.trim() || !account} data-testid="result-save">{t('Save', 'Bewaren')}</button>
-            </form>
-          )}
-        </Dialog>
-      )}
+      {canSave(tool) && <SavePopup tool={tool} boxRef={boxRef} />}
     </div>
   );
 };
