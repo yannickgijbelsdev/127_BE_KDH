@@ -543,6 +543,16 @@ export const NL = {
       ['Kan ik een user-agent vertrouwen?', 'Nee, iedereen kan hem aanpassen. Gebruik hem voor statistieken, niet voor beveiliging.'],
     ],
   },
+  'website-test': {
+    title: 'Website testen: score op 100 en verbeterpunten',
+    how: ['Typ het adres van een website, zoals voorbeeld.be.', 'Volg live wat er getest wordt: de reactietijd, elk bestand en elk punt dat we nakijken.', 'Begin bij het bovenste verbeterpunt. Daar win je de meeste punten mee.'],
+    faq: [
+      ['Hoe wordt de score berekend?', 'Snelheid telt voor 40 van de 100 punten. Vindbaarheid, beveiliging en mobiel gebruik tellen elk voor 20. Bij elk verbeterpunt zie je hoeveel het kost.'],
+      ['Waarom geeft Google PageSpeed een ander cijfer?', 'Google opent de pagina in een echte browser en doet een trage telefoon na. Wij meten vanaf onze server wat je website verstuurt. Gebruik de cijfers naast elkaar.'],
+      ['Wordt mijn hele website getest?', 'Nee, alleen de pagina die je invult. Test ook eens een product- of contactpagina.'],
+      ['Wat gebeurt er met het adres dat ik invul?', 'Onze server opent de pagina en vergeet haar daarna. De website zelf ziet een bezoek van onze server, niet je IP-adres.'],
+    ],
+  },
   'whois-lookup': {
     title: 'WHOIS opzoeken voor .be en elke andere extensie',
     how: ['Typ een domein, zoals voorbeeld.be.', 'Lees sinds wanneer het bestaat, wanneer het vervalt en bij welke registrar het staat.', 'Kijk onderaan voor het volledige antwoord van het register.'],

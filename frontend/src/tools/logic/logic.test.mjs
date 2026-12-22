@@ -20,6 +20,7 @@ import { CHECKS, isTenantId, officeConfig, officeInstall, officeRemove, oneDrive
 import { PROJECTS, arePlayerNames, composeFile, isMinecraftVersion, minecraftFile, portProblems } from './compose.js';
 import { age, inUse, mailProvider, nameProvider, readDate, reverseName, statusText } from './whois.js';
 import { MARKS, place, recent, seconds, spell, uses } from './speed.js';
+import { EMPTY, addEvent, grade, parts, readEvents } from './siteTest.js';
 import { energyCost, loan, loanLeft, settle } from './household.js';
 
 test('numbers as people type them', () => {
@@ -262,4 +263,16 @@ test('speed test', () => {
   assert.equal(seconds(1, 8), 1000);
   assert.equal(seconds(1, 0), null);
   assert.deepEqual([0.2, 45, 3599, 3600, 4020, 90000].map(spell), [[[1, 's']], [[45, 's']], [[1, 'h']], [[1, 'h']], [[1, 'h'], [7, 'min']], [[1, 'd'], [1, 'h']]]);
+});
+
+test('website test', async () => {
+  const bytes = new TextEncoder().encode('{"type":"plan","steps":[{"id":"open","label":"Één"}]}\n{"type":"step","id":"open","state":"done"}\n{"type":"result","score":80}');
+  // In small pieces, so lines and letters are cut in half.
+  const body = new ReadableStream({ start(c) { for (let i = 0; i < bytes.length; i += 5) c.enqueue(bytes.slice(i, i + 5)); c.close(); } });
+  let state = EMPTY;
+  await readEvents(body, (e) => { state = addEvent(state, e); });
+  assert.deepEqual(state.steps, [{ id: 'open', label: 'Één', state: 'done', detail: undefined }]);
+  assert.equal(state.result.score, 80);
+  assert.deepEqual([100, 90, 89, 50, 49].map(grade), ['ok', 'ok', 'warn', 'warn', 'bad']);
+  assert.deepEqual(parts('Use `a` now'), [['Use ', false], ['a', true], [' now', false]]);
 });

@@ -128,7 +128,7 @@ def test_no_login_on_127_be():
     code = "import server; print(*server.app.openapi()['paths'])"
     env = {**os.environ, "FRONTEND_URL": "https://127.be"}
     out = subprocess.run([sys.executable, "-c", code], cwd=Path(server.__file__).parent, env=env, capture_output=True, text=True, check=True)
-    assert out.stdout.split() == ["/api/", "/api/analytics/event", "/api/feedback", "/api/tool-suggestions", "/api/domain"]
+    assert out.stdout.split() == ["/api/", "/api/analytics/event", "/api/feedback", "/api/tool-suggestions", "/api/domain", "/api/site-test"]
 
 
 def test_domain_lookup(client, monkeypatch):
