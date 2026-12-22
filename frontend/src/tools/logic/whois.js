@@ -79,3 +79,14 @@ export const askRegistry = async (domain) => {
   if (!res.ok) throw new Error(res.status === 429 ? 'busy' : res.status === 422 ? 'invalid' : 'unreachable');
   return res.json();
 };
+
+/**
+ * These registries show the owner only on their own website, and do not allow programs to read it there.
+ * So we send people to the page of the domain itself.
+ */
+export const ownerPage = (domain, lang) => {
+  const name = encodeURIComponent(domain);
+  if (/\.be$/.test(domain)) return { registry: 'DNS Belgium', url: `https://www.dnsbelgium.be/${lang === 'nl' ? 'nl' : 'en'}/whois/info/${name}/details` };
+  if (/\.eu$/.test(domain)) return { registry: 'EURid', url: `https://whois.eurid.eu/en/search/?domain=${name}` };
+  return null;
+};

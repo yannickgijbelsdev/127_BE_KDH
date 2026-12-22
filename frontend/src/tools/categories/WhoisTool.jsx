@@ -1,11 +1,12 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { ExternalLink } from 'lucide-react';
 import { useLang, useT } from '../../lib/i18n';
 import { linkWith, readLink } from '../../lib/shareState';
 import { getTool, toolHref } from '../registry';
 import { Btn, CopyBtn, Input, Labeled, Note, Stat, Verdict, sub } from '../ui';
 import { cleanDomain } from '../logic/domain';
-import { age, askRegistry, inUse, mailProvider, nameProvider, readDate, statusText } from '../logic/whois';
+import { age, askRegistry, inUse, mailProvider, nameProvider, ownerPage, readDate, statusText } from '../logic/whois';
 
 const locale = (lang) => (lang === 'nl' ? 'nl-BE' : 'en-GB');
 
@@ -39,6 +40,32 @@ const Contact = ({ c }) => {
       {c.phone && <p><a className="underline text-white" href={`tel:${c.phone.replace(/[^+\d]/g, '')}`}>{c.phone}</a></p>}
       {c.country && <p className="text-white text-opacity-70">{c.country}</p>}
     </li>
+  );
+};
+
+/** Where to find the owner when the answer of the registry leaves it out. */
+const Owner = ({ r }) => {
+  const t = useT();
+  const page = ownerPage(r.domain, useLang());
+  if (!page) {
+    return (
+      <Note>
+        {t('The registry leaves the owner out of its answer. Many registries do that since the privacy law GDPR.', 'Het register laat de eigenaar weg uit zijn antwoord. Veel registers doen dat sinds de privacywet AVG.')}
+        {r.website && <> {t('Its own website sometimes shows more:', 'Op zijn eigen website staat soms meer:')} <Site url={r.website} /></>}
+      </Note>
+    );
+  }
+  return (
+    <Part title={t('Who is the owner?', 'Wie is de eigenaar?')} testid="whois-owner">
+      <p className="text-sm text-white text-opacity-70">
+        {page.registry === 'DNS Belgium'
+          ? t('DNS Belgium only shows the owner on its own website. For a company or organisation you see the name, address and e-mail address there. The details of private persons stay hidden.', 'DNS Belgium toont de eigenaar alleen op zijn eigen website. Bij een bedrijf of organisatie zie je daar de naam, het adres en het e-mailadres. De gegevens van privépersonen blijven verborgen.')
+          : t(`${page.registry}, the registry, only shares this on its own website. What you see there depends on the kind of owner.`, `Het register ${page.registry} deelt dit alleen op zijn eigen website. Wat je daar ziet, hangt af van het soort eigenaar.`)}
+      </p>
+      <a className="inline-flex items-center gap-2 mt-3 px-5 py-2.5 rounded-full text-sm font-semibold" style={{ background: '#ffb224', color: '#0b0f19' }} href={page.url} target="_blank" rel="noopener noreferrer" data-testid="whois-owner-link">
+        {t(`See ${r.domain} at ${page.registry}`, `Bekijk ${r.domain} bij ${page.registry}`)}<ExternalLink className="w-4 h-4" aria-hidden="true" />
+      </a>
+    </Part>
   );
 };
 
@@ -101,14 +128,7 @@ const Report = ({ r, use, name }) => {
           <Row label={t('Report abuse', 'Misbruik melden')}>{[r.registrar.abuse_email, r.registrar.abuse_phone].filter(Boolean).join(', ')}</Row>
         </Part>
       )}
-      {r?.found && !r.limited && !contacts.some((c) => c.role === 'registrant' && (c.name || c.organisation)) && (
-        <Note>
-          {(r.hidden || []).includes('onsite')
-            ? t('The registry hides the owner and the onsite contact here. That is normal since the privacy law GDPR.', 'Het register verbergt hier de eigenaar en de onsite contactpersoon. Dat is normaal sinds de privacywet AVG.')
-            : t('The registry does not show the owner here. That is normal since the privacy law GDPR.', 'Het register toont de eigenaar hier niet. Dat is normaal sinds de privacywet AVG.')}
-          {r.website && <> {t('Its own website sometimes shows more:', 'Op zijn eigen website staat soms meer:')} <Site url={r.website} /></>}
-        </Note>
-      )}
+      {r?.found && !contacts.some((c) => c.role === 'registrant' && (c.name || c.organisation)) && <Owner r={r} />}
 
       {(servers.length > 0 || r?.status?.length > 0) && (
         <Part title={t('Settings', 'Instellingen')} testid="whois-settings">

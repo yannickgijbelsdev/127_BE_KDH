@@ -577,7 +577,7 @@ export const NL = {
     title: 'WHOIS opzoeken voor .be en elke andere extensie',
     how: ['Typ een domein, zoals voorbeeld.be.', 'Lees sinds wanneer het bestaat, wanneer het vervalt en bij welke registrar het staat.', 'Kijk onderaan voor het volledige antwoord van het register.'],
     faq: [
-      ['Waarom zie ik geen naam van de eigenaar?', 'Sinds de privacywet AVG tonen de meeste registers die niet meer. Contacten die het register wel publiceert, zoals onsite of technische contactpersonen, zie je hier. Wil je de eigenaar bereiken, probeer dan de website zelf of de registrar.'],
+      ['Waarom zie ik geen naam van de eigenaar?', 'Veel registers laten die sinds de privacywet AVG weg. Bij .be toont DNS Belgium bedrijven en organisaties wel, maar alleen op zijn eigen website. Met de knop bij het resultaat open je daar meteen de juiste pagina. Contacten die het register wel publiceert, zoals onsite of technische contactpersonen, zie je hier. Wil je de eigenaar bereiken, probeer dan de website zelf of de registrar.'],
       ['Waarom staat er bij .be geen vervaldatum?', 'DNS Belgium, het register van .be, geeft die niet vrij. Je ziet wel sinds wanneer het domein bestaat en bij welke registrar.'],
       ['Waar komen de gegevens vandaan?', 'Onze server vraagt ze rechtstreeks aan het register van de extensie. Dat register ziet het domein, maar niet je IP-adres. Je browser vraagt bij de DNS-dienst van Cloudflare waar de website en mail draaien.'],
     ],

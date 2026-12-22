@@ -19,7 +19,7 @@ import * as yaml from 'js-yaml';
 import { CLOUD_IMAGES, dockerInstall, homeAssistantVm, isIpWithMask, isSshKey, isUserName, isTimeZone, proxmoxCloudVm, proxmoxLxc, proxmoxOnDebian, proxmoxPostInstall, serverSetup, sh, windowsApps } from './scripts.js';
 import { CHECKS, isTenantId, officeConfig, officeInstall, officeRemove, oneDriveInstall, oneDriveRemove, ps, windowsCheck } from './windows.js';
 import { PROJECTS, arePlayerNames, composeFile, isMinecraftVersion, minecraftFile, portProblems } from './compose.js';
-import { age, inUse, mailProvider, nameProvider, readDate, reverseName, statusText } from './whois.js';
+import { age, inUse, mailProvider, nameProvider, ownerPage, readDate, reverseName, statusText } from './whois.js';
 import { MARKS, place, recent, seconds, spell, uses } from './speed.js';
 import { EMPTY, addEvent, grade, parts, readEvents } from './siteTest.js';
 import { codeOf, hostOf } from './securityScan.js';
@@ -303,4 +303,11 @@ test('website test', async () => {
 test('security scan: the code and the name of the website', async () => {
   assert.equal(await codeOf('a'.repeat(48)), '127-97daac0ee9998dfcad6c9c0970da5ca411c86233'); // the same as in backend/tests/test_security_scan.py
   for (const s of ['https://www.Example.com/contact?a=1', 'www.example.com', ' www.example.com:443/ ']) assert.equal(hostOf(s), 'www.example.com');
+});
+
+test('where the owner of a domain is shown', () => {
+  assert.equal(ownerPage('vrt.be', 'nl').url, 'https://www.dnsbelgium.be/nl/whois/info/vrt.be/details');
+  assert.equal(ownerPage('vrt.be', 'en').url, 'https://www.dnsbelgium.be/en/whois/info/vrt.be/details');
+  assert.equal(ownerPage('europa.eu', 'nl').url, 'https://whois.eurid.eu/en/search/?domain=europa.eu');
+  assert.equal(ownerPage('koodh.com', 'nl'), null);
 });
