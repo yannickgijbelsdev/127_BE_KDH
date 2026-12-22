@@ -95,6 +95,7 @@ export const TOOL_COMPONENTS = {
   'dns-lookup': dynamic(() => import('./categories/WebTools').then((m) => m.DnsLookup), { ssr: false, loading: Loading }),
   'website-test': dynamic(() => import('./categories/SiteTest'), { ssr: false, loading: Loading }),
   'security-scan': dynamic(() => import('./categories/SecurityScan'), { ssr: false, loading: Loading }),
+  'microsoft-365': dynamic(() => import('./categories/Microsoft365').then((m) => m.Microsoft365), { ssr: false, loading: Loading }),
   'whois-lookup': dynamic(() => import('./categories/WhoisTool').then((m) => m.WhoisLookup), { ssr: false, loading: Loading }),
   'color-palette': dynamic(() => import('./categories/DesignTools').then((m) => m.ColorPalette), { ssr: false, loading: Loading }),
   'css-gradient': dynamic(() => import('./categories/DesignTools').then((m) => m.CssGradient), { ssr: false, loading: Loading }),

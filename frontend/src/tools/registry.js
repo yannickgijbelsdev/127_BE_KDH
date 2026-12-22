@@ -224,6 +224,8 @@ export const TOOLS = [
     nl: { name: 'WHOIS opzoeken', description: 'Zie sinds wanneer een domein bestaat, wanneer het vervalt, bij welke registrar, en waar de website en mail draaien.' }, words: 'domein eigenaar registratie vervalt' },
   { id: 'domain-check', name: 'Domain & E-mail Check', description: 'See SPF, DKIM, DMARC, mail servers and certificate of a domain at once.', category: 'Web', related: ['website-test', 'security-scan', 'dns-lookup', 'whois-lookup'],
     nl: { name: 'Domein en e-mail controleren', description: 'Zie SPF, DKIM, DMARC, mailservers en certificaat van een domein in één keer.' }, words: 'spf dkim dmarc mx ssl mail spam dns' },
+  { id: 'microsoft-365', name: 'Microsoft 365 Tenant & DNS', description: 'See if a .onmicrosoft.com name is taken, and get the DNS records for Microsoft 365 on your domain: MX, SPF, DKIM and DMARC.', category: 'Web', related: ['domain-check', 'dns-lookup', 'whois-lookup'],
+    nl: { name: 'Microsoft 365: tenant en DNS', description: 'Kijk of een .onmicrosoft.com-naam al bestaat, en krijg de DNS-records om Microsoft 365 op je domein in te stellen: MX, SPF, DKIM en DMARC.' }, words: 'office 365 o365 m365 onmicrosoft tenant exchange outlook teams intune spf dkim dmarc mx autodiscover records' },
 
   { id: 'color-palette', name: 'Color Palette Generator', description: 'Generate color palettes and shades.', category: 'Design',
     nl: { name: 'Kleurenpalet maken', description: 'Maak tinten en een tegenkleur bij een kleur.' }, words: 'kleuren hex' },
