@@ -1,4 +1,4 @@
-const TYPE = { A: 1, NS: 2, PTR: 12, MX: 15, TXT: 16, AAAA: 28 };
+const TYPE = { A: 1, NS: 2, CNAME: 5, PTR: 12, MX: 15, TXT: 16, AAAA: 28, SRV: 33 };
 const DKIM_SELECTORS = ['selector1', 'selector2', 'google', 'default', 'dkim', 'mail', 'smtp', 'k1', 'k2', 'k3', 's1', 's2', 'fm1', 'sig1', 'zoho', 'protonmail', 'mailjet', 'mandrill', 'odoo', 'everlytickey1'];
 
 /** The domain in whatever someone pasted: a web address, an e-mail address or the domain itself. */
@@ -25,7 +25,7 @@ export const joinTxt = (data) => {
 };
 
 export const tags = (record) => Object.fromEntries(record.split(';').map((p) => p.split('=')).filter((p) => p.length > 1).map(([k, ...v]) => [k.trim().toLowerCase(), v.join('=').trim()]));
-const isSpf = (r) => /^v=spf1(\s|$)/i.test(r);
+export const isSpf = (r) => /^v=spf1(\s|$)/i.test(r);
 
 /** Number of DNS lookups an SPF record causes. Receivers give up after ten. */
 export const spfLookups = async (record, query, seen = new Set()) => {

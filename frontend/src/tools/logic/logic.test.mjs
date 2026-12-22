@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { cleanTenant, findTenant, m365Records, spfWithMicrosoft } from './m365.js';
 import { checkIban, formatIban, makeOgm, paymentQrText, readOgm } from './banking.js';
 import { csvCell, parseCsv } from './csv.js';
 import { checkCompany } from './company.js';
@@ -323,4 +324,57 @@ test('where the owner of a domain is shown', () => {
 test('time left', () => {
   assert.deepEqual(timeLeft(((((365 * 24) + 3) * 60 + 4) * 60 + 5) * 1000 + 999), [365, 3, 4, 5]);
   assert.deepEqual(timeLeft(-5000), [0, 0, 0, 0]);
+});
+
+test('Microsoft 365: tenant names', async () => {
+  for (const s of ['Koodh', 'koodh.onmicrosoft.com', 'https://koodh.onmicrosoft.com/x', 'info@koodh.onmicrosoft.com']) assert.equal(cleanTenant(s), 'koodh', s);
+  for (const s of ['', 'koodh.com', 'a b', '-a', 'a/b']) assert.equal(cleanTenant(s), '', s);
+  const id = '31537af4-6d77-4bb9-a681-d2394888ea26';
+  const answer = (ok, body) => async () => ({ ok, json: async () => body });
+  assert.equal(await findTenant('x', answer(true, { token_endpoint: `https://login.microsoftonline.com/${id}/oauth2/v2.0/token` })), id);
+  assert.equal(await findTenant('x', answer(false, { error_description: "AADSTS90002: Tenant 'x' not found." })), null);
+  await assert.rejects(findTenant('x', answer(false, { error_description: 'AADSTS90033: busy' })));
+});
+
+test('Microsoft 365: SPF keeps the other senders', () => {
+  assert.equal(spfWithMicrosoft([]), 'v=spf1 include:spf.protection.outlook.com -all');
+  assert.equal(spfWithMicrosoft(['v=spf1 include:_spf.x.be a ~all']), 'v=spf1 include:spf.protection.outlook.com include:_spf.x.be a ~all');
+  assert.equal(spfWithMicrosoft(['v=spf1 mx ~all', 'v=spf1 include:spf.protection.outlook.com mx -all']), 'v=spf1 include:spf.protection.outlook.com mx ~all');
+  assert.equal(spfWithMicrosoft(['v=spf1 redirect=_spf.x.be']), 'v=spf1 include:spf.protection.outlook.com redirect=_spf.x.be');
+});
+
+test('Microsoft 365: records', async () => {
+  const ask = async (zone, form) => {
+    const r = await m365Records({ domain: 'x.be', ...form }, async (n, t) => ({ status: 0, data: zone[`${n} ${t}`] || [] }));
+    return Object.fromEntries(r.rows.map((x) => [x.id, x]));
+  };
+  // Nothing known: what only Microsoft can tell is not made up.
+  let r = await ask({}, { tenant: 'xx', policy: 'reject', report: 'a@x.be', devices: true });
+  for (const id of ['verify', 'mx', 'dkim1', 'dkim2']) assert.deepEqual([r[id].state, r[id].value], ['copy', ''], id);
+  assert.equal(r.dmarc.value, 'v=DMARC1; p=reject; rua=mailto:a@x.be');
+  assert.equal(r.autodiscover.state, 'set');
+  assert.ok(r.teams && r.registration && r.enrollment);
+  // The old addresses.
+  r = await ask({ 'x-be.mail.protection.outlook.com A': ['1.1.1.1'], 'selector1-x-be._domainkey.xx.onmicrosoft.com TXT': ['v=DKIM1; k=rsa; p=abc;'], 'x.be MX': ['10 mail.x.be.'] }, { tenant: 'xx', teams: false });
+  assert.deepEqual([r.mx.state, r.mx.value, r.mx.others], ['set', 'x-be.mail.protection.outlook.com', true]);
+  assert.equal(r.dkim2.value, 'selector2-x-be._domainkey.xx.onmicrosoft.com');
+  assert.equal(r.teams, undefined);
+  // The new ones, with a letter from Microsoft.
+  const fresh = { 'x-be.o-v1.mx.microsoft A': ['1.1.1.1'], 'selector1-x-be._domainkey.xx.n-v1.dkim.mail.microsoft TXT': ['v=DKIM1; p=abc'] };
+  r = await ask(fresh, { tenant: 'xx' });
+  assert.equal(r.mx.value, 'x-be.o-v1.mx.microsoft');
+  assert.equal(r.dkim2.value, 'selector2-x-be._domainkey.xx.n-v1.dkim.mail.microsoft');
+  // Two answers are no answer.
+  assert.equal((await ask({ ...fresh, 'x-be.p-v1.mx.microsoft A': ['1.1.1.1'] }, {})).mx.state, 'copy');
+  // Already set, but the DKIM of an old tenant does not count.
+  const done = {
+    'x.be MX': ['0 x-be.mail.protection.outlook.com.'], 'x.be TXT': ['v=spf1 include:spf.protection.outlook.com ~all', 'MS=ms123'], '_dmarc.x.be TXT': ['v=DMARC1; p=quarantine'],
+    'autodiscover.x.be CNAME': ['autodiscover.outlook.com.'], '_sipfederationtls._tcp.x.be SRV': ['100 1 5061 sipfed.online.lync.com.'],
+    'selector1._domainkey.x.be CNAME': ['selector1-x-be._domainkey.xx.onmicrosoft.com.'], 'selector2._domainkey.x.be CNAME': ['selector2-x-be._domainkey.xx.onmicrosoft.com.'],
+  };
+  r = await ask(done, { tenant: 'xx' });
+  assert.ok(Object.values(r).every((x) => x.state === 'ok'));
+  assert.equal(r.dmarc.value, 'v=DMARC1; p=quarantine');
+  assert.equal((await ask(done, { tenant: 'yy' })).dkim1.state, 'copy');
+  await assert.rejects(m365Records({ domain: 'x.be' }, async () => ({ status: 2, data: [] })));
 });

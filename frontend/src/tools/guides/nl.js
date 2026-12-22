@@ -176,6 +176,16 @@ export const NL = {
       ['Er staat dat er geen DKIM is gevonden. Is dat erg?', 'Ja, als je met dit domein mail verstuurt. Zonder DKIM weigeren veel mailproviders je mail of komt die bij spam terecht. Staat er "DKIM ontbreekt", zet het dan aan bij je mailprovider. Staat er "DKIM niet gevonden", dan kan het onder een naam staan die wij niet kennen. Vul die naam, de selector, in om zeker te zijn. Je vindt hem bij de DKIM-instellingen van je mailprovider.'],
     ],
   },
+  'microsoft-365': {
+    title: 'Microsoft 365: tenantnaam controleren en DNS-records maken',
+    how: ['Typ een naam om te zien of naam.onmicrosoft.com al bestaat.', 'Vul het domein in dat je met Microsoft 365 wilt gebruiken, en je tenantnaam als je die hebt.', 'Kopieer de records naar de DNS van je domein. Je ziet meteen welke er al goed staan.'],
+    faq: [
+      ['Kan ik mijn onmicrosoft.com-naam later nog wijzigen?', 'Een bestaande naam hernoemen kan niet. Je kan wel een andere onmicrosoft.com-naam toevoegen en die als terugvaldomein instellen. Kies dus meteen een goede naam.'],
+      ['Waarom moet ik sommige records bij Microsoft kopiëren?', 'Microsoft zet bij nieuwe domeinen zelf een teken in de DKIM- en MX-waarde. Dat teken volgt niet uit je domeinnaam. Vinden we de juiste waarde in de DNS van Microsoft, dan vullen we ze in. Anders zeggen we waar ze staat.'],
+      ['Welke DMARC-instelling kies ik?', 'Begin met alleen meekijken (p=none). Kloppen SPF en DKIM voor alles wat namens je domein mailt, ga dan naar quarantine en daarna naar reject.'],
+      ['Ik heb al een SPF-record. Wat nu?', 'Een domein mag er maar één hebben. We voegen Microsoft toe aan het record dat er al staat, zodat je andere verzenders blijven werken. Vervang het oude record door het nieuwe.'],
+    ],
+  },
   'json-formatter': {
     title: 'JSON opmaken en controleren',
     how: ['Plak je JSON.', 'Kies hoe breed je wilt inspringen, of zet alles op één regel.', 'Kopieer het resultaat. Is er een fout, dan lees je waar.'],

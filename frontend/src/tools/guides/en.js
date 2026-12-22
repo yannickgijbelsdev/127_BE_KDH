@@ -176,6 +176,16 @@ export const EN = {
       ['It says no DKIM was found. Is that bad?', 'Yes, if you send mail from this domain. Without DKIM, many mail providers refuse your mail or put it in spam. If it says "DKIM is missing", turn it on at your mail provider. If it says "DKIM not found", it may sit under a name we do not know. Fill in that name, the selector, to be sure. You find it in the DKIM settings of your mail provider.'],
     ],
   },
+  'microsoft-365': {
+    title: 'Microsoft 365 tenant name check and DNS records',
+    how: ['Type a name to see if name.onmicrosoft.com already exists.', 'Fill in the domain you want to use with Microsoft 365, and your tenant name if you have one.', 'Copy the records to the DNS of your domain. You see at once which ones are already right.'],
+    faq: [
+      ['Can I change my onmicrosoft.com name later?', 'You cannot rename an existing one. You can add another onmicrosoft.com name and make that the fallback domain. So pick a good name from the start.'],
+      ['Why do I have to copy some records from Microsoft?', 'For new domains Microsoft puts a character of its own choice in the DKIM and MX values. It does not follow from your domain name. If we find the right value in the DNS of Microsoft, we fill it in. Otherwise we say where it is.'],
+      ['Which DMARC setting do I choose?', 'Start with only watching (p=none). Once SPF and DKIM are right for everything that sends mail for your domain, move to quarantine and then to reject.'],
+      ['I already have an SPF record. What now?', 'A domain may only have one. We add Microsoft to the record that is already there, so your other senders keep working. Replace the old record with the new one.'],
+    ],
+  },
   'json-formatter': {
     title: 'JSON formatter and validator',
     how: ['Paste your JSON.', 'Choose the indent, or put everything on one line.', 'Copy the result. If there is a mistake, you read where.'],
