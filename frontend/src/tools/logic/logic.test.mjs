@@ -22,6 +22,7 @@ import { PROJECTS, arePlayerNames, composeFile, isMinecraftVersion, minecraftFil
 import { age, inUse, mailProvider, nameProvider, ownerPage, readDate, reverseName, statusText } from './whois.js';
 import { MARKS, place, recent, seconds, spell, uses } from './speed.js';
 import { EMPTY, addEvent, grade, parts, readEvents } from './siteTest.js';
+import { timeLeft } from './timeLeft.js';
 import { codeOf, hostOf } from './securityScan.js';
 import { energyCost, loan, loanLeft, settle } from './household.js';
 
@@ -317,4 +318,9 @@ test('where the owner of a domain is shown', () => {
   assert.equal(ownerPage('vrt.be', 'en').url, 'https://www.dnsbelgium.be/en/whois/info/vrt.be/details');
   assert.equal(ownerPage('europa.eu', 'nl').url, 'https://whois.eurid.eu/en/search/?domain=europa.eu');
   assert.equal(ownerPage('koodh.com', 'nl'), null);
+});
+
+test('time left', () => {
+  assert.deepEqual(timeLeft(((((365 * 24) + 3) * 60 + 4) * 60 + 5) * 1000 + 999), [365, 3, 4, 5]);
+  assert.deepEqual(timeLeft(-5000), [0, 0, 0, 0]);
 });

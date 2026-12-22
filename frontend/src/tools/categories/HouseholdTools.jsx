@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Btn, Choice, CopyBtn, Input, Labeled, Note, Stat, sub } from '../ui';
+import { Btn, Choice, CopyBtn, Input, Labeled, LinkLife, Note, Stat, sub } from '../ui';
 import { useLang, useT } from '../../lib/i18n';
 import { keepInLink, linkWith, readLink } from '../../lib/shareState';
 import { parseNumber } from '../logic/numbers';
@@ -76,6 +76,7 @@ export const BillSplit = () => {
         <CopyBtn text={result.join('\n')} label={t('Copy who pays whom', 'Kopieer wie wat betaalt')} />
         <CopyBtn text={linkWith('costs', pack({ people, costs }))} label={t('Copy a link to this calculation', 'Kopieer een link naar deze berekening')} testid="split-link" />
       </div>
+      <LinkLife />
     </div>
   );
 };

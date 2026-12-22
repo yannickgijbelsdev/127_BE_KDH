@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Btn, Choice, CopyBtn, Input, Labeled, Note, Stat, TextArea, sub } from '../ui';
+import { Btn, Choice, CopyBtn, Input, Labeled, LinkLife, Note, Stat, TextArea, sub } from '../ui';
 import { useLang, useT } from '../../lib/i18n';
 import { keepInLink, linkWith, readLink } from '../../lib/shareState';
 import { parseNumber } from '../logic/numbers';
@@ -154,6 +154,7 @@ export const Countdown = () => {
         <Labeled label={t('Date and time', 'Datum en uur')}><Input type="datetime-local" value={at} onChange={(v) => setGoal([name, v])} testid="countdown-at" /></Labeled>
       </div>
       <CopyBtn text={linkWith('countdown', [name, at])} label={t('Copy a link to this countdown', 'Kopieer een link naar deze afteller')} testid="countdown-link" />
+      <LinkLife />
     </div>
   );
 };
@@ -276,6 +277,7 @@ export const ShoppingList = () => {
             <CopyBtn text={linkWith('list', state)} label={t('Copy a link to this list', 'Kopieer een link naar deze lijst')} testid="list-link" />
             {left < items.length && <button type="button" className="text-sm text-white underline" onClick={() => change(items.filter((i) => !i.done))}>{t('Remove what is ticked', 'Haal weg wat afgevinkt is')}</button>}
           </div>
+          <LinkLife />
         </>
       )}
       <Note>{t('The list is in the address of this page, not on a server. Bookmark it or send the link to your phone. Someone who opens your link gets a copy; later changes do not go back and forth.', 'De lijst zit in het adres van deze pagina, niet op een server. Bewaar het als bladwijzer of stuur de link naar je telefoon. Wie je link opent, krijgt een kopie; latere wijzigingen zien jullie niet van elkaar.')}</Note>

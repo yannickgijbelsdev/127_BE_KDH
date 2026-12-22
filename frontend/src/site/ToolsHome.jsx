@@ -149,19 +149,20 @@ const ToolCard = ({ tool, fav, onStar, current }) => {
 /** Opens the phone's share menu; elsewhere it copies the address. */
 const ShareButton = ({ id, name }) => {
   const t = useT();
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState('');
+  const done = (how) => { setCopied(how); setTimeout(() => setCopied(''), 4000); };
   const share = async () => {
     const url = window.location.origin + window.location.pathname;
     if (navigator.share && window.matchMedia('(pointer: coarse)').matches) {
-      try { await navigator.share({ title: `${name} | 127`, url }); countActivity(id, 'shared'); } catch { /* closed without sharing */ }
+      try { await navigator.share({ title: `${name} | 127`, url }); countActivity(id, 'shared'); done('shared'); } catch { /* closed without sharing */ }
       return;
     }
-    try { await navigator.clipboard.writeText(url); countActivity(id, 'shared'); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { window.prompt(t('Copy this link', 'Kopieer deze link'), url); }
+    try { await navigator.clipboard.writeText(url); countActivity(id, 'shared'); done('copied'); } catch { window.prompt(t('Copy this link', 'Kopieer deze link'), url); }
   };
   return (
     <button type="button" className="k-back k-share" onClick={share} data-testid="share-tool">
       {copied ? <Check className="k-ico" aria-hidden="true" /> : <Share2 className="k-ico" aria-hidden="true" />}
-      <span aria-live="polite">{copied ? t('Link copied', 'Link gekopieerd') : t('Share this tool', 'Deel deze tool')}</span>
+      <span aria-live="polite">{copied === 'copied' ? t('Link copied, it never expires', 'Link gekopieerd, hij vervalt nooit') : copied ? t('Link shared, it never expires', 'Link gedeeld, hij vervalt nooit') : t('Share this tool', 'Deel deze tool')}</span>
     </button>
   );
 };

@@ -52,7 +52,7 @@ export const EN = {
       ['Can I see what is already chosen?', 'No. Your own list says nothing about what people choose, so it stays a surprise. Only people who open your link see which gifts are taken.'],
       ['Do I need an account?', 'No. Your browser remembers which list is yours. With an account or your private link you can change it on another device too. Your family never needs an account.'],
       ['Who can see my wishlist?', 'Everyone who has the link. It is not in search engines. So do not put an address or other private details on it.'],
-      ['How long does my list stay?', 'Until you delete it, or until a year after you last opened it.'],
+      ['How long does my list stay?', 'Until you delete it, or until a year after you last opened it. In an account that is two years. Next to the link you see how long it still works.'],
     ],
   },
   'secret-santa': {

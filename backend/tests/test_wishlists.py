@@ -1,12 +1,14 @@
 """Wishlists: the key, the top 3, photos, and gifts that are taken without telling the owner."""
+import asyncio
 import io
+from datetime import datetime, timedelta, timezone
 
 import pytest
 from PIL import Image
 
 import accounts
 import wishlists
-from test_accounts import ME, client, clock, code, detail, sign_in, sign_up  # noqa: F401 (fixtures)
+from test_accounts import ME, client, clock, code, detail, server, sign_in, sign_up  # noqa: F401 (fixtures)
 
 PATH = "/api/wishlists"
 
@@ -103,7 +105,7 @@ def test_a_gift_is_taken_once_and_the_owner_is_not_told(client, owner):
     assert took.json()["list"]["items"][0]["taken"] == {"by": "Oma"}
     assert took.json()["token"] not in client.get(owner.path).text
     assert detail(client.post(f"{owner.path}/items/{item}/claim", json={"name": "Opa"})) == (409, "taken")
-    assert owner.ask("GET").json() == before
+    assert {**owner.ask("GET").json(), "expires_at": before["expires_at"]} == before
     assert "Oma" not in owner.ask("PUT", f"/items/{item}", json={"name": "Lego"}).text
     assert detail(owner.ask("POST", f"/items/{item}/claim", json={})) == (403, "own_list")
     assert detail(client.post(f"{owner.path}/items/{item}/unclaim", json={"token": "wrong"})) == (403, "not_yours")
@@ -153,3 +155,65 @@ def test_lists_in_an_account(client, clock):
     assert client.post("/api/account/delete", json={"password": ME["password"], "code": code(secret, clock)}).status_code == 200
     assert client.get(made.path).status_code == 404
     assert client.get(f"{made.path}/photos/{photo}").status_code == 404
+
+
+def days_left(shown):
+    return round((datetime.fromisoformat(shown["expires_at"]) - datetime.now(timezone.utc)) / timedelta(days=1))
+
+
+def stored(work):
+    """Runs something on the database itself, for what a visitor cannot do."""
+    return asyncio.run(work(server.db))
+
+
+def age(list_id, days):
+    async def work(db):
+        until = {"$set": {"expires_at": datetime.now(timezone.utc) + timedelta(days=days)}}
+        await db.wishlists.update_one({"_id": list_id}, until)
+        await db.wishlist_photos.update_many({"list": list_id}, until)
+    stored(work)
+
+
+def photo_days(list_id):
+    async def work(db):
+        return [p["expires_at"] async for p in db.wishlist_photos.find({"list": list_id})]
+    return [round((wishlists.in_utc(d) - datetime.now(timezone.utc)) / timedelta(days=1)) for d in stored(work)]
+
+
+def test_the_owner_sees_how_long_the_link_works(client, owner):
+    item = owner.add("Lego")
+    owner.ask("PUT", f"/items/{item}/photo", content=png())
+    age(owner.id, 10)
+    # Someone else who looks changes nothing, and is not told
+    assert "expires_at" not in client.get(owner.path).json()
+    assert days_left(owner.ask("PUT", json={"title": "Kerst"}).json()) == 10
+    opened = owner.ask("GET").json()
+    assert (days_left(opened), opened["keep_years"], photo_days(owner.id)) == (365, 1, [365])
+
+
+def test_a_list_in_an_account_is_kept_longer(client, clock, owner):
+    item = owner.add("Lego")
+    owner.ask("PUT", f"/items/{item}/photo", content=png())
+    sign_up(client, clock)
+    kept = owner.ask("POST", "/account").json()
+    assert (days_left(kept), kept["keep_years"], photo_days(owner.id)) == (730, 2, [730])
+    made = client.post(PATH, json={"title": "Aangemeld"}).json()["list"]
+    assert (days_left(made), made["keep_years"]) == (730, 2)
+    # Also when it is opened with the key, without signing in
+    client.cookies.clear()
+    age(owner.id, 10)
+    assert days_left(owner.ask("GET").json()) == 730
+
+
+def test_older_lists_in_accounts_get_their_second_year_once(client, clock, owner):
+    sign_up(client, clock)
+    old = client.post(PATH, json={"title": "Oud"}).json()["list"]["id"]
+    for each in (old, owner.id):
+        age(each, 100)
+
+    async def work(db):
+        await db.wishlists.update_many({}, {"$unset": {"longer": ""}})
+        await wishlists.keep_account_lists_longer(db)
+        await wishlists.keep_account_lists_longer(db)
+        return {d["_id"]: round((wishlists.in_utc(d["expires_at"]) - datetime.now(timezone.utc)) / timedelta(days=1)) async for d in db.wishlists.find({})}
+    assert stored(work) == {old: 465, owner.id: 100}

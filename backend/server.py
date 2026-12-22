@@ -964,6 +964,7 @@ logger = logging.getLogger(__name__)
 @app.on_event("startup")
 async def startup_event():
     app.state.wishlist_indexes = asyncio.create_task(wishlists.make_indexes(db))
+    app.state.longer_wishlists = asyncio.create_task(wishlists.keep_account_lists_longer(db))
     if ACCOUNTS_ENABLED:
         # Kept on the app, because the event loop only holds a weak reference to a task.
         app.state.account_indexes = asyncio.create_task(accounts.make_indexes(db))
