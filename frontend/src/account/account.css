@@ -49,10 +49,12 @@
 .k-acc-me .k-back { margin: 0; }
 .k-acc-me .k-linkbtn { color: inherit; text-align: left; }
 .k-acc-me .k-linkbtn:hover { color: #ffb224; }
+.k-acc-who { flex: none; display: flex; flex-direction: column; align-items: center; }
+.k-acc-who .k-level { position: relative; margin-top: -16px; box-shadow: 0 0 0 4px #0b0f19; }
 .k-acc-photo { position: relative; cursor: pointer; border-radius: 50%; }
 .k-acc-photo input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
 .k-acc-photo:focus-within { outline: 2px solid var(--amber); outline-offset: 4px; }
-.k-acc-cam { position: absolute; right: 0; bottom: 0; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: #f7f9fd; color: #0b0f19; box-shadow: 0 0 0 4px #0b0f19; }
+.k-acc-cam { position: absolute; right: -6px; top: -4px; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: #f7f9fd; color: #0b0f19; box-shadow: 0 0 0 4px #0b0f19; }
 .k-acc-photo:hover .k-acc-cam { background: #ffb224; }
 .k-acc-name { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 8px; }
 .k-acc-name input { flex: 1 1 200px; }
@@ -121,3 +123,16 @@
 .k-newbadge button { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border: 0; border-radius: 50%; background: #eef1f7; color: inherit; cursor: pointer; }
 @keyframes k-badge-in { from { opacity: 0; transform: translateY(16px); } }
 @media (prefers-reduced-motion: reduce) { .k-newbadge { animation: none; } }
+
+/* The level, from newbie to master: a label on the photo and a ring in the same colour */
+.k-level { flex: none; display: inline-block; padding: 5px 14px; border-radius: 999px; font-size: 14px; font-weight: 600; line-height: 1.3; white-space: nowrap; background: var(--lv); color: #0b0f19; }
+.k-photo[class*="k-ring-"] { box-shadow: 0 0 0 2px #0b0f19, 0 0 0 4px var(--lv); }
+.k-level-0, .k-ring-0 { --lv: #dfe4ee; }
+.k-level-1, .k-ring-1 { --lv: #d99a66; }
+.k-level-2, .k-ring-2 { --lv: #9fb3d1; }
+.k-level-3, .k-ring-3 { --lv: #ffb224; }
+.k-level-4, .k-ring-4 { --lv: #7ddba3; }
+.k-levels { list-style: none; margin: 0 0 22px; padding: 0; display: flex; flex-wrap: wrap; gap: 14px 18px; }
+.k-levels li { display: grid; justify-items: center; gap: 6px; }
+.k-levels li:not(.on) .k-level { background: var(--bg); color: #5a6275; }
+.k-levels [aria-current] .k-level { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #0b0f19; }

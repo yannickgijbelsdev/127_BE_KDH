@@ -57,8 +57,8 @@ export const Privacy = () => (
         Een account waarmee je je nooit aanmeldt, wissen we na een week. Daarnaast bewaren we wat je er zelf in zet: je
         profielfoto, je favoriete tools en de resultaten die je bewaart, met wat je daarvoor in de tool invulde. Voor je
         badges tellen we, zolang je aangemeld bent, hoe vaak je elke tool gebruikt en deelt, op hoeveel dagen je een tool
-        gebruikte en wanneer dat voor het laatst was. Wat je in een tool doet, tellen of bewaren we daarbij niet. Je foto,
-        resultaten en badges zijn alleen voor jou zichtbaar op de website. We sturen je geen e-mails. De grondslag is de overeenkomst
+        gebruikte en wanneer dat voor het laatst was. Het aantal badges bepaalt het niveau bij je foto. Wat je in een tool doet, tellen of bewaren we daarbij niet. Je foto,
+        resultaten, badges en niveau zijn alleen voor jou zichtbaar op de website. We sturen je geen e-mails. De grondslag is de overeenkomst
         om je account te leveren (artikel 6, lid 1, onder b, AVG). Bewaar geen wachtwoorden of gevoelige gegevens
         van anderen als resultaat.
       </p>
@@ -247,7 +247,7 @@ export const Terms = () => (
         <li>Vul juiste gegevens in en kies geen gebruikersnaam waarmee je je als iemand anders voordoet.</li>
         <li>Het account is voor jou alleen. Houd je wachtwoord en back-upcodes geheim. Ben je je wachtwoord vergeten, dan heb je een back-upcode en je authenticator-app nodig. Zonder die twee kunnen we je geen toegang meer geven.</li>
         <li>Bewaar geen wachtwoorden of gevoelige gegevens van anderen als resultaat. Je kunt hoogstens 300 resultaten bewaren.</li>
-        <li>Badges zijn er alleen voor je plezier. Ze zijn geen geld of prijzen waard.</li>
+        <li>Badges en niveaus zijn er alleen voor je plezier. Ze zijn geen geld of prijzen waard.</li>
         <li>Je kunt je account altijd zelf verwijderen op je accountpagina. Alles erin wordt dan meteen gewist. Een account waarmee je je nooit aanmeldt, wissen we na een week.</li>
       </ul>
     </Section>

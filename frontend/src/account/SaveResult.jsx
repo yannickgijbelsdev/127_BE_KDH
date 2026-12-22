@@ -119,7 +119,7 @@ const SaveBar = ({ tool, boxRef, fav, onStar }) => {
     const result = { tool: tool.id, title: title.trim(), ...draft };
     if (tooLarge(result)) { setError(tooLarge(result)); return; }
     setBusy(true);
-    try { const r = await api('POST', '/results', result); setDraft(null); setSaved(true); tellNewBadges(r.new_badges); } catch (err) { setError(errorText(err.message, t)); }
+    try { const r = await api('POST', '/results', result); setDraft(null); setSaved(true); tellNewBadges(r); } catch (err) { setError(errorText(err.message, t)); }
     setBusy(false);
   };
 

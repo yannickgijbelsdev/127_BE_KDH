@@ -5,7 +5,8 @@ import { Bookmark, CalendarDays, Compass, Heart, Lock, Share2, Wrench, X } from 
 import { useLang, useT } from '../lib/i18n';
 import { localPath } from '../lib/lang';
 import { getTool, toolHref, toolText } from '../tools/registry';
-import { api, onNewBadges } from './store';
+import { api, changeAccount, onNewBadges } from './store';
+import { LEVEL_NAMES, LevelLabel, Levels } from './Level';
 import { errorText } from './texts';
 
 // The goals are in backend/badges.py. Here is how each kind is called and shown.
@@ -62,7 +63,7 @@ const Badges = ({ fresh }) => {
   const [error, setError] = useState('');
   useEffect(() => {
     let here = true;
-    api('GET', '/badges').then((d) => here && setData(d), (e) => here && setError(errorText(e.message, t)));
+    api('GET', '/badges').then((d) => { if (here) { setData(d); changeAccount({ level: d.level }); } }, (e) => here && setError(errorText(e.message, t)));
     return () => { here = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fresh]);
@@ -74,7 +75,8 @@ const Badges = ({ fresh }) => {
     <section className="k-acc-card" aria-labelledby="k-badges" data-testid="badges">
       <div className="k-acc-head"><h2 id="k-badges">{t('My badges', 'Mijn badges')} {data && <small>{t(`${have} of ${all.length * 3}`, `${have} van ${all.length * 3}`)}</small>}</h2></div>
       {error && <p className="k-dlg-err" role="alert">{error}</p>}
-      <p className="k-acc-empty">{t('You earn badges by using, sharing and saving tools while you are signed in.', 'Je verdient badges door tools te gebruiken, te delen en te bewaren terwijl je aangemeld bent.')}</p>
+      <p className="k-acc-empty">{t('You earn badges by using, sharing and saving tools while you are signed in. The more badges, the higher the level with your photo.', 'Je verdient badges door tools te gebruiken, te delen en te bewaren terwijl je aangemeld bent. Hoe meer badges, hoe hoger het niveau bij je foto.')}</p>
+      {data?.levels && <Levels now={data.level} goals={data.levels} />}
       <ul className="k-badges">{all.map((b) => <Kind key={b.kind} {...b} />)}</ul>
       {most.length > 0 && (
         <div className="k-most">
@@ -100,7 +102,7 @@ export const NewBadge = () => {
   const [queue, setQueue] = useState([]);
   useEffect(() => onNewBadges((ids) => setQueue((q) => [...q, ...ids])), []);
   const [kind, level] = (queue[0] || '').split('-');
-  const known = KINDS[kind];
+  const known = kind === 'level' ? LEVEL_NAMES[level] : KINDS[kind];
   useEffect(() => {
     if (!queue.length) return undefined;
     const timer = setTimeout(() => setQueue((q) => q.slice(1)), known ? 7000 : 0);
@@ -111,8 +113,8 @@ export const NewBadge = () => {
     <div className="k-newbadge-at" role="status">
       {known && (
         <div className="k-newbadge" key={queue[0]} data-testid="new-badge">
-          <Medal kind={kind} level={Number(level)} />
-          <p><b>{t('New badge', 'Nieuwe badge')}: {t(...known.name)}, {t(...LEVELS[level - 1])}</b><Link href={localPath(lang, '/account')}>{t('See your badges', 'Bekijk je badges')}</Link></p>
+          {kind === 'level' ? <LevelLabel level={Number(level)} /> : <Medal kind={kind} level={Number(level)} />}
+          <p><b>{kind === 'level' ? t(`You are now ${known[0]}`, `Je bent nu ${known[1]}`) : <>{t('New badge', 'Nieuwe badge')}: {t(...known.name)}, {t(...LEVELS[level - 1])}</>}</b><Link href={localPath(lang, '/account')}>{t('See your badges', 'Bekijk je badges')}</Link></p>
           <button type="button" onClick={() => setQueue((q) => q.slice(1))} aria-label={t('Close', 'Sluiten')}><X size={18} /></button>
         </div>
       )}

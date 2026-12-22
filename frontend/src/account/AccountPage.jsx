@@ -17,6 +17,7 @@ import { Dialog } from './SaveResult';
 import { errorText } from './texts';
 import { wishApi } from '../lib/wishlists';
 import Badges from './Badges';
+import { LEVEL_NAMES, LevelLabel } from './Level';
 import Photo, { squarePhoto } from './Photo';
 
 const locale = (lang) => (lang === 'nl' ? 'nl-BE' : 'en-GB');
@@ -406,6 +407,8 @@ const Profile = ({ account }) => {
   const task = useTask();
   const [edit, setEdit] = useState(null);
   const set = (k) => (v) => setEdit((o) => ({ ...o, [k]: v }));
+  const next = LEVEL_NAMES[(account.level?.level ?? NaN) + 1];
+  const left = next && account.level.next ? account.level.next - account.level.badges : 0;
   // An account from before there were user names has one name; we suggest how it splits
   const [first, ...rest] = account.name.split(' ');
   const start = () => { task.setError(''); setEdit({ first_name: account.first_name || first, last_name: account.last_name || rest.join(' '), username: account.username || '' }); };
@@ -416,14 +419,18 @@ const Profile = ({ account }) => {
   };
   return (
     <div className="k-acc-me">
-      <label className="k-acc-photo" title={t('Change photo', 'Foto wijzigen')}>
-        <Photo account={account} size={112} />
-        <span className="k-acc-cam">{task.busy ? <Loader2 size={18} className="animate-spin" /> : <Camera size={18} aria-hidden="true" />}</span>
-        <input type="file" accept="image/jpeg,image/png,image/webp" onChange={pick} disabled={task.busy} aria-label={t('Choose a profile photo', 'Kies een profielfoto')} data-testid="photo-input" />
-      </label>
+      <span className="k-acc-who">
+        <label className="k-acc-photo" title={t('Change photo', 'Foto wijzigen')}>
+          <Photo account={account} size={112} />
+          <span className="k-acc-cam">{task.busy ? <Loader2 size={18} className="animate-spin" /> : <Camera size={18} aria-hidden="true" />}</span>
+          <input type="file" accept="image/jpeg,image/png,image/webp" onChange={pick} disabled={task.busy} aria-label={t('Choose a profile photo', 'Kies een profielfoto')} data-testid="photo-input" />
+        </label>
+        {account.level && <LevelLabel level={account.level.level} />}
+      </span>
       <div>
         <h1 data-testid="account-name">{account.name} <button type="button" onClick={start} aria-label={t('Change your details', 'Je gegevens wijzigen')} data-testid="edit-profile"><Pencil size={18} /></button></h1>
         <p className="k-desc">{account.username && `${account.username} · `}{account.email}</p>
+        {left > 0 && <p className="k-desc" data-testid="next-level">{t(`${left} more ${left === 1 ? 'badge' : 'badges'} to become ${next[0]}.`, `Nog ${left} ${left === 1 ? 'badge' : 'badges'} en je bent ${next[1]}.`)}</p>}
         {!account.username && <p className="k-desc"><button type="button" className="k-linkbtn" onClick={start} data-testid="add-username">{t('Add your first name, last name and username', 'Vul je voornaam, achternaam en gebruikersnaam aan')}</button></p>}
         {edit && (
           <Dialog title={t('Your details', 'Je gegevens')} onClose={() => setEdit(null)} testid="profile-dialog">

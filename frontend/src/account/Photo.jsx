@@ -5,7 +5,7 @@ import { photoUrl } from './store';
 const Photo = ({ account, size = 36 }) => {
   const src = photoUrl(account);
   return (
-    <span className="k-photo" style={{ width: size, height: size, fontSize: size * 0.44 }}>
+    <span className={`k-photo${account?.level ? ` k-ring-${account.level.level}` : ''}`} style={{ width: size, height: size, fontSize: size * 0.44 }}>
       {src ? <img src={src} alt="" width={size} height={size} draggable="false" /> : <span aria-hidden="true">{[...(account?.name || '?')][0].toUpperCase()}</span>}
     </span>
   );

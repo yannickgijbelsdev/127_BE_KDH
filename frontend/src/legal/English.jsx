@@ -57,8 +57,8 @@ export const Privacy = () => (
         sign in to is deleted after a week. We also keep what you put in it yourself: your
         profile photo, your favourite tools and the results you save, with what you filled in for them. For your
         badges we count, while you are signed in, how often you use and share each tool, on how many days you used a
-        tool and when that last was. We do not count or keep what you do in a tool. On the
-        website only you can see your photo, results and badges. We send you no e-mail. The legal basis is the
+        tool and when that last was. The number of badges sets the level with your photo. We do not count or keep what you do in a tool. On the
+        website only you can see your photo, results, badges and level. We send you no e-mail. The legal basis is the
         agreement to provide your account (article 6(1)(b) GDPR). Please do not save passwords or sensitive data of
         others as a result.
       </p>
@@ -244,7 +244,7 @@ export const Terms = () => (
         <li>Give correct details, and do not choose a username that makes you look like someone else.</li>
         <li>The account is for you alone. Keep your password and backup codes secret. If you forget your password you need a backup code and your authenticator app. Without those two we cannot give you access again.</li>
         <li>Do not save passwords or sensitive data of others as a result. You can save at most 300 results.</li>
-        <li>Badges are only there for fun. They are not worth money or prizes.</li>
+        <li>Badges and levels are only there for fun. They are not worth money or prizes.</li>
         <li>You can delete your account yourself at any time on your account page. Everything in it is then deleted at once. An account you never sign in to is deleted after a week.</li>
       </ul>
     </Section>
