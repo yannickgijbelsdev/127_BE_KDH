@@ -21,8 +21,8 @@ const Row = ({ lesson }) => {
   );
 };
 
-/** The start page of 127 Learn: search, one tutorial to try, and every tutorial by program. children: that tutorial's steps. */
-const LearnHome = ({ children }) => {
+/** The start page of 127 Learn: search, and every tutorial by program. */
+const LearnHome = () => {
   const lang = useLang();
   const t = useT();
   const [query, setQuery] = useState('');
@@ -73,7 +73,6 @@ const LearnHome = ({ children }) => {
             {GROUPS.map((g) => <li key={g.id}><a href={`#${g.id}`} onClick={() => setQuery('')}>{groupName(g.id, lang)}</a></li>)}
           </ul>
         </div>
-        <aside className="k-try">{children}</aside>
       </section>
 
       <div id="lesson-list" ref={list} className="k-wrap k-index" aria-live="polite">
