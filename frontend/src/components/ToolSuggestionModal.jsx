@@ -133,7 +133,7 @@ const ToolSuggestionModal = ({ isOpen, onClose }) => {
           <form onSubmit={handleSubmit} className="k-dlg-body">
             <label>
               {t('Tool name', 'Naam van de tool')}
-              <input type="text" value={toolName} onChange={(e) => setToolName(e.target.value)} placeholder={t('E.g. WiFi speed tester', 'Bv. wifisnelheid testen')} required autoFocus maxLength={120} />
+              <input type="text" value={toolName} onChange={(e) => setToolName(e.target.value)} placeholder={t('Give your tool a short name', 'Geef je tool een korte naam')} required autoFocus maxLength={120} />
             </label>
             <label>
               {t('What should it do?', 'Wat moet hij doen?')}
