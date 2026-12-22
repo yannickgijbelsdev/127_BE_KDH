@@ -339,6 +339,17 @@ def read_contacts(text: str) -> list[dict]:
     return sorted(unique, key=lambda c: (c['role'] != 'registrant', order.index(c['role'])))[:12]
 
 
+def hidden_contacts(text: str) -> list[str]:
+    """The kinds of contact that a registry has, but does not show."""
+    hidden, role = [], None
+    for line in text.splitlines():
+        if line.strip() and not line[:1].isspace():
+            role = _role(line.strip().removesuffix(':').lower())
+        elif role and role not in hidden and re.match(r'\s+not (?:disclosed|shown)', line, re.I):
+            hidden.append(role)
+    return hidden
+
+
 def read_whois(text: str) -> dict:
     """Fields from a WHOIS answer. Some registries write `field: value`, others a heading with lines below it."""
     found = defaultdict(list)
@@ -403,6 +414,7 @@ def read_whois(text: str) -> dict:
         'dnssec': not all(re.match(r'(unsigned|no?\b|inactive|none|n/a)', v) for v in signed) if signed else None,
         'registrar': {k: v for k, v in registrar.items() if v},
         'contacts': contacts,
+        'hidden': [role for role in hidden_contacts(text) if not any(c['role'] == role for c in contacts)],
     }
 
 
@@ -436,7 +448,7 @@ async def _whois(domain: str, tld: str, host: str) -> dict:
             return less
         raise
     info = read_whois(text)
-    known = info['registered'] or info['nameservers'] or info['registrar']
+    known = info['registered'] or info['nameservers'] or info['registrar'] or re.search(r'^Status:\s*NOT AVAILABLE\s*$', text, re.M | re.I)
     if not known and LIMITED.search(text):
         less = await _availability(domain, tld)
         if less:

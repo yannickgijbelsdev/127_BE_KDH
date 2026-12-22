@@ -298,6 +298,16 @@ Registrar:
     assert d.read_contacts('Onsite Contacts:\n\tName:\tAn\n') == [{'role': 'onsite', 'name': 'An'}]
 
 
+def test_hidden_contacts(monkeypatch):
+    hidden = '        NOT DISCLOSED!\n        Visit www.eurid.eu for the web-based WHOIS.\n'
+    r = d.read_whois(f'Domain: voorbeeld.eu\n\nRegistrant:\n{hidden}\nOn-site(s):\n{hidden}\nRegistrar:\n        Name: Registrar vzw\n')
+    assert (r['contacts'], r['hidden']) == ([], ['registrant', 'onsite'])
+    assert d.read_whois(BE)['hidden'] == ['registrant']
+    # A reserved name shows nothing but this.
+    registries(monkeypatch, {'whois.dns.be': 'Domain: voorbeeld.be\nStatus: NOT AVAILABLE\n'})
+    assert asyncio.run(d.lookup('voorbeeld.be'))['found'] is True
+
+
 def test_contacts_behind_a_code():
     at = """domain:            voorbeeld.at
 registrar:         Registrar ( https://nic.at/registrar/1 )
