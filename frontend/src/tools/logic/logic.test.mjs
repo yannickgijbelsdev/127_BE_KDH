@@ -19,6 +19,7 @@ import { CLOUD_IMAGES, dockerInstall, homeAssistantVm, isIpWithMask, isSshKey, i
 import { CHECKS, isTenantId, officeConfig, officeInstall, officeRemove, oneDriveInstall, oneDriveRemove, ps, windowsCheck } from './windows.js';
 import { PROJECTS, arePlayerNames, composeFile, isMinecraftVersion, minecraftFile, portProblems } from './compose.js';
 import { age, inUse, mailProvider, nameProvider, readDate, reverseName, statusText } from './whois.js';
+import { MARKS, place, recent, seconds, spell, uses } from './speed.js';
 import { energyCost, loan, loanLeft, settle } from './household.js';
 
 test('numbers as people type them', () => {
@@ -245,4 +246,20 @@ test('every tool has a page in both languages', () => {
     assert.ok(nl && EN[id] && NL[id], id);
     for (const r of related) assert.ok(getTool(r), `${id}: ${r}`);
   }
+});
+
+test('speed test', () => {
+  assert.deepEqual([0, -1, undefined, NaN].map(place), [0, 0, 0, 0]);
+  MARKS.forEach((m, i) => assert.equal(place(m), i / (MARKS.length - 1)));
+  assert.equal(place(5000), 1);
+  assert.ok(place(75) > place(50) && place(75) < place(100));
+  assert.equal(recent([]), 0);
+  assert.equal(recent([1, 90, 5, 100]), 90);
+  const fast = uses({ down: 500, up: 50, ping: 10, busy: 30 });
+  assert.ok(Object.values(fast).every((x) => x === 2));
+  assert.ok(Object.values(uses({})).every((x) => x === 0));
+  assert.equal(uses({ down: 500, up: 50, ping: 10, busy: 500 }).game, 0);
+  assert.equal(seconds(1, 8), 1000);
+  assert.equal(seconds(1, 0), null);
+  assert.deepEqual([0.2, 45, 3599, 3600, 4020, 90000].map(spell), [[[1, 's']], [[45, 's']], [[1, 'h']], [[1, 'h']], [[1, 'h'], [7, 'min']], [[1, 'd'], [1, 'h']]]);
 });
