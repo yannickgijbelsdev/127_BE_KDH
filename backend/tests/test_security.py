@@ -123,12 +123,21 @@ def test_wildcard_cors_is_ignored(client):
     assert "access-control-allow-origin" not in r.headers
 
 
-def test_no_login_on_127_be():
-    """On 127.be the login, the accounts and Autosoft do not exist; the public forms do."""
+def test_no_admin_on_127_be():
+    """On 127.be the admin login and Autosoft do not exist; the public forms and the accounts of visitors do."""
     code = "import server; print(*server.app.openapi()['paths'])"
     env = {**os.environ, "FRONTEND_URL": "https://127.be"}
     out = subprocess.run([sys.executable, "-c", code], cwd=Path(server.__file__).parent, env=env, capture_output=True, text=True, check=True)
-    assert out.stdout.split() == ["/api/", "/api/analytics/event", "/api/feedback", "/api/tool-suggestions", "/api/domain", "/api/site-test", "/api/security-scan"]
+    paths = out.stdout.split()
+    assert "/api/account/signin" in paths
+    assert [p for p in paths if not p.startswith("/api/account/")] == ["/api/", "/api/analytics/event", "/api/feedback", "/api/tool-suggestions", "/api/domain", "/api/site-test", "/api/security-scan"]
+
+
+def test_no_visitor_accounts_on_the_autosoft_domain():
+    code = "import server; print(*server.app.openapi()['paths'])"
+    env = {**os.environ, "FRONTEND_URL": "https://ascit.koodh.com"}
+    out = subprocess.run([sys.executable, "-c", code], cwd=Path(server.__file__).parent, env=env, capture_output=True, text=True, check=True)
+    assert "/api/admin/login" in out.stdout.split() and "/api/account/signin" not in out.stdout.split()
 
 
 def test_domain_lookup(client, monkeypatch):

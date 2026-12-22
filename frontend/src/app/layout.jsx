@@ -6,6 +6,7 @@ import '@fontsource/poppins/600.css';
 import '@fontsource/poppins/700.css';
 import '@/site/site.css';
 import '@/site/popups.css';
+import '@/account/account.css';
 import SiteEffects from '@/components/SiteEffects';
 import { ORIGIN, pageMetadata } from '@/lib/seo';
 

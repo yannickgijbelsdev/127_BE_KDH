@@ -47,7 +47,17 @@ export const Privacy = () => (
       <p>
         Most tools run entirely in your browser. Text you paste and files you convert, compress,
         merge or generate are processed on your own device and are not sent to us. The exceptions are
-        listed in section 5.
+        listed in section 5, and a result you choose to save in your account.
+      </p>
+      <h3>Your account, only if you create one</h3>
+      <p>
+        You do not need an account to use the tools. If you create one, we keep your name, your e-mail address, your
+        password (only as a hash, so it cannot be read), the key for your authenticator app, your recovery codes (also
+        as a hash) and when you created the account and signed in. We also keep what you put in it yourself: your
+        profile photo, your favourite tools and the results you save, with what you filled in for them. On the
+        website only you can see your photo and results. We send you no e-mail. The legal basis is the
+        agreement to provide your account (article 6(1)(b) GDPR). Please do not save passwords or sensitive data of
+        others as a result.
       </p>
       <h3>Usage statistics, only with your consent</h3>
       <p>
@@ -55,7 +65,7 @@ export const Privacy = () => (
         open, what you type in the tool search, and technical details such as your IP address, browser,
         operating system, screen and window size, language and a random session code. We use this to
         see which tools are used and to improve them. The legal basis is your consent (article 6(1)(a)
-        GDPR). We never receive the content of your files or what you type into a tool.
+        GDPR). This way we never receive the content of your files or what you type into a tool.
       </p>
       <h3>Tool suggestions you send us</h3>
       <p>
@@ -76,7 +86,7 @@ export const Privacy = () => (
     <Section n={4} title="Cookies and local storage">
       <p>We only store something in your browser for the categories you allow:</p>
       <ul>
-        <li><strong>Strictly necessary.</strong> One cookie that remembers your cookie choice. This is always on, because without it we would have to ask again on every visit.</li>
+        <li><strong>Strictly necessary.</strong> One cookie that remembers your cookie choice. This is always on, because without it we would have to ask again on every visit. If you sign in, two more cookies keep you signed in for at most 30 days. If you save a result before you are signed in, it waits in that tab until you are.</li>
         <li><strong>Toolbox.</strong> Remembers the tools you starred, and keeps files you processed in your browser (IndexedDB) so you can download them again. Those files never leave your device and are deleted automatically after 24 hours.</li>
         <li><strong>Usage statistics.</strong> Allows the usage statistics described in section 3.</li>
       </ul>
@@ -93,8 +103,8 @@ export const Privacy = () => (
         <li><strong>Internet Speed Test</strong> exchanges test data with Cloudflare (speed.cloudflare.com), but only after you start it. Cloudflare keeps the results of the measurement for its statistics on internet quality.</li>
         <li><strong>DNS Lookup</strong> sends the domain you look up to Cloudflare's public DNS service (cloudflare-dns.com).</li>
         <li><strong>Domain &amp; E-mail Check</strong> sends the domain you check to the same Cloudflare service, and your browser contacts the website on that domain to test its certificate.</li>
-        <li><strong>Website Test</strong> sends the address you fill in to our server, which fetches the page and its files. The website sees a visit from our server, not your IP address. We do not keep the address or the result.</li>
-        <li><strong>Website Security Scan</strong> sends the address to our server, which visits the website. For a full scan your browser also sends a key it made up itself. Your browser remembers that key once you choose the full scan, so your code keeps working. We do not keep the address, the key or the result.</li>
+        <li><strong>Website Test</strong> sends the address you fill in to our server, which fetches the page and its files. The website sees a visit from our server, not your IP address. We do not keep the address or the result, unless you save it in your account.</li>
+        <li><strong>Website Security Scan</strong> sends the address to our server, which visits the website. For a full scan your browser also sends a key it made up itself. Your browser remembers that key once you choose the full scan, so your code keeps working. We do not keep the address, the key or the result, unless you save the result in your account.</li>
         <li><strong>WHOIS Lookup</strong> sends the domain you look up to our server, which asks the registry of that domain. The registry does not see your IP address. We keep the answer in memory for a day at most, without who asked. Your browser also asks the Cloudflare DNS service where the website and mail run.</li>
       </ul>
       <p>
@@ -113,6 +123,7 @@ export const Privacy = () => (
 
     <Section n={7} title="How long we keep data">
       <ul>
+        <li>Your account and everything in it: until you delete it. You can do that yourself at any time on your account page, and it happens at once. A sign-in ends after 30 days, an account you do not finish after 30 minutes.</li>
         <li>Usage statistics: at most 12 months, after which we delete them or keep only totals that no longer relate to a person.</li>
         <li>Tool suggestions: as long as we need them to consider the suggestion, and at most 24 months.</li>
         <li>Server logs: at most 30 days, unless we need them longer to investigate a specific security incident.</li>
@@ -139,7 +150,8 @@ export const Privacy = () => (
       <p>
         You have the right to access your personal data, to have it corrected or deleted, to restrict or
         object to its processing, to data portability, and to withdraw consent at any time. To use these
-        rights, e-mail <Mail />. We answer within one month. Because we do not use accounts, we may ask
+        rights, e-mail <Mail />. We answer within one month. What is in your account you can
+        download, change and delete yourself on your account page. If you have no account, we may ask
         for details, such as the approximate time of your visit, to find your data.
       </p>
       <p>
@@ -206,7 +218,9 @@ export const Terms = () => (
     <Section n={2} title="The Service">
       <p>
         127 is a free collection of online tools, such as converters, generators, formatters, lookups and
-        hardware testers. You do not need an account and you do not pay for it. Because the Service is
+        hardware testers. You do not need an account and you do not pay for it. With a free
+        account you can save tools and results. Keep your password and recovery codes secret: without those and your
+        authenticator app we cannot give you access again. Because the Service is
         free, no paid agreement exists between you and us.
       </p>
     </Section>

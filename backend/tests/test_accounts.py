@@ -1,0 +1,249 @@
+"""Accounts of visitors: two-step verification, sessions, photo, favourites and saved results."""
+import base64
+import io
+import os
+import sys
+from pathlib import Path
+
+os.environ.setdefault("JWT_SECRET_KEY", "test-only-key-that-is-long-enough-for-hs256")
+os.environ.setdefault("MONGO_URL", "mongodb://localhost:27017")
+os.environ.setdefault("DB_NAME", "test")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+import pyotp
+import pytest
+from fastapi.testclient import TestClient
+from mongomock_motor import AsyncMongoMockClient
+from PIL import Image
+
+import accounts
+import server
+
+ME = {"email": "Ann@Example.com", "name": "Ann", "password": "a-long-test-password"}
+PATH = "/api/account"
+
+
+class Clock:
+    """The time codes are made with. Each code works once, so tests move on half a minute."""
+    now = 1_800_000_000
+
+    def time(self):
+        return self.now
+
+
+@pytest.fixture
+def clock(monkeypatch):
+    clock = Clock()
+    monkeypatch.setattr(accounts, "time", clock)
+    return clock
+
+
+@pytest.fixture
+def client(monkeypatch, clock):
+    monkeypatch.setattr(server, "db", AsyncMongoMockClient()["test"])
+    accounts.sign_in_limiter.failures.clear()
+    for limiter in (accounts.signup_limiter, accounts.all_signups_limiter, accounts.photo_limiter):
+        limiter.asked.clear()
+    with TestClient(server.app, base_url="https://127.be") as c:
+        yield c
+
+
+def code(secret, clock):
+    clock.now += 30
+    return pyotp.TOTP(secret).at(clock.now)
+
+
+def sign_up(client, clock, **change):
+    start = client.post(f"{PATH}/signup", json={**ME, **change})
+    assert start.status_code == 200, start.text
+    secret = start.json()["secret"]
+    done = client.post(f"{PATH}/signup/confirm", json={"signup": start.json()["signup"], "code": code(secret, clock)})
+    assert done.status_code == 200, done.text
+    return secret, done.json()["recovery_codes"]
+
+
+@pytest.fixture
+def ann(client, clock):
+    return sign_up(client, clock)
+
+
+def sign_in(client, **extra):
+    return client.post(f"{PATH}/signin", json={"email": ME["email"], "password": ME["password"], **extra})
+
+
+def detail(r):
+    return r.status_code, r.json()["detail"]
+
+
+def test_no_account_without_the_first_code(client):
+    start = client.post(f"{PATH}/signup", json=ME).json()
+    assert detail(client.post(f"{PATH}/signup/confirm", json={"signup": start["signup"], "code": "000000"})) == (403, "wrong_code")
+    assert client.get(f"{PATH}/me").json() == {"account": None}
+    assert detail(sign_in(client)) == (403, "wrong_password")
+    for _ in range(9):
+        client.post(f"{PATH}/signup/confirm", json={"signup": start["signup"], "code": "000000"})
+    assert detail(client.post(f"{PATH}/signup/confirm", json={"signup": start["signup"], "code": pyotp.TOTP(start["secret"]).at(Clock.now)})) == (410, "expired")
+
+
+def test_signing_up_signs_in(client, ann):
+    me = client.get(f"{PATH}/me")
+    assert me.json()["account"]["email"] == "ann@example.com"
+    assert me.headers["cache-control"] == "no-store"
+    assert "password" not in me.text and ann[0] not in me.text
+    assert detail(client.post(f"{PATH}/signup", json=ME)) == (409, "exists")
+
+
+def test_session_cookie_is_closed_off(client, clock):
+    secret, _ = sign_up(client, clock)
+    cookies = sign_in(client, code=code(secret, clock)).headers.get_list("set-cookie")
+    session = next(c for c in cookies if c.startswith(accounts.COOKIE + "="))
+    assert "HttpOnly" in session and "Secure" in session and "SameSite=strict" in session
+
+
+def test_password_alone_is_not_enough(client, ann, clock):
+    client.cookies.clear()
+    assert detail(sign_in(client)) == (403, "code_needed")
+    assert detail(sign_in(client, code="000000")) == (403, "wrong_code")
+    assert client.get(f"{PATH}/me").json() == {"account": None}
+    assert sign_in(client, code=code(ann[0], clock)).status_code == 200
+
+
+def test_a_code_works_once(client, ann, clock):
+    c = code(ann[0], clock)
+    assert sign_in(client, code=c).status_code == 200
+    assert detail(sign_in(client, code=c)) == (403, "wrong_code")
+
+
+def test_a_recovery_code_works_once(client, ann):
+    typed = ann[1][0].upper().replace("-", " ")
+    assert sign_in(client, code=typed).json()["account"]["recovery_codes_left"] == accounts.RECOVERY_CODES - 1
+    assert detail(sign_in(client, code=typed)) == (403, "wrong_code")
+
+
+def test_guessing_stops(client, ann, clock):
+    answers = [sign_in(client, code="000000").status_code for _ in range(11)]
+    assert answers == [403] * 10 + [429]
+    assert sign_in(client, code=code(ann[0], clock)).status_code == 429
+
+
+def test_signing_out_ends_the_session(client, ann):
+    old = client.cookies.get(accounts.COOKIE)
+    client.post(f"{PATH}/signout")
+    assert client.get(f"{PATH}/me").json() == {"account": None}
+    client.cookies.clear()
+    assert client.get(f"{PATH}/results", headers={"Cookie": f"{accounts.COOKIE}={old}"}).status_code == 401
+
+
+def test_everything_needs_a_session(client):
+    open_paths = {"signup", "signup/confirm", "signin", "signout", "reset", "me"}
+    for path, methods in server.app.openapi()["paths"].items():
+        if not path.startswith(PATH + "/") or path[len(PATH) + 1:] in open_paths:
+            continue
+        for method in methods:
+            assert client.request(method, path.replace("{", "").replace("}", "")).status_code == 401, (method, path)
+
+
+def test_reset_needs_both_the_app_and_a_recovery_code(client, ann, clock):
+    secret, recovery = ann
+    body = {"email": ME["email"], "password": "another-long-password"}
+    assert detail(client.post(f"{PATH}/reset", json={**body, "recovery_code": recovery[0], "code": "000000"})) == (403, "wrong_reset")
+    assert detail(client.post(f"{PATH}/reset", json={**body, "recovery_code": "aaaa-aaaa-aaaa-aaaa", "code": code(secret, clock)})) == (403, "wrong_reset")
+    old = client.cookies.get(accounts.COOKIE)
+    assert client.post(f"{PATH}/reset", json={**body, "recovery_code": recovery[0], "code": code(secret, clock)}).status_code == 200
+    client.cookies.clear()
+    assert client.get(f"{PATH}/export", headers={"Cookie": f"{accounts.COOKIE}={old}"}).status_code == 401
+    assert detail(sign_in(client, code=code(secret, clock))) == (403, "wrong_password")
+    assert client.post(f"{PATH}/signin", json={"email": ME["email"], "password": "another-long-password", "code": code(secret, clock)}).status_code == 200
+
+
+def test_changing_the_password_and_the_app_ends_other_sessions(client, ann, clock):
+    secret, _ = ann
+    other = client.cookies.get(accounts.COOKIE)
+    sign_in(client, code=code(secret, clock))
+    signed_in = lambda token: client.get(f"{PATH}/export", headers={"Cookie": f"{accounts.COOKIE}={token}"}).status_code == 200
+    mine = client.cookies.get(accounts.COOKIE)
+    proof = {"password": ME["password"], "code": code(secret, clock)}
+    assert client.put(f"{PATH}/password", json={**proof, "code": "000000", "new_password": "another-long-password"}).status_code == 403
+    assert client.put(f"{PATH}/password", json={**proof, "new_password": "another-long-password"}).status_code == 200
+    client.cookies.clear()
+    assert signed_in(mine) and not signed_in(other)
+    client.cookies.set(accounts.COOKIE, mine)
+    new = client.post(f"{PATH}/app", json={"password": "another-long-password", "code": code(secret, clock)}).json()["secret"]
+    assert client.post(f"{PATH}/app/confirm", json={"code": code(new, clock)}).status_code == 200
+    late = {"email": ME["email"], "password": "another-long-password"}
+    assert client.post(f"{PATH}/signin", json={**late, "code": code(secret, clock)}).status_code == 403
+    assert client.post(f"{PATH}/signin", json={**late, "code": code(new, clock)}).status_code == 200
+
+
+def photo(size=(900, 500), kind="JPEG", **save):
+    out = io.BytesIO()
+    Image.new("RGB", size, "red").save(out, kind, **save)
+    return out.getvalue()
+
+
+def test_photo_is_drawn_again(client, ann):
+    exif = Image.Exif()
+    exif[0x010E] = "taken at home"
+    assert client.get(f"{PATH}/photo").status_code == 404
+    version = client.put(f"{PATH}/photo", content=photo(exif=exif)).json()["photo"]
+    assert client.get(f"{PATH}/me").json()["account"]["photo"] == version
+    r = client.get(f"{PATH}/photo")
+    assert r.headers["content-type"] == "image/jpeg" and b"taken at home" not in r.content
+    assert Image.open(io.BytesIO(r.content)).size == (256, 256)
+    assert client.put(f"{PATH}/photo", content=b"<svg onload=alert(1)>").status_code == 422
+    assert client.put(f"{PATH}/photo", content=photo(kind="GIF")).status_code == 422
+    assert client.put(f"{PATH}/photo", content=b"x" * 1_000_000).status_code == 413
+    client.delete(f"{PATH}/photo")
+    assert client.get(f"{PATH}/photo").status_code == 404
+
+
+def test_favorites(client, ann):
+    for tool in ("qr-code", "timer", "qr-code"):
+        assert client.put(f"{PATH}/favorites/{tool}").status_code == 200
+    assert client.put(f"{PATH}/favorites/No$good").status_code == 422
+    client.delete(f"{PATH}/favorites/timer")
+    assert client.get(f"{PATH}/me").json()["account"]["favorites"] == ["qr-code"]
+
+
+RESULT = {
+    "tool": "vat-calculator", "title": "Offerte",
+    "blocks": [{"kind": "input", "label": "Bedrag", "value": "100"}, {"kind": "text", "value": "€ 121,00"},
+               {"kind": "image", "value": accounts.PNG + base64.b64encode(b"png").decode()}],
+    "controls": [{"key": "vat-amount", "value": "100"}, {"key": "vat-dir/0", "on": True}],
+}
+
+
+def test_results(client, ann, clock):
+    saved = client.post(f"{PATH}/results", json=RESULT).json()
+    assert saved["preview"] == "Bedrag: 100 · € 121,00"
+    assert client.get(f"{PATH}/results").json()["results"] == [saved]
+    client.put(f"{PATH}/results/{saved['id']}", json={"title": "Factuur"})
+    one = client.get(f"{PATH}/results/{saved['id']}").json()
+    assert one["title"] == "Factuur" and one["blocks"][2]["value"].startswith("data:image/png") and one["controls"][1]["on"] is True
+
+    # Somebody else sees and changes nothing
+    client.cookies.clear()
+    sign_up(client, clock, email="bob@example.com")
+    assert client.get(f"{PATH}/results").json() == {"results": []}
+    for method, body in (("GET", None), ("PUT", {"title": "x"}), ("DELETE", None)):
+        assert client.request(method, f"{PATH}/results/{saved['id']}", json=body).status_code == 404
+
+
+@pytest.mark.parametrize("change", [
+    {"tool": "../x"}, {"title": ""}, {"blocks": []},
+    {"blocks": [{"kind": "image", "value": "https://elsewhere.example/a.png"}]},
+    {"blocks": [{"kind": "image", "value": "data:image/svg+xml;base64,AAAA"}]},
+    {"blocks": [{"kind": "text", "value": "x" * 500_000}]},
+])
+def test_results_that_are_refused(client, ann, change):
+    assert client.post(f"{PATH}/results", json={**RESULT, **change}).status_code == 422
+
+
+def test_export_and_delete(client, ann, clock):
+    client.post(f"{PATH}/results", json=RESULT)
+    out = client.get(f"{PATH}/export")
+    assert out.json()["results"][0]["title"] == "Offerte" and ann[0] not in out.text
+    assert client.post(f"{PATH}/delete", json={"password": ME["password"], "code": "000000"}).status_code == 403
+    assert client.post(f"{PATH}/delete", json={"password": ME["password"], "code": code(ann[0], clock)}).status_code == 200
+    assert client.get(f"{PATH}/me").json() == {"account": None}
+    assert detail(sign_in(client)) == (403, "wrong_password")

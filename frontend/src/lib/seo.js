@@ -14,12 +14,14 @@ export const SEO = {
     '/': { title: TITLE, description: `${N} gratis online tools in je browser: QR-codes, PDF samenvoegen, foto’s verkleinen, lootjes trekken, btw berekenen, wachtwoorden en testen voor je scherm, toetsenbord en webcam. Zonder account.` },
     '/tools': { title: `Alle ${N} tools | 127`, description: `Alle ${N} gratis tools van 127 op één pagina: dagelijkse en leuke tools, geld en zaken, PDF, afbeeldingen, domeinen en netwerken. De meeste werken volledig in je browser.` },
     '/privacy': { title: 'Privacybeleid | 127', description: 'Wat 127 met je gegevens doet, waarom, en wat jij eraan kunt veranderen.' },
+    '/account': { title: 'Je account | 127', description: 'Bewaar tools en resultaten en vind ze terug op al je toestellen.' },
     '/terms': { title: 'Gebruiksvoorwaarden | 127', description: 'De voorwaarden om 127 te gebruiken, een website van de Koodh-familie.' },
   },
   en: {
     '/': { title: TITLE, description: `${N} free online tools that run in your browser: QR codes, PDF and image tools, passwords, a decision wheel, Secret Santa, and screen, keyboard and webcam tests. No account needed.` },
     '/tools': { title: `All ${N} tools | 127`, description: `All ${N} free tools of 127 on one page: everyday and fun tools, money and business, PDF, image, JSON, network and design tools. Most run entirely in your browser.` },
     '/privacy': { title: 'Privacy policy | 127', description: 'What 127 does with your data, why, and what you can do about it.' },
+    '/account': { title: 'Your account | 127', description: 'Save tools and results and find them again on all your devices.' },
     '/terms': { title: 'Terms of use | 127', description: 'The terms for using 127, a website of the Koodh family.' },
   },
 };

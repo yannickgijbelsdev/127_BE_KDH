@@ -18,8 +18,8 @@ const SiteAbout = () => {
         <div>
           <h2 id="k-about">{t('What is 127?', 'Wat is 127?')}</h2>
           <p>{t(
-            '127 is a free toolbox in your browser. You open a tool, do what you came for and close the page. There is nothing to install and no account to make.',
-            '127 is een gratis gereedschapskist in je browser. Je opent een tool, doet wat je wilde doen en sluit de pagina weer. Je hoeft niets te installeren en geen account te maken.',
+            '127 is a free toolbox in your browser. You open a tool, do what you came for and close the page. There is nothing to install and you need no account, unless you want to save tools and results.',
+            '127 is een gratis gereedschapskist in je browser. Je opent een tool, doet wat je wilde doen en sluit de pagina weer. Je hoeft niets te installeren en hebt geen account nodig, tenzij je tools en resultaten wilt bewaren.',
           )}</p>
           <p>{t('People often use it to ', 'Je kunt er bijvoorbeeld ')}
             <ToolLink id="qr-code">{t('make a QR code', 'een QR-code maken')}</ToolLink>{', '}

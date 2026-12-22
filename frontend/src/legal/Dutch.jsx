@@ -47,7 +47,17 @@ export const Privacy = () => (
       <p>
         De meeste tools werken volledig in je browser. Tekst die je plakt en bestanden die je omzet, verkleint,
         samenvoegt of maakt, worden op je eigen toestel verwerkt en niet naar ons gestuurd. De uitzonderingen
-        staan in punt 5.
+        staan in punt 5, en een resultaat dat je zelf in je account bewaart.
+      </p>
+      <h3>Je account, alleen als je er een maakt</h3>
+      <p>
+        Je hebt geen account nodig om de tools te gebruiken. Maak je er een, dan bewaren we je naam, je e-mailadres,
+        je wachtwoord (alleen als hash, dus niet leesbaar), de sleutel voor je authenticator-app, je herstelcodes
+        (ook als hash) en wanneer je het account maakte en je aanmeldde. Daarnaast bewaren we wat je er zelf in zet: je
+        profielfoto, je favoriete tools en de resultaten die je bewaart, met wat je daarvoor in de tool invulde. Je foto
+        en resultaten zijn alleen voor jou zichtbaar op de website. We sturen je geen e-mails. De grondslag is de overeenkomst
+        om je account te leveren (artikel 6, lid 1, onder b, AVG). Bewaar geen wachtwoorden of gevoelige gegevens
+        van anderen als resultaat.
       </p>
       <h3>Gebruiksstatistieken, alleen met je toestemming</h3>
       <p>
@@ -56,7 +66,7 @@ export const Privacy = () => (
         IP-adres, browser, besturingssysteem, scherm- en venstergrootte, taal en een willekeurige sessiecode. We
         gebruiken dit om te zien welke tools gebruikt worden en om ze te verbeteren. De grondslag is je
         toestemming (artikel 6, lid 1, onder a, AVG). De inhoud van je bestanden en wat je in een tool typt,
-        krijgen we nooit.
+        krijgen we op die manier nooit.
       </p>
       <h3>Voorstellen voor tools die je ons stuurt</h3>
       <p>
@@ -78,7 +88,7 @@ export const Privacy = () => (
     <Section n={4} title="Cookies en lokale opslag">
       <p>We bewaren alleen iets in je browser voor de categorieën die je toestaat:</p>
       <ul>
-        <li><strong>Strikt noodzakelijk.</strong> Eén cookie die je cookiekeuze onthoudt. Die staat altijd aan, want anders moeten we het bij elk bezoek opnieuw vragen.</li>
+        <li><strong>Strikt noodzakelijk.</strong> Eén cookie die je cookiekeuze onthoudt. Die staat altijd aan, want anders moeten we het bij elk bezoek opnieuw vragen. Meld je je aan, dan komen er twee cookies bij die je hoogstens 30 dagen aangemeld houden. Bewaar je een resultaat voor je aangemeld bent, dan wacht het in dat tabblad tot je dat bent.</li>
         <li><strong>Toolbox.</strong> Onthoudt je favoriete tools en bewaart bestanden die je verwerkte in je browser (IndexedDB), zodat je ze opnieuw kunt downloaden. Die bestanden verlaten je toestel nooit en worden na 24 uur automatisch gewist.</li>
         <li><strong>Gebruiksstatistieken.</strong> Staat de statistieken uit punt 3 toe.</li>
       </ul>
@@ -95,8 +105,8 @@ export const Privacy = () => (
         <li><strong>Speedtest</strong> wisselt testgegevens uit met Cloudflare (speed.cloudflare.com), maar pas nadat je hem start. Cloudflare bewaart de resultaten van de meting voor zijn statistieken over de kwaliteit van internet.</li>
         <li><strong>DNS opzoeken</strong> stuurt het domein dat je opzoekt naar de openbare DNS-dienst van Cloudflare (cloudflare-dns.com).</li>
         <li><strong>Domein en e-mail controleren</strong> stuurt het domein naar diezelfde dienst van Cloudflare. Je browser maakt ook verbinding met de website op dat domein om het certificaat te testen.</li>
-        <li><strong>Website testen</strong> stuurt het adres dat je invult naar onze server, die de pagina en haar bestanden ophaalt. De website ziet een bezoek van onze server, niet je IP-adres. Wij bewaren het adres en het resultaat niet.</li>
-        <li><strong>Website scannen op lekken</strong> stuurt het adres naar onze server, die de website bezoekt. Voor een volledige scan stuurt je browser ook een sleutel mee die hij zelf verzon. Je browser onthoudt die sleutel zodra je de volledige scan kiest, zodat je code blijft werken. Wij bewaren het adres, de sleutel en het resultaat niet.</li>
+        <li><strong>Website testen</strong> stuurt het adres dat je invult naar onze server, die de pagina en haar bestanden ophaalt. De website ziet een bezoek van onze server, niet je IP-adres. Wij bewaren het adres en het resultaat niet, tenzij je het zelf in je account bewaart.</li>
+        <li><strong>Website scannen op lekken</strong> stuurt het adres naar onze server, die de website bezoekt. Voor een volledige scan stuurt je browser ook een sleutel mee die hij zelf verzon. Je browser onthoudt die sleutel zodra je de volledige scan kiest, zodat je code blijft werken. Wij bewaren het adres, de sleutel en het resultaat niet, tenzij je het resultaat zelf in je account bewaart.</li>
         <li><strong>WHOIS opzoeken</strong> stuurt het domein dat je opzoekt naar onze server, die het vraagt aan het register van dat domein. Het register ziet je IP-adres niet. Wij bewaren het antwoord hooguit een dag in het geheugen, zonder wie het vroeg. Je browser vraagt daarnaast bij de DNS-dienst van Cloudflare waar de website en mail draaien.</li>
       </ul>
       <p>
@@ -115,6 +125,7 @@ export const Privacy = () => (
 
     <Section n={7} title="Hoelang we gegevens bewaren">
       <ul>
+        <li>Je account en alles erin: tot je het verwijdert. Dat kan altijd zelf op je accountpagina en gebeurt meteen. Een aanmelding vervalt na 30 dagen, een account dat je niet afmaakt na 30 minuten.</li>
         <li>Gebruiksstatistieken: hoogstens 12 maanden. Daarna verwijderen we ze of houden we alleen totalen over die niet meer naar een persoon verwijzen.</li>
         <li>Voorstellen voor tools: zolang we ze nodig hebben om het voorstel te bekijken, en hoogstens 24 maanden.</li>
         <li>Serverlogs: hoogstens 30 dagen, tenzij we ze langer nodig hebben om een bepaald beveiligingsincident te onderzoeken.</li>
@@ -141,8 +152,8 @@ export const Privacy = () => (
       <p>
         Je hebt het recht om je persoonsgegevens in te zien, te laten verbeteren of te laten verwijderen, de
         verwerking te beperken of er bezwaar tegen te maken, je gegevens over te dragen en je toestemming altijd
-        in te trekken. Mail daarvoor naar <Mail />. We antwoorden binnen een maand. Omdat we geen accounts
-        hebben, kunnen we om details vragen, zoals het tijdstip van je bezoek, om je gegevens te vinden.
+        in te trekken. Mail daarvoor naar <Mail />. We antwoorden binnen een maand. Wat in je
+        account staat, kun je op je accountpagina zelf downloaden, aanpassen en verwijderen. Heb je geen account, dan kunnen we om details vragen, zoals het tijdstip van je bezoek, om je gegevens te vinden.
       </p>
       <p>
         Je kunt ook een klacht indienen bij een toezichthouder: in Nederland de Autoriteit Persoonsgegevens
@@ -209,7 +220,9 @@ export const Terms = () => (
     <Section n={2} title="De Dienst">
       <p>
         127 is een gratis verzameling online tools, zoals omzetters, generatoren, opmaaktools, opzoektools en
-        tests voor je apparaten. Je hebt geen account nodig en je betaalt er niet voor. Omdat de Dienst gratis
+        tests voor je apparaten. Je hebt geen account nodig en je betaalt er niet voor. Met een gratis account kun je
+        tools en resultaten bewaren. Houd je wachtwoord en herstelcodes geheim: zonder die gegevens en je
+        authenticator-app kunnen we je geen toegang meer geven. Omdat de Dienst gratis
         is, is er geen betaalde overeenkomst tussen jou en ons.
       </p>
     </Section>
@@ -218,7 +231,7 @@ export const Terms = () => (
       <p>
         Je mag de Dienst privé en voor je werk gebruiken. De meeste tools werken in je browser en verwerken je
         inhoud op je eigen toestel. Bewaar een kopie van belangrijke bestanden voor je ze omzet, verkleint of
-        samenvoegt: een tool kan een bestand wijzigen of beschadigen, en wij bewaren geen kopie voor je.
+        samenvoegt: een tool kan een bestand wijzigen of beschadigen, en wij bewaren geen kopie voor je. Bewaar ook zelf een kopie van resultaten in je account die je niet kunt missen.
       </p>
     </Section>
 
