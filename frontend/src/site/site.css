@@ -47,7 +47,21 @@
 .k-hdr-left { flex: none; padding-inline: calc(var(--cut) + 4px) calc(var(--cut) + 22px); }
 .k-hdr-right { flex: 1; margin-left: calc(var(--gap) - var(--cut)); gap: 22px; padding-inline: calc(var(--cut) + 18px) calc(var(--cut) + 8px); }
 .k-logo { display: block; flex: none; }
-.k-logo img { height: 28px; width: auto; display: block; }
+.k-mark { display: block; overflow: visible; }
+.k-logo .k-mark { height: 28px; width: auto; }
+/* The numbers hop one by one, and the slash leaves at the top along its own lean and returns from below. */
+.k-mark.is-playing .n { animation: k-mark-hop .45s var(--ease) both; }
+.k-mark.is-playing .n:nth-of-type(2) { animation-delay: .08s; }
+.k-mark.is-playing .n:nth-of-type(3) { animation-delay: .16s; }
+.k-mark.is-playing .s { animation: k-mark-slash .8s both; }
+@keyframes k-mark-hop { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-16px); } }
+@keyframes k-mark-slash {
+  0% { transform: translate(0, 0); animation-timing-function: cubic-bezier(.5, 0, .9, .6); }
+  45% { transform: translate(57.96px, -126px); animation-timing-function: step-end; }
+  46% { transform: translate(-57.96px, 126px); animation-timing-function: cubic-bezier(.15, .7, .3, 1); }
+  100% { transform: translate(0, 0); }
+}
+@media (prefers-reduced-motion: reduce) { .k-mark.is-playing .n, .k-mark.is-playing .s { animation: none; } }
 .k-nav { display: flex; align-items: stretch; align-self: stretch; gap: 26px; margin-left: auto; font-size: 14px; font-weight: 500; }
 .k-nav > a { position: relative; display: flex; align-items: center; text-decoration: none; padding: 0 2px; opacity: .82; color: inherit; white-space: nowrap; }
 .k-nav > a:hover, .k-nav > a[aria-current="page"] { opacity: 1; }
@@ -182,7 +196,7 @@
 .k-ftr a, .k-ftr button { color: var(--ink); text-decoration: none; background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }
 .k-ftr a:hover, .k-ftr button:hover { color: var(--amber-text); }
 .k-ftr-big { margin-top: clamp(32px, 4vw, 48px); }
-.k-ftr-big img { width: clamp(120px, 16vw, 200px); height: auto; display: block; }
+.k-ftr-big .k-mark { width: clamp(120px, 16vw, 200px); height: auto; display: block; }
 .k-ftr-legal { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; margin-top: 24px; font-size: 13px; color: var(--soft); }
 .k-by { display: inline-flex; align-items: center; gap: 8px; }
 .k-ftr-tag em { font-style: normal; color: var(--amber-text); }
