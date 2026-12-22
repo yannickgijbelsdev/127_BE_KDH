@@ -11,7 +11,7 @@ import { logPageVisit } from '../utils/analytics';
 const LessonSteps = ({ id, name, parts }) => {
   const t = useT();
   const [done, setDone] = useState({});
-  useEffect(() => { logPageVisit(`learn/${id}`, name); }, [id, name]);
+  useEffect(() => { if (id) logPageVisit(`learn/${id}`, name); }, [id, name]);
   return parts.map((part, p) => (
     <section key={part.title || p} className="k-lesson-part">
       {part.title && <h2>{part.title}</h2>}

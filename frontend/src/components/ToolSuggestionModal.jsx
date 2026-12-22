@@ -4,7 +4,8 @@ import { useLang, useT } from '../lib/i18n';
 import { localPath } from '../lib/lang';
 import { X, Lightbulb, Loader2 } from 'lucide-react';
 
-const ToolSuggestionModal = ({ isOpen, onClose }) => {
+/** lesson: asks for a tutorial for 127 Learn instead of a tool. */
+const ToolSuggestionModal = ({ isOpen, onClose, lesson = false }) => {
   const t = useT();
   const lang = useLang();
   const [toolName, setToolName] = useState('');
@@ -86,7 +87,7 @@ const ToolSuggestionModal = ({ isOpen, onClose }) => {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          tool_name: toolName,
+          tool_name: lesson ? `Tutorial: ${toolName}` : toolName,
           description: description,
           use_case: useCase || null,
           browser_name: browserName,
@@ -119,8 +120,8 @@ const ToolSuggestionModal = ({ isOpen, onClose }) => {
       <div className="k-dlg" role="dialog" aria-modal="true" aria-labelledby="k-suggest-title">
         <button type="button" className="k-dlg-x" onClick={onClose} aria-label={t('Close', 'Sluiten')}><X size={18} /></button>
         <div className="k-dlg-head">
-          <h2 id="k-suggest-title">{submitted ? t('Thank you!', 'Bedankt!') : t('Suggest a tool', 'Stel een tool voor')}</h2>
-          <p>{submitted ? t('Your suggestion is in.', 'Je voorstel is binnen.') : t('Missing a tool? Tell us and we may build it.', 'Mis je een tool? Laat het weten, misschien bouwen we hem.')}</p>
+          <h2 id="k-suggest-title">{submitted ? t('Thank you!', 'Bedankt!') : lesson ? t('Suggest a tutorial', 'Stel een tutorial voor') : t('Suggest a tool', 'Stel een tool voor')}</h2>
+          <p>{submitted ? t('Your suggestion is in.', 'Je voorstel is binnen.') : lesson ? t('What do you want to set up? Tell us and we may write it out.', 'Wat wil je instellen? Laat het weten, misschien schrijven we het uit.') : t('Missing a tool? Tell us and we may build it.', 'Mis je een tool? Laat het weten, misschien bouwen we hem.')}</p>
         </div>
 
         {submitted ? (
@@ -132,17 +133,17 @@ const ToolSuggestionModal = ({ isOpen, onClose }) => {
         ) : (
           <form onSubmit={handleSubmit} className="k-dlg-body">
             <label>
-              {t('Tool name', 'Naam van de tool')}
-              <input type="text" value={toolName} onChange={(e) => setToolName(e.target.value)} placeholder={t('Give your tool a short name', 'Geef je tool een korte naam')} required autoFocus maxLength={120} />
+              {lesson ? t('Program or device', 'Programma of toestel') : t('Tool name', 'Naam van de tool')}
+              <input type="text" value={toolName} onChange={(e) => setToolName(e.target.value)} placeholder={lesson ? t('For example Excel or a printer', 'Bijvoorbeeld Excel of een printer') : t('Give your tool a short name', 'Geef je tool een korte naam')} required autoFocus maxLength={120} />
             </label>
             <label>
-              {t('What should it do?', 'Wat moet hij doen?')}
-              <textarea value={description} onChange={(e) => setDescription(e.target.value)} placeholder={t('Describe the tool in a sentence or two', 'Beschrijf de tool in een paar zinnen')} required rows={3} maxLength={2000} />
+              {lesson ? t('What do you want to do with it?', 'Wat wil je ermee doen?') : t('What should it do?', 'Wat moet hij doen?')}
+              <textarea value={description} onChange={(e) => setDescription(e.target.value)} placeholder={lesson ? t('Describe it in a sentence or two', 'Beschrijf het in een paar zinnen') : t('Describe the tool in a sentence or two', 'Beschrijf de tool in een paar zinnen')} required rows={3} maxLength={2000} />
             </label>
-            <label>
+            {!lesson && <label>
               <span>{t('When would you use it?', 'Wanneer zou je hem gebruiken?')} <small>({t('optional', 'mag leeg')})</small></span>
               <textarea value={useCase} onChange={(e) => setUseCase(e.target.value)} placeholder={t('A short example', 'Een kort voorbeeld')} rows={2} maxLength={2000} />
-            </label>
+            </label>}
             <p className="k-dlg-note">
               {t('We store your suggestion together with your browser, operating system and IP address so we can review it and prevent abuse. Please do not include personal data. See our ',
                 'We bewaren je voorstel samen met je browser, besturingssysteem en IP-adres om het te bekijken en misbruik tegen te gaan. Zet er geen persoonsgegevens in. Lees ons ')}
