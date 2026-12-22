@@ -51,9 +51,10 @@ export const Privacy = () => (
       </p>
       <h3>Your account, only if you create one</h3>
       <p>
-        You do not need an account to use the tools. If you create one, we keep your name, your e-mail address, your
-        password (only as a hash, so it cannot be read), the key for your authenticator app, your recovery codes (also
-        as a hash) and when you created the account and signed in. We also keep what you put in it yourself: your
+        You do not need an account to use the tools, but you do to save tools and results. If you create one, we keep
+        your first name, last name, username and e-mail address, your password (only as a hash, so it cannot be read), the key for your authenticator app, your backup codes (also
+        as a hash) and when you created the account and signed in. An account you never
+        sign in to is deleted after a week. We also keep what you put in it yourself: your
         profile photo, your favourite tools and the results you save, with what you filled in for them. For your
         badges we count, while you are signed in, how often you use and share each tool, on how many days you used a
         tool and when that last was. We do not count or keep what you do in a tool. On the
@@ -96,8 +97,8 @@ export const Privacy = () => (
     <Section n={4} title="Cookies and local storage">
       <p>We only store something in your browser for the categories you allow:</p>
       <ul>
-        <li><strong>Strictly necessary.</strong> One cookie that remembers your cookie choice. This is always on, because without it we would have to ask again on every visit. If you sign in, two more cookies keep you signed in for at most 30 days. If you save a result before you are signed in, it waits in that tab until you are. If you make a wishlist or choose a gift from one, your browser remembers a key, so only you can change it.</li>
-        <li><strong>Toolbox.</strong> Remembers the tools you starred, and keeps files you processed in your browser (IndexedDB) so you can download them again. Those files never leave your device and are deleted automatically after 24 hours.</li>
+        <li><strong>Strictly necessary.</strong> One cookie that remembers your cookie choice. This is always on, because without it we would have to ask again on every visit. If you sign in, two more cookies keep you signed in for at most 30 days. If you want to save a tool or result before you are signed in, it waits in your tab until you are. If you make a wishlist or choose a gift from one, your browser remembers a key, so only you can change it.</li>
+        <li><strong>Toolbox.</strong> Keeps files you processed in your browser (IndexedDB) so you can download them again. Those files never leave your device and are deleted automatically after 24 hours. Tools you starred earlier without an account stay in a cookie until you remove them or sign in.</li>
         <li><strong>Usage statistics.</strong> Allows the usage statistics described in section 3.</li>
       </ul>
       <p>
@@ -133,7 +134,7 @@ export const Privacy = () => (
 
     <Section n={7} title="How long we keep data">
       <ul>
-        <li>Your account and everything in it: until you delete it. You can do that yourself at any time on your account page, and it happens at once. A sign-in ends after 30 days, an account you do not finish after 30 minutes.</li>
+        <li>Your account and everything in it: until you delete it. You can do that yourself at any time on your account page, and it happens at once. A sign-in ends after 30 days, an account you never sign in to after a week.</li>
         <li>A wishlist, with its photos and the names of givers: until you delete it, or until a year after you last opened it.</li>
         <li>Usage statistics: at most 12 months, after which we delete them or keep only totals that no longer relate to a person.</li>
         <li>Tool suggestions: as long as we need them to consider the suggestion, and at most 24 months.</li>
@@ -229,11 +230,22 @@ export const Terms = () => (
     <Section n={2} title="The Service">
       <p>
         127 is a free collection of online tools, such as converters, generators, formatters, lookups and
-        hardware testers. You do not need an account and you do not pay for it. With a free
-        account you can save tools and results. Keep your password and recovery codes secret: without those and your
-        authenticator app we cannot give you access again. Because the Service is
+        hardware testers. You do not need an account to use them and you do not pay for it. Because the Service is
         free, no paid agreement exists between you and us.
       </p>
+      <h3>Your account</h3>
+      <p>
+        To save tools or results you need an account. It is free. You give your first name, last name, a username and
+        your e-mail address, and choose a password. The first time you sign in you link an authenticator app and get
+        backup codes. That second step is required.
+      </p>
+      <ul>
+        <li>Give correct details, and do not choose a username that makes you look like someone else.</li>
+        <li>The account is for you alone. Keep your password and backup codes secret. If you forget your password you need a backup code and your authenticator app. Without those two we cannot give you access again.</li>
+        <li>Do not save passwords or sensitive data of others as a result. You can save at most 300 results.</li>
+        <li>Badges are only there for fun. They are not worth money or prizes.</li>
+        <li>You can delete your account yourself at any time on your account page. Everything in it is then deleted at once. An account you never sign in to is deleted after a week.</li>
+      </ul>
     </Section>
 
     <Section n={3} title="Using the tools">

@@ -11,9 +11,9 @@ import { basePath, localPath } from '../lib/lang';
 import { CATEGORIES, POPULAR, TOOLS, categoryName, getTool, toolHref, toolText } from '../tools/registry';
 import { TOOL_COMPONENTS } from '../tools/toolComponents';
 import { usePath } from '../lib/usePath';
-import { canKeepFavorites, getFavorites, toggleFavorite } from '../utils/favorites';
-import SaveBar, { StarDialog } from '../account/SaveResult';
-import { countActivity, useAccount } from '../account/store';
+import { getFavorites, isFavorite, toggleFavorite } from '../utils/favorites';
+import SaveBar, { NeedAccount } from '../account/SaveResult';
+import { countActivity, keepToolForLater, useAccount } from '../account/store';
 import { logAction, logPageVisit } from '../utils/analytics';
 import ToolSuggestionModal from '../components/ToolSuggestionModal';
 import SiteHeader from './SiteHeader';
@@ -195,7 +195,8 @@ const ToolsHome = ({ children }) => {
   const [query, setQuery] = useState('');
   const [cat, setCat] = useState('All');
   const [favs, setFavs] = useState([]);
-  const [askWhere, setAskWhere] = useState(false);
+  const [needAccount, setNeedAccount] = useState(null); // the tool someone wants to save without being signed in
+  const account = useAccount();
   const boxRef = useRef(null);
   const [suggest, setSuggest] = useState(false);
   const [missing, setMissing] = useState(null);
@@ -226,7 +227,13 @@ const ToolsHome = ({ children }) => {
       window.removeEventListener('consentchange', refreshFavs);
     };
   }, [refreshFavs]);
-  const onStar = (id) => { if (!canKeepFavorites()) { setAskWhere(true); return; } toggleFavorite(id); refreshFavs(); };
+  const onStar = (id) => {
+    if (account === undefined) return; // not known yet
+    // What was starred in this browser before accounts existed can still be taken away
+    if (!account && !isFavorite(id)) { setNeedAccount(id); return; }
+    toggleFavorite(id);
+    refreshFavs();
+  };
 
   // A newly opened tool starts at the top of the page; /tools jumps to the list.
   useEffect(() => {
@@ -438,7 +445,7 @@ const ToolsHome = ({ children }) => {
       </main>
 
       <SiteFooter onSuggest={() => setSuggest(true)} />
-      {askWhere && <StarDialog onClose={() => setAskWhere(false)} />}
+      {needAccount && <NeedAccount what="tool" onGo={() => { keepToolForLater(needAccount); }} onClose={() => setNeedAccount(null)} />}
       <ToolSuggestionModal isOpen={suggest} onClose={() => setSuggest(false)} />
     </div>
   );

@@ -30,7 +30,7 @@ The site is Dutch; the same pages in English stand under `/en/`. Every tool need
 
 ## Accounts
 
-Visitors can make an account on 127.be to keep tools and results. Two-step verification is part of every account. The server side is `backend/accounts.py`; it is separate from the login of 127 Autosoft and has no admin. On ascit.koodh.com the same accounts work: `backend/shared_accounts.py` passes the questions on to 127.be. We send no e-mail: a forgotten password needs a recovery code and the authenticator app.
+Visitors can make an account on 127.be to keep tools and results. Two-step verification is part of every account. The server side is `backend/accounts.py`; it is separate from the login of 127 Autosoft and has no admin. On ascit.koodh.com the same accounts work: `backend/shared_accounts.py` passes the questions on to 127.be. We send no e-mail: a forgotten password needs a backup code and the authenticator app. The app is linked, and the backup codes are shown, the first time someone signs in.
 
 Badges are earned while signed in, by using, sharing and saving tools. The goals and the counting are in `backend/badges.py`, the names and looks in `src/account/Badges.jsx`. A new tool counts by itself; end the `testid` of a button that copies a link to share with `-link`.
 

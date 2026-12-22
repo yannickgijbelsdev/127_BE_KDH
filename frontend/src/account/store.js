@@ -61,7 +61,10 @@ const take = (key) => () => {
 };
 export const keepForLater = put('k_pending_result');
 export const takePending = take('k_pending_result');
-export const hasPending = () => { try { return !!sessionStorage.getItem('k_pending_result'); } catch { return false; } };
+export const keepToolForLater = put('k_pending_tool');
+export const takePendingTool = take('k_pending_tool');
+/** 'result', 'tool' or '': what is waiting. */
+export const pendingKind = () => { try { return ['result', 'tool'].find((k) => sessionStorage.getItem(`k_pending_${k}`)) || ''; } catch { return ''; } };
 export const openAgain = put('k_open_again');
 export const takeOpenAgain = take('k_open_again');
 

@@ -143,7 +143,7 @@ def test_lists_in_an_account(client, clock):
     assert len(client.get("/api/account/export").json()["wishlists"]) == 2
 
     client.cookies.clear()
-    sign_up(client, clock, email="bob@example.com")
+    sign_up(client, clock, email="bob@example.com", username="bob")
     assert client.get(made.path).json()["mine"] is False
     assert detail(client.delete(made.path)) == (403, "not_yours")
     assert detail(made.ask("POST", "/account")) == (403, "not_yours")

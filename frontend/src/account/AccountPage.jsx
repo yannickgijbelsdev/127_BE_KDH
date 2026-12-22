@@ -11,8 +11,8 @@ import { localPath } from '../lib/lang';
 import { getTool, toolHref, toolText } from '../tools/registry';
 import { makeQr } from '../tools/qr';
 import { downloadBlob } from '../tools/fileui';
-import { moveFavoritesToAccount, toggleFavorite } from '../utils/favorites';
-import { FROM_127, api, changeAccount, hasPending, openAgain, setAccount, takePending, useAccount } from './store';
+import { isFavorite, moveFavoritesToAccount, toggleFavorite } from '../utils/favorites';
+import { FROM_127, api, changeAccount, openAgain, pendingKind, setAccount, takePending, takePendingTool, useAccount } from './store';
 import { Dialog } from './SaveResult';
 import { errorText } from './texts';
 import { wishApi } from '../lib/wishlists';
@@ -37,12 +37,26 @@ const Field = ({ label, hint, value, onChange, ...rest }) => (
   <label>{label}<input value={value} onChange={(e) => onChange(e.target.value)} required {...rest} />{hint && <small>{hint}</small>}</label>
 );
 const Email = (p) => <Field label={useT()('E-mail address', 'E-mailadres')} type="email" autoComplete="username" maxLength={200} {...p} />;
+const Login = (p) => <Field label={useT()('E-mail address or username', 'E-mailadres of gebruikersnaam')} autoComplete="username" autoCapitalize="none" spellCheck={false} maxLength={200} {...p} />;
 const Password = (p) => <Field label={useT()('Password', 'Wachtwoord')} type="password" autoComplete="current-password" maxLength={200} {...p} />;
 const NewPassword = (p) => {
   const t = useT();
   return <Password label={t('New password', 'Nieuw wachtwoord')} autoComplete="new-password" minLength={12} maxLength={72} hint={t('At least 12 characters.', 'Minstens 12 tekens.')} {...p} />;
 };
 const Code = (p) => <Field label={useT()('Code from your app', 'Code uit je app')} inputMode="numeric" autoComplete="one-time-code" maxLength={7} placeholder="123 456" {...p} />;
+/** First name, last name and user name, the same when signing up and when changing them. */
+const PersonFields = ({ f, set, autoFocus }) => {
+  const t = useT();
+  return (
+    <>
+      <div className="k-form-two">
+        <Field label={t('First name', 'Voornaam')} value={f.first_name} onChange={set('first_name')} autoComplete="given-name" maxLength={60} autoFocus={autoFocus} />
+        <Field label={t('Last name', 'Achternaam')} value={f.last_name} onChange={set('last_name')} autoComplete="family-name" maxLength={60} />
+      </div>
+      <Field label={t('Username', 'Gebruikersnaam')} value={f.username} onChange={set('username')} autoComplete="nickname" autoCapitalize="none" spellCheck={false} minLength={3} maxLength={30} pattern="[A-Za-z0-9][A-Za-z0-9._\-]*" title={t('Letters, digits, dot, dash and underscore', 'Letters, cijfers, punt, streepje en liggend streepje')} hint={t('3 to 30 letters or digits, without spaces. You can sign in with it.', '3 tot 30 letters of cijfers, zonder spaties. Je kunt er ook mee aanmelden.')} />
+    </>
+  );
+};
 const Submit = ({ task, children, testid, danger }) => (
   <>
     {task.error && <p className="k-dlg-err" role="alert">{task.error}</p>}
@@ -84,11 +98,11 @@ const RecoveryCodes = ({ codes, onDone }) => {
   const text = codes.join('\n');
   return (
     <div className="k-form">
-      <h2>{t('Keep your recovery codes', 'Bewaar je herstelcodes')}</h2>
+      <h2>{t('Keep your backup codes', 'Bewaar je back-upcodes')}</h2>
       <p>{t('Lost your phone or forgot your password? Then you need one of these codes. Each works once. We cannot show them again, and without them we cannot get you back in.', 'Gsm kwijt of wachtwoord vergeten? Dan heb je een van deze codes nodig. Elke code werkt één keer. We kunnen ze niet opnieuw tonen, en zonder code kunnen we je niet meer binnenlaten.')}</p>
       <ul className="k-acc-codes" data-testid="recovery-codes">{codes.map((c) => <li key={c}><code>{c}</code></li>)}</ul>
       <div className="k-acc-row">
-        <button type="button" className="k-pbtn k-pbtn-ink" onClick={() => { downloadBlob(new Blob([`127.be\n\n${text}\n`], { type: 'text/plain' }), t('127-recovery-codes.txt', '127-herstelcodes.txt')); setKept(true); }}><Download size={17} /> {t('Download', 'Downloaden')}</button>
+        <button type="button" className="k-pbtn k-pbtn-ink" onClick={() => { downloadBlob(new Blob([`127.be\n\n${text}\n`], { type: 'text/plain' }), t('127-backup-codes.txt', '127-back-upcodes.txt')); setKept(true); }}><Download size={17} /> {t('Download', 'Downloaden')}</button>
         <button type="button" className="k-pbtn k-pbtn-line" onClick={async () => { try { await navigator.clipboard.writeText(text); setCopied(true); } catch { /* they can still be downloaded or selected */ } }}><Copy size={17} /> {copied ? t('Copied', 'Gekopieerd') : t('Copy', 'Kopiëren')}</button>
       </div>
       <label className="k-acc-check"><input type="checkbox" checked={kept} onChange={(e) => setKept(e.target.checked)} data-testid="codes-kept" /> {t('I have saved these codes', 'Ik heb deze codes bewaard')}</label>
@@ -99,75 +113,86 @@ const RecoveryCodes = ({ codes, onDone }) => {
 
 /* ================= Signed out ================= */
 
-const SignIn = ({ go, onIn }) => {
+const SignIn = ({ go, onIn, login }) => {
   const t = useT();
   const task = useTask();
-  const [f, setF] = useState({ email: '', password: '', code: '' });
+  const [f, setF] = useState({ login: login || '', password: '', code: '' });
   const [step, setStep] = useState(1);
+  const [app, setApp] = useState(null);
   const [recovery, setRecovery] = useState(false);
   const set = (k) => (v) => setF((o) => ({ ...o, [k]: v }));
   const send = () => task.run(async () => {
-    try { onIn((await api('POST', '/signin', { ...f, email: f.email.trim() })).account); } catch (e) {
+    try {
+      const r = await api('POST', '/signin', { ...f, login: f.login.trim() });
+      if (r.setup) setApp(r); else onIn(r.account);
+    } catch (e) {
       if (e.message !== 'code_needed') throw e;
       setStep(2);
     }
   });
+  const link = () => task.run(async () => {
+    const r = await api('POST', '/signin/setup', { setup: app.setup, code: f.code });
+    onIn(r.account, r.recovery_codes);
+  });
+  // The first time: no way in without linking an app
+  if (app) {
+    return (
+      <form className="k-form" onSubmit={submit(link)} data-testid="setup-form">
+        <h2>{t('Protect your account', 'Beveilig je account')}</h2>
+        <p>{t('This is your first time signing in. Link an authenticator app, so nobody gets in with only your password.', 'Je meldt je voor het eerst aan. Koppel een authenticator-app, zodat niemand binnenkomt met alleen je wachtwoord.')}</p>
+        <ScanCode link={app.app_link} secret={app.secret} />
+        <Code value={f.code} onChange={set('code')} />
+        <Submit task={task} testid="setup-confirm">{t('Link and sign in', 'Koppelen en aanmelden')}</Submit>
+        <button type="button" className="k-linkbtn" onClick={() => { setApp(null); set('code')(''); task.setError(''); }}>{t('Back', 'Terug')}</button>
+      </form>
+    );
+  }
   return (
     <form className="k-form" onSubmit={submit(send)} data-testid="signin-form">
       <h2>{t('Sign in', 'Aanmelden')}</h2>
       {step === 1 ? (
         <>
-          <Email value={f.email} onChange={set('email')} autoFocus />
-          <Password value={f.password} onChange={set('password')} />
+          {login && <p className="k-acc-ok" role="status" data-testid="made">{t('Your account is ready. Sign in to protect it with an app and get your backup codes.', 'Je account is klaar. Meld je aan om het met een app te beveiligen en je back-upcodes te krijgen.')}</p>}
+          <Login value={f.login} onChange={set('login')} autoFocus={!login} />
+          <Password value={f.password} onChange={set('password')} autoFocus={!!login} />
         </>
       ) : recovery
-        ? <Field key="r" label={t('Recovery code', 'Herstelcode')} value={f.code} onChange={set('code')} placeholder="xxxx-xxxx-xxxx-xxxx" autoComplete="off" maxLength={40} autoFocus />
+        ? <Field key="r" label={t('Backup code', 'Back-upcode')} value={f.code} onChange={set('code')} placeholder="xxxx-xxxx-xxxx-xxxx" autoComplete="off" maxLength={40} autoFocus />
         : <Code key="c" value={f.code} onChange={set('code')} autoFocus />}
       <Submit task={task} testid="signin-submit">{step === 1 ? t('Next', 'Volgende') : t('Sign in', 'Aanmelden')}</Submit>
       {step === 1 ? (
         <>
-          <button type="button" className="k-pbtn k-pbtn-line" onClick={() => go('signup')} data-testid="to-signup">{t('Create an account', 'Account maken')}</button>
+          {!login && <button type="button" className="k-pbtn k-pbtn-line" onClick={() => go('signup')} data-testid="to-signup">{t('Create an account', 'Account maken')}</button>}
           <button type="button" className="k-linkbtn" onClick={() => go('reset')}>{t('Forgot your password?', 'Wachtwoord vergeten?')}</button>
         </>
       ) : (
-        <button type="button" className="k-linkbtn" onClick={() => { setRecovery(!recovery); set('code')(''); task.setError(''); }}>{recovery ? t('Use the code from my app', 'De code uit mijn app gebruiken') : t('Phone lost? Use a recovery code', 'Gsm kwijt? Gebruik een herstelcode')}</button>
+        <button type="button" className="k-linkbtn" onClick={() => { setRecovery(!recovery); set('code')(''); task.setError(''); }}>{recovery ? t('Use the code from my app', 'De code uit mijn app gebruiken') : t('Phone lost? Use a backup code', 'Gsm kwijt? Gebruik een back-upcode')}</button>
       )}
     </form>
   );
 };
 
-const SignUp = ({ go, onIn }) => {
+const SignUp = ({ go }) => {
   const t = useT();
   const lang = useLang();
   const task = useTask();
-  const [f, setF] = useState({ name: '', email: '', password: '' });
-  const [app, setApp] = useState(null);
-  const [code, setCode] = useState('');
+  const [f, setF] = useState({ first_name: '', last_name: '', username: '', email: '', password: '' });
+  const [again, setAgain] = useState('');
   const set = (k) => (v) => setF((o) => ({ ...o, [k]: v }));
-  const first = () => task.run(async () => setApp(await api('POST', '/signup', { ...f, email: f.email.trim() })));
-  const second = () => task.run(async () => {
-    const r = await api('POST', '/signup/confirm', { signup: app.signup, code });
-    onIn(r.account, r.recovery_codes);
+  const send = () => task.run(async () => {
+    if (again !== f.password) throw new Error('not_the_same');
+    await api('POST', '/signup', { ...f, email: f.email.trim() });
+    go('signin', f.email.trim());
   });
-  if (app) {
-    return (
-      <form className="k-form" onSubmit={submit(second)} data-testid="signup-app">
-        <h2>{t('Protect your account', 'Beveilig je account')}</h2>
-        <ScanCode link={app.app_link} secret={app.secret} />
-        <Code value={code} onChange={setCode} />
-        <Submit task={task} testid="signup-confirm">{t('Create my account', 'Maak mijn account')}</Submit>
-        <button type="button" className="k-linkbtn" onClick={() => { setApp(null); setCode(''); task.setError(''); }}>{t('Back', 'Terug')}</button>
-      </form>
-    );
-  }
   return (
-    <form className="k-form" onSubmit={submit(first)} data-testid="signup-form">
+    <form className="k-form" onSubmit={submit(send)} data-testid="signup-form">
       <h2>{t('Create an account', 'Account maken')}</h2>
-      <Field label={t('Your name', 'Je naam')} value={f.name} onChange={set('name')} autoComplete="name" maxLength={60} autoFocus />
+      <PersonFields f={f} set={set} autoFocus />
       <Email value={f.email} onChange={set('email')} />
       <NewPassword label={t('Password', 'Wachtwoord')} value={f.password} onChange={set('password')} />
-      <p className="k-dlg-note">{t('In the next step you link an authenticator app. In our ', 'In de volgende stap koppel je een authenticator-app. In ons ')}<Link href={localPath(lang, '/privacy')}>{t('privacy policy', 'privacybeleid')}</Link>{t(' you read what we keep.', ' lees je wat we bewaren.')}</p>
-      <Submit task={task} testid="signup-submit">{t('Next', 'Volgende')}</Submit>
+      <NewPassword label={t('Password again', 'Wachtwoord herhalen')} value={again} onChange={setAgain} hint="" />
+      <p className="k-dlg-note">{t('The first time you sign in you link an authenticator app and get your backup codes. In our ', 'De eerste keer dat je je aanmeldt, koppel je een authenticator-app en krijg je je back-upcodes. In ons ')}<Link href={localPath(lang, '/privacy')}>{t('privacy policy', 'privacybeleid')}</Link>{t(' you read what we keep.', ' lees je wat we bewaren.')}</p>
+      <Submit task={task} testid="signup-submit">{t('Create my account', 'Maak mijn account')}</Submit>
       <button type="button" className="k-linkbtn" onClick={() => go('signin')}>{t('I already have an account', 'Ik heb al een account')}</button>
     </form>
   );
@@ -176,14 +201,14 @@ const SignUp = ({ go, onIn }) => {
 const Reset = ({ go, onIn }) => {
   const t = useT();
   const task = useTask();
-  const [f, setF] = useState({ email: '', recovery_code: '', code: '', password: '' });
+  const [f, setF] = useState({ login: '', recovery_code: '', code: '', password: '' });
   const set = (k) => (v) => setF((o) => ({ ...o, [k]: v }));
   return (
-    <form className="k-form" onSubmit={submit(() => task.run(async () => onIn((await api('POST', '/reset', { ...f, email: f.email.trim() })).account)))}>
+    <form className="k-form" onSubmit={submit(() => task.run(async () => onIn((await api('POST', '/reset', { ...f, login: f.login.trim() })).account)))}>
       <h2>{t('New password', 'Nieuw wachtwoord')}</h2>
-      <p>{t('You need one of your recovery codes and the app on your phone.', 'Je hebt een van je herstelcodes nodig en de app op je gsm.')}</p>
-      <Email value={f.email} onChange={set('email')} autoFocus />
-      <Field label={t('Recovery code', 'Herstelcode')} value={f.recovery_code} onChange={set('recovery_code')} placeholder="xxxx-xxxx-xxxx-xxxx" autoComplete="off" maxLength={40} />
+      <p>{t('You need one of your backup codes and the app on your phone.', 'Je hebt een van je back-upcodes nodig en de app op je gsm.')}</p>
+      <Login value={f.login} onChange={set('login')} autoFocus />
+      <Field label={t('Backup code', 'Back-upcode')} value={f.recovery_code} onChange={set('recovery_code')} placeholder="xxxx-xxxx-xxxx-xxxx" autoComplete="off" maxLength={40} />
       <Code value={f.code} onChange={set('code')} />
       <NewPassword value={f.password} onChange={set('password')} />
       <Submit task={task}>{t('Save and sign in', 'Bewaren en aanmelden')}</Submit>
@@ -324,7 +349,7 @@ const ProofDialog = ({ title, text, action, danger, extra, onSend, onClose }) =>
       <form className="k-dlg-body" onSubmit={submit(() => task.run(() => onSend(f)))}>
         <Password label={t('Current password', 'Huidig wachtwoord')} value={f.password} onChange={set('password')} autoFocus />
         {extra && <NewPassword value={f.new_password || ''} onChange={set('new_password')} />}
-        <Field label={t('Code from your app, or a recovery code', 'Code uit je app, of een herstelcode')} value={f.code} onChange={set('code')} autoComplete="one-time-code" maxLength={40} />
+        <Field label={t('Code from your app, or a backup code', 'Code uit je app, of een back-upcode')} value={f.code} onChange={set('code')} autoComplete="one-time-code" maxLength={40} />
         <Submit task={task} danger={danger} testid="proof-submit">{action}</Submit>
       </form>
     </Dialog>
@@ -352,7 +377,7 @@ const Security = ({ account, onCodes }) => {
       {task.error && <p className="k-dlg-err" role="alert">{task.error}</p>}
       <ul className="k-acc-rows">
         {row(t('Two-step verification', 'Tweestapsverificatie'), t('Always on. New phone? Link the app again here.', 'Staat altijd aan. Nieuwe gsm? Koppel de app hier opnieuw.'), t('Link another app', 'Andere app koppelen'), start('app'))}
-        {row(t('Recovery codes', 'Herstelcodes'), few ? t(`Only ${account.recovery_codes_left} left. Make new ones now.`, `Nog maar ${account.recovery_codes_left} over. Maak nu nieuwe.`) : t(`${account.recovery_codes_left} left.`, `Nog ${account.recovery_codes_left} over.`), t('Make new codes', 'Nieuwe codes maken'), start('codes'))}
+        {row(t('Backup codes', 'Back-upcodes'), few ? t(`Only ${account.recovery_codes_left} left. Make new ones now.`, `Nog maar ${account.recovery_codes_left} over. Maak nu nieuwe.`) : t(`${account.recovery_codes_left} left.`, `Nog ${account.recovery_codes_left} over.`), t('Make new codes', 'Nieuwe codes maken'), start('codes'))}
         {row(t('Password', 'Wachtwoord'), t('Other devices are signed out when you change it.', 'Andere toestellen worden afgemeld als je het wijzigt.'), t('Change', 'Wijzigen'), start('password'))}
         {row(t('Other devices', 'Andere toestellen'), t('Signed in somewhere you should not be?', 'Nog ergens aangemeld waar het niet hoort?'), t('Sign out everywhere else', 'Overal elders afmelden'), () => task.run(async () => { setDone(''); await api('POST', '/signout-others'); setDone(t('All other devices are signed out.', 'Alle andere toestellen zijn afgemeld.')); }))}
         {row(t('Your data', 'Je gegevens'), t('Everything in your account, in one file.', 'Alles in je account, in één bestand.'), t('Download', 'Downloaden'), () => task.run(async () => downloadBlob(new Blob([JSON.stringify(await api('GET', '/export'), null, 2)], { type: 'application/json' }), '127-account.json')))}
@@ -369,7 +394,7 @@ const Security = ({ account, onCodes }) => {
           </form>
         </Dialog>
       )}
-      {open === 'codes' && <ProofDialog title={t('New recovery codes', 'Nieuwe herstelcodes')} text={t('Your old codes stop working.', 'Je oude codes werken dan niet meer.')} action={t('Make new codes', 'Nieuwe codes maken')} onClose={close} onSend={async (f) => { const r = await api('POST', '/recovery-codes', f); changeAccount({ recovery_codes_left: r.recovery_codes.length }); close(); onCodes(r.recovery_codes); }} />}
+      {open === 'codes' && <ProofDialog title={t('New backup codes', 'Nieuwe back-upcodes')} text={t('Your old codes stop working.', 'Je oude codes werken dan niet meer.')} action={t('Make new codes', 'Nieuwe codes maken')} onClose={close} onSend={async (f) => { const r = await api('POST', '/recovery-codes', f); changeAccount({ recovery_codes_left: r.recovery_codes.length }); close(); onCodes(r.recovery_codes); }} />}
       {open === 'password' && <ProofDialog extra title={t('Change password', 'Wachtwoord wijzigen')} action={t('Save', 'Bewaren')} onClose={close} onSend={async (f) => { await api('PUT', '/password', f); close(); setDone(t('Your password is changed.', 'Je wachtwoord is gewijzigd.')); }} />}
       {open === 'delete' && <ProofDialog danger title={t('Delete account', 'Account verwijderen')} text={t('This cannot be undone.', 'Dit kan niet ongedaan worden gemaakt.')} action={t('Delete for good', 'Definitief verwijderen')} onClose={close} onSend={async (f) => { await api('POST', '/delete', f); setAccount(null); }} />}
     </section>
@@ -379,8 +404,11 @@ const Security = ({ account, onCodes }) => {
 const Profile = ({ account }) => {
   const t = useT();
   const task = useTask();
-  const [name, setName] = useState(account.name);
-  const [edit, setEdit] = useState(false);
+  const [edit, setEdit] = useState(null);
+  const set = (k) => (v) => setEdit((o) => ({ ...o, [k]: v }));
+  // An account from before there were user names has one name; we suggest how it splits
+  const [first, ...rest] = account.name.split(' ');
+  const start = () => { task.setError(''); setEdit({ first_name: account.first_name || first, last_name: account.last_name || rest.join(' '), username: account.username || '' }); };
   const pick = (e) => {
     const file = e.target.files[0];
     e.target.value = '';
@@ -394,14 +422,18 @@ const Profile = ({ account }) => {
         <input type="file" accept="image/jpeg,image/png,image/webp" onChange={pick} disabled={task.busy} aria-label={t('Choose a profile photo', 'Kies een profielfoto')} data-testid="photo-input" />
       </label>
       <div>
-        {edit ? (
-          <form className="k-acc-name" onSubmit={submit(() => task.run(async () => { changeAccount(await api('PUT', '/name', { name })); setEdit(false); }))}>
-            <input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} required autoFocus aria-label={t('Your name', 'Je naam')} />
-            <button type="submit" className="k-pbtn k-pbtn-amber" disabled={task.busy || !name.trim()}>{t('Save', 'Bewaren')}</button>
-          </form>
-        ) : <h1 data-testid="account-name">{account.name} <button type="button" onClick={() => { setName(account.name); setEdit(true); }} aria-label={t('Change name', 'Naam wijzigen')}><Pencil size={18} /></button></h1>}
-        <p className="k-desc">{account.email}</p>
-        {task.error && <p className="k-dlg-err" role="alert">{task.error}</p>}
+        <h1 data-testid="account-name">{account.name} <button type="button" onClick={start} aria-label={t('Change your details', 'Je gegevens wijzigen')} data-testid="edit-profile"><Pencil size={18} /></button></h1>
+        <p className="k-desc">{account.username && `${account.username} · `}{account.email}</p>
+        {!account.username && <p className="k-desc"><button type="button" className="k-linkbtn" onClick={start} data-testid="add-username">{t('Add your first name, last name and username', 'Vul je voornaam, achternaam en gebruikersnaam aan')}</button></p>}
+        {edit && (
+          <Dialog title={t('Your details', 'Je gegevens')} onClose={() => setEdit(null)} testid="profile-dialog">
+            <form className="k-dlg-body" onSubmit={submit(() => task.run(async () => { changeAccount(await api('PUT', '/profile', edit)); setEdit(null); }))}>
+              <PersonFields f={edit} set={set} autoFocus />
+              <Submit task={task} testid="profile-save">{t('Save', 'Bewaren')}</Submit>
+            </form>
+          </Dialog>
+        )}
+        {task.error && !edit && <p className="k-dlg-err" role="alert">{task.error}</p>}
         <div className="k-acc-row">
           {account.photo && <button type="button" className="k-back k-share" onClick={() => task.run(async () => changeAccount(await api('DELETE', '/photo')))}><Trash2 className="k-ico" aria-hidden="true" /> {t('Remove photo', 'Foto verwijderen')}</button>}
           <button type="button" className="k-back k-share" data-testid="signout" onClick={() => task.run(async () => { await api('POST', '/signout'); setAccount(null); })}>{t('Sign out', 'Afmelden')}</button>
@@ -416,23 +448,27 @@ const AccountPage = () => {
   const lang = useLang();
   const account = useAccount();
   const [view, setView] = useState('signin');
+  const [made, setMade] = useState(''); // the account that was just created, to sign in to
+  const go = (next, login = '') => { setView(next); setMade(login); };
   const [codes, setCodes] = useState(null);
   const [suggest, setSuggest] = useState(false);
-  const [waiting, setWaiting] = useState(false);
+  const [waiting, setWaiting] = useState('');
   const [savedNow, setSavedNow] = useState(0);
   const [saveError, setSaveError] = useState('');
 
-  useEffect(() => { setWaiting(hasPending()); if (window.location.hash === '#new') setView('signup'); }, []);
+  useEffect(() => { setWaiting(pendingKind()); if (window.location.hash === '#new') { setView('signup'); window.history.replaceState(null, '', window.location.pathname); } }, []);
   // A result that was waiting for this: save it as soon as someone is signed in.
   useEffect(() => {
     if (!account) return;
     moveFavoritesToAccount();
+    const tool = takePendingTool();
+    if (tool && !isFavorite(tool)) toggleFavorite(tool);
     const result = takePending();
     if (result) api('POST', '/results', result).then(() => setSavedNow((n) => n + 1), (e) => setSaveError(errorText(e.message, t)));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [account?.email]);
 
-  const onIn = (who, recovery) => { setAccount(who); setCodes(recovery || null); setView('signin'); setWaiting(false); window.scrollTo(0, 0); };
+  const onIn = (who, recovery) => { setAccount(who); setCodes(recovery || null); go('signin'); setWaiting(''); window.scrollTo(0, 0); };
   const Form = { signin: SignIn, signup: SignUp, reset: Reset }[view];
 
   return (
@@ -465,8 +501,8 @@ const AccountPage = () => {
                   </>
                 ) : (
                   <div className="k-acc-card k-acc-narrow">
-                    {waiting && <p className="k-acc-ok">{t('Your result is ready. It is saved as soon as you are signed in.', 'Je resultaat staat klaar. We bewaren het zodra je aangemeld bent.')}</p>}
-                    <Form key={view} go={setView} onIn={onIn} />
+                    {waiting && <p className="k-acc-ok" data-testid="waiting">{waiting === 'tool' ? t('We save your tool as soon as you are signed in.', 'We bewaren je tool zodra je aangemeld bent.') : t('Your result is ready. It is saved as soon as you are signed in.', 'Je resultaat staat klaar. We bewaren het zodra je aangemeld bent.')}</p>}
+                    <Form key={view} go={go} onIn={onIn} login={made} />
                   </div>
                 )}
         </div>

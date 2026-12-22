@@ -1,11 +1,13 @@
 """Accounts of visitors of 127.be: signing in with two steps, favourite tools, saved results, badges and a photo.
 
 Separate from the users of 127 Autosoft (collection `users`): these accounts have no roles and no admin.
-Every account has two-step verification from the start, and it cannot be switched off.
+Two-step verification is set up the first time someone signs in. Nobody gets in without it, and it cannot be
+switched off. An account where that never happens holds nothing yet, and is removed after a week.
 
 Collections
   accounts          _id = e-mail address in lower case, so an address can only have one account
-  account_signups   sign-ups that still wait for the first code, removed after 30 minutes
+  account_usernames _id = user name in lower case, so a name can only be taken once
+  account_signups   first sign-ins that still wait for the code from the app, removed after 30 minutes
   account_sessions  _id = SHA-256 of the session cookie, removed when it expires
   account_results   saved results
 """
@@ -40,6 +42,7 @@ COOKIE = "k_session"
 SIGNED_IN = "k_signed_in"  # readable by the page, holds no secret: only then does it ask who is signed in
 SESSION_DAYS = 30
 SIGNUP_MINUTES = 30
+UNUSED_DAYS = 7  # an account nobody ever signed in to
 RECOVERY_CODES = 8
 MIN_PASSWORD, MAX_PASSWORD_BYTES = 12, 72  # bcrypt only looks at the first 72 bytes
 MAX_RESULTS = 300
@@ -134,27 +137,42 @@ class Strict(BaseModel):
     model_config = {"extra": "forbid"}
 
 
-class SignUp(Strict):
+def person_name(name: str) -> str:
+    name = re.sub(r"\s+", " ", name).strip()
+    if not name:
+        raise ValueError("empty")
+    return name
+
+
+class Person(Strict):
+    first_name: str = Field(max_length=60)
+    last_name: str = Field(max_length=60)
+    # No @, so it can never look like the e-mail address of somebody else
+    username: str = Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9._-]{2,29}$")
+
+    _names = field_validator("first_name", "last_name")(person_name)
+
+
+class SignUp(Person):
     email: EmailStr = Field(max_length=200)
-    name: str = Field(min_length=1, max_length=60)
     password: str = Field(max_length=200)
 
     _password = field_validator("password")(check_password)
 
 
-class SignUpCode(Strict):
-    signup: str = Field(max_length=100)
+class SetUpCode(Strict):
+    setup: str = Field(max_length=100)
     code: str = Field(max_length=20)
 
 
 class SignIn(Strict):
-    email: EmailStr = Field(max_length=200)
+    login: str = Field(min_length=1, max_length=200)  # e-mail address or user name
     password: str = Field(max_length=200)
     code: str = Field(default="", max_length=40)
 
 
 class Reset(Strict):
-    email: EmailStr = Field(max_length=200)
+    login: str = Field(min_length=1, max_length=200)
     recovery_code: str = Field(max_length=40)
     code: str = Field(max_length=20)
     password: str = Field(max_length=200)
@@ -176,10 +194,6 @@ class NewPassword(Proof):
 
 class AppCode(Strict):
     code: str = Field(max_length=20)
-
-
-class Name(Strict):
-    name: str = Field(min_length=1, max_length=60)
 
 
 class Block(Strict):
@@ -236,6 +250,8 @@ def preview_of(blocks: List[Block]) -> str:
 async def make_indexes(db):
     """Lets MongoDB clean up by itself. The code also checks the times, so it is not a problem when this fails."""
     try:
+        await db.accounts.create_index("expires_at", expireAfterSeconds=0)
+        await db.account_usernames.create_index("expires_at", expireAfterSeconds=0)
         await db.account_signups.create_index("expires_at", expireAfterSeconds=0)
         await db.account_sessions.create_index("expires_at", expireAfterSeconds=0)
         await db.account_sessions.create_index("account")
@@ -269,7 +285,11 @@ def make_router(get_db) -> APIRouter:
     def public(account: dict) -> dict:
         return {
             "email": account["_id"],
-            "name": account["name"],
+            "name": f"{account['first_name']} {account['last_name']}" if account.get("username") else account["name"],
+            # Accounts from the first hours have one name, and no user name until someone fills it in
+            "first_name": account.get("first_name"),
+            "last_name": account.get("last_name"),
+            "username": account.get("username"),
             "photo": account.get("photo_version"),
             "favorites": account["favorites"],
             "recovery_codes_left": len(account["recovery"]),
@@ -317,30 +337,97 @@ def make_router(get_db) -> APIRouter:
             raise HTTPException(status_code=403, detail="wrong_code")
         sign_in_limiter.reset(account["_id"])
 
+    async def find_login(login: str) -> Optional[dict]:
+        login = login.strip().lower()
+        if "@" not in login:
+            taken = await get_db().account_usernames.find_one({"_id": login})
+            account = taken and await get_db().accounts.find_one({"id": taken["account"]})
+        else:
+            account = await get_db().accounts.find_one({"_id": login})
+        return account if account and not unused(account, expired=True) else None
+
+    def unused(account: dict, expired=False) -> bool:
+        """Never signed in to. With expired: and the week is over, but MongoDB has not cleaned up yet."""
+        return not account["totp"] and (not expired or past(account["expires_at"]))
+
+    async def take_username(username: str, account_id: str, before: Optional[str] = None, expires_at: Optional[datetime] = None):
+        """before: the account this name may be taken over from, which is replaced by the new one."""
+        names, key = get_db().account_usernames, username.lower()
+        doc = {"account": account_id, **({"expires_at": expires_at} if expires_at else {})}
+        await names.delete_one({"_id": key, "expires_at": {"$lte": now()}})
+        try:
+            await names.insert_one({"_id": key, **doc})
+        except DuplicateKeyError:
+            done = await names.replace_one({"_id": key, "account": before or account_id}, doc)
+            if not done.matched_count:
+                raise HTTPException(status_code=409, detail="username_taken")
+
     # ---------- Making an account ----------
 
     @router.post("/signup")
     async def sign_up(body: SignUp, request: Request):
-        """Step one. The account only exists once the first code from the app is right."""
+        """Makes the account. Nobody is signed in yet: that needs the app, see /signin/setup."""
         address = (request.headers.get("x-forwarded-for") or "").split(",")[0].strip() or (request.client.host if request.client else "")
         if not signup_limiter.take(address) or not all_signups_limiter.take("all"):
             raise HTTPException(status_code=429, detail="busy")
-        email = body.email.lower()
-        name = body.name.strip()
-        if not name:
-            raise HTTPException(status_code=422, detail="name")
-        if await get_db().accounts.find_one({"_id": email}, {"_id": 1}):
+        email, account_id, until = body.email.lower(), str(uuid.uuid4()), now() + timedelta(days=UNUSED_DAYS)
+        old = await get_db().accounts.find_one({"_id": email})
+        if old and not unused(old):
             raise HTTPException(status_code=409, detail="exists")
+        account = {
+            "id": account_id, "first_name": body.first_name, "last_name": body.last_name, "username": body.username,
+            "password": await hash_password(body.password), "totp": None, "last_step": 0, "recovery": [],
+            "favorites": [], "created_at": now().isoformat(), "expires_at": until,
+        }
+        await take_username(body.username, account_id, before=old and old["id"], expires_at=until)
+        try:
+            # An account nobody ever signed in to holds nothing, so signing up again simply starts over
+            if old:
+                made = (await get_db().accounts.replace_one({"_id": email, "id": old["id"], "totp": None}, account)).matched_count
+            else:
+                made = await get_db().accounts.insert_one({"_id": email, **account})
+        except DuplicateKeyError:
+            made = None
+        if not made:
+            await get_db().account_usernames.delete_one({"_id": body.username.lower(), "account": account_id})
+            raise HTTPException(status_code=409, detail="exists")
+        if old:
+            await get_db().account_usernames.delete_many({"account": old["id"]})
+        return {"ok": True}
+
+    # ---------- Signing in and out ----------
+
+    @router.post("/signin")
+    async def sign_in(body: SignIn, response: Response):
+        account = await find_login(body.login)
+        key = account["_id"] if account else body.login.strip().lower()
+        sign_in_limiter.check(key)
+        right = await password_ok(body.password, account["password"] if account else NO_PASSWORD)
+        if not account or not right:
+            sign_in_limiter.fail(key)
+            raise HTTPException(status_code=403, detail="wrong_password")
+        if unused(account):
+            return await start_setup(account)
+        if not body.code.strip():
+            raise HTTPException(status_code=403, detail="code_needed")
+        if not await use_code(account, body.code):
+            sign_in_limiter.fail(key)
+            raise HTTPException(status_code=403, detail="wrong_code")
+        sign_in_limiter.reset(key)
+        await start_session(response, account)
+        return {"account": public(await get_db().accounts.find_one({"_id": key}))}
+
+    async def start_setup(account: dict) -> dict:
+        """The first time someone signs in: link an app. Only a right code from it lets them in."""
         token, secret = secrets.token_urlsafe(32), pyotp.random_base32()
         await get_db().account_signups.insert_one({
-            "_id": sha(token), "email": email, "name": name, "password": await hash_password(body.password), "totp": secret,
-            "tries": 0, "expires_at": now() + timedelta(minutes=SIGNUP_MINUTES),
+            "_id": sha(token), "account": account["id"], "totp": secret, "tries": 0, "expires_at": now() + timedelta(minutes=SIGNUP_MINUTES),
         })
-        return {"signup": token, "secret": secret, "app_link": app_link(email, secret)}
+        return {"setup": token, "secret": secret, "app_link": app_link(account["_id"], secret)}
 
-    @router.post("/signup/confirm")
-    async def confirm_sign_up(body: SignUpCode, response: Response):
-        key = {"_id": sha(body.signup)}
+    @router.post("/signin/setup")
+    async def finish_setup(body: SetUpCode, response: Response):
+        key = {"_id": sha(body.setup)}
         waiting = await get_db().account_signups.find_one(key)
         if not waiting or past(waiting["expires_at"]) or waiting["tries"] >= 10:
             raise HTTPException(status_code=410, detail="expired")
@@ -349,38 +436,17 @@ def make_router(get_db) -> APIRouter:
             await get_db().account_signups.update_one(key, {"$inc": {"tries": 1}})
             raise HTTPException(status_code=403, detail="wrong_code")
         codes = new_recovery_codes()
-        account = {
-            "_id": waiting["email"], "id": str(uuid.uuid4()), "name": waiting["name"], "password": waiting["password"],
-            "totp": waiting["totp"], "last_step": step, "recovery": [recovery_hash(c) for c in codes],
-            "favorites": [], "created_at": now().isoformat(),
-        }
-        try:
-            await get_db().accounts.insert_one(account)
-        except DuplicateKeyError:
-            raise HTTPException(status_code=409, detail="exists")
-        await get_db().account_signups.delete_one(key)
+        # Only while there is no app yet, so an old setup can never replace the one in use
+        done = await get_db().accounts.update_one({"id": waiting["account"], "totp": None}, {
+            "$set": {"totp": waiting["totp"], "last_step": step, "recovery": [recovery_hash(c) for c in codes]},
+            "$unset": {"expires_at": ""}})
+        await get_db().account_signups.delete_many({"account": waiting["account"]})
+        if not done.modified_count:
+            raise HTTPException(status_code=410, detail="expired")
+        await get_db().account_usernames.update_one({"account": waiting["account"]}, {"$unset": {"expires_at": ""}})
+        account = await get_db().accounts.find_one({"id": waiting["account"]})
         await start_session(response, account)
         return {"account": public(account), "recovery_codes": codes}
-
-    # ---------- Signing in and out ----------
-
-    @router.post("/signin")
-    async def sign_in(body: SignIn, response: Response):
-        email = body.email.lower()
-        sign_in_limiter.check(email)
-        account = await get_db().accounts.find_one({"_id": email})
-        right = await password_ok(body.password, account["password"] if account else NO_PASSWORD)
-        if not account or not right:
-            sign_in_limiter.fail(email)
-            raise HTTPException(status_code=403, detail="wrong_password")
-        if not body.code.strip():
-            raise HTTPException(status_code=403, detail="code_needed")
-        if not await use_code(account, body.code):
-            sign_in_limiter.fail(email)
-            raise HTTPException(status_code=403, detail="wrong_code")
-        sign_in_limiter.reset(email)
-        await start_session(response, account)
-        return {"account": public(await get_db().accounts.find_one({"_id": email}))}
 
     @router.post("/signout")
     async def sign_out(request: Request, response: Response):
@@ -398,9 +464,9 @@ def make_router(get_db) -> APIRouter:
     @router.post("/reset")
     async def reset_password(body: Reset, response: Response):
         """Forgotten password: a recovery code and a code from the app together. We send no e-mail."""
-        email = body.email.lower()
+        account = await find_login(body.login)
+        email = account["_id"] if account else body.login.strip().lower()
         sign_in_limiter.check(email)
-        account = await get_db().accounts.find_one({"_id": email})
         # The app comes first, so a recovery code is not lost to a typo in the other field
         known = account and recovery_hash(body.recovery_code) in account["recovery"]
         if not known or not await use_app_code(account, body.code) or not await use_recovery_code(account, body.recovery_code):
@@ -422,12 +488,12 @@ def make_router(get_db) -> APIRouter:
             clear_cookies(response)
             return {"account": None}
 
-    @router.put("/name")
-    async def rename(body: Name, account: dict = Depends(current)):
-        if not body.name.strip():
-            raise HTTPException(status_code=422, detail="name")
-        await get_db().accounts.update_one({"_id": account["_id"]}, {"$set": {"name": body.name.strip()}})
-        return {"name": body.name.strip()}
+    @router.put("/profile")
+    async def change_profile(body: Person, account: dict = Depends(current)):
+        await take_username(body.username, account["id"])
+        await get_db().accounts.update_one({"_id": account["_id"]}, {"$set": body.model_dump(), "$unset": {"name": ""}})
+        await get_db().account_usernames.delete_many({"account": account["id"], "_id": {"$ne": body.username.lower()}})
+        return public(await get_db().accounts.find_one({"_id": account["_id"]}))
 
     @router.put("/password")
     async def change_password(body: NewPassword, request: Request, account: dict = Depends(current)):
@@ -471,6 +537,7 @@ def make_router(get_db) -> APIRouter:
         await get_db().account_results.delete_many({"account": account["id"]})
         await wishlists.delete_of_account(get_db(), account["id"])
         await get_db().account_sessions.delete_many({"account": account["id"]})
+        await get_db().account_usernames.delete_many({"account": account["id"]})
         await get_db().accounts.delete_one({"_id": account["_id"]})
         clear_cookies(response)
         return {"ok": True}

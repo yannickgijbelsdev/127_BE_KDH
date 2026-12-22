@@ -52,7 +52,7 @@ def ascit(client, spy):  # noqa: F811
 
 def test_one_account_on_both_sites(client, ascit, clock):  # noqa: F811
     secret = sign_up(client, clock)[0]
-    signed_in = ascit.post(f"{PATH}/signin", json={"email": ME["email"], "password": ME["password"], "code": code(secret, clock)})
+    signed_in = ascit.post(f"{PATH}/signin", json={"login": ME["email"], "password": ME["password"], "code": code(secret, clock)})
     assert signed_in.status_code == 200
     cookies = signed_in.headers.get_list("set-cookie")
     assert len(cookies) == 2 and not any("domain" in c.lower() for c in cookies)
@@ -69,12 +69,12 @@ def test_one_account_on_both_sites(client, ascit, clock):  # noqa: F811
     # Signing out here leaves the other site alone
     ascit.post(f"{PATH}/signout")
     assert ascit.get(f"{PATH}/me").json() == {"account": None}
-    assert client.get(f"{PATH}/me").json()["account"]["name"] == "Ann"
+    assert client.get(f"{PATH}/me").json()["account"]["name"] == "Ann Peeters"
 
 
 def test_a_session_is_not_remembered_for_the_next_visitor(client, ascit, clock, spy):  # noqa: F811
     secret = sign_up(client, clock)[0]
-    ascit.post(f"{PATH}/signin", json={"email": ME["email"], "password": ME["password"], "code": code(secret, clock)})
+    ascit.post(f"{PATH}/signin", json={"login": ME["email"], "password": ME["password"], "code": code(secret, clock)})
     ascit.cookies.clear()
     assert ascit.get(f"{PATH}/me").json() == {"account": None}
     assert "cookie" not in spy.asked[-1].headers

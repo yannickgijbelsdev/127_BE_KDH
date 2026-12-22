@@ -28,6 +28,7 @@
 .k-form label small, .k-dlg label small { font-weight: 400; color: var(--soft, #5a6275); }
 .k-form input:not([type=checkbox]), .k-acc-search input, .k-acc-name input { width: 100%; min-width: 0; padding: 12px 16px; border: 1.5px solid #d9deea; border-radius: 16px; background: #fff; color: #0b0f19; font: inherit; font-size: 16px; font-weight: 400; outline: none; transition: border-color .2s; }
 .k-form input:focus, .k-acc-search input:focus, .k-acc-name input:focus { border-color: #f59e0b; }
+.k-form-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 16px; align-items: start; }
 .k-form > .k-linkbtn { justify-self: center; font-size: 14px; }
 .k-form .k-acc-check { display: flex; align-items: center; gap: 10px; font-weight: 500; }
 .k-acc-check input { width: 20px; height: 20px; accent-color: #0b0f19; }
@@ -46,6 +47,8 @@
 .k-acc-me .k-desc { overflow-wrap: anywhere; }
 .k-acc-me .k-acc-row { margin-top: 18px; }
 .k-acc-me .k-back { margin: 0; }
+.k-acc-me .k-linkbtn { color: inherit; text-align: left; }
+.k-acc-me .k-linkbtn:hover { color: #ffb224; }
 .k-acc-photo { position: relative; cursor: pointer; border-radius: 50%; }
 .k-acc-photo input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
 .k-acc-photo:focus-within { outline: 2px solid var(--amber); outline-offset: 4px; }

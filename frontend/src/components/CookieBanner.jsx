@@ -65,8 +65,8 @@ const CookieBanner = () => {
       </div>
       <div className="k-ck-body">
         <p>
-          {t('We use one necessary cookie to remember your choice. With your permission we also remember your favourite tools and keep processed files in your browser for 24 hours, and we collect usage statistics to see which tools are used. You can change your choice at any time via Cookie settings at the bottom of every page. Read our ',
-            'We gebruiken één noodzakelijke cookie om je keuze te onthouden. Met jouw toestemming onthouden we ook je favoriete tools, bewaren we verwerkte bestanden 24 uur in je browser en houden we bij welke tools worden gebruikt. Je kan je keuze altijd aanpassen via Cookie-instellingen onderaan elke pagina. Lees ons ')}
+          {t('We use one necessary cookie to remember your choice. With your permission we also keep processed files in your browser for 24 hours, and we collect usage statistics to see which tools are used. You can change your choice at any time via Cookie settings at the bottom of every page. Read our ',
+            'We gebruiken één noodzakelijke cookie om je keuze te onthouden. Met jouw toestemming bewaren we ook verwerkte bestanden 24 uur in je browser en houden we bij welke tools worden gebruikt. Je kan je keuze altijd aanpassen via Cookie-instellingen onderaan elke pagina. Lees ons ')}
           <Link href={localPath(lang, '/privacy')} data-testid="cookie-privacy-link">{t('privacy policy', 'privacybeleid')}</Link> {t('and', 'en de')}{' '}
           <Link href={localPath(lang, '/terms')} data-testid="cookie-terms-link">{t('terms', 'voorwaarden')}</Link>.
         </p>
@@ -84,7 +84,7 @@ const CookieBanner = () => {
             />
             <Category
               title="Toolbox"
-              desc={t('Remembers your favourite tools and keeps files you convert, compress or merge in your browser, deleted automatically after 24 hours. Stays on your device.', 'Onthoudt je favoriete tools en bewaart bestanden die je omzet, verkleint of samenvoegt in je browser. Na 24 uur worden ze automatisch gewist. Blijft op je toestel.')}
+              desc={t('Keeps files you convert, compress or merge in your browser, deleted automatically after 24 hours. Stays on your device.', 'Bewaart bestanden die je omzet, verkleint of samenvoegt in je browser. Na 24 uur worden ze automatisch gewist. Blijft op je toestel.')}
               on={toolbox}
               onChange={setToolbox}
               testid="cookie-toggle-toolbox"

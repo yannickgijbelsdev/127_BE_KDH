@@ -20,7 +20,7 @@ import accounts
 import badges
 import server
 
-ME = {"email": "Ann@Example.com", "name": "Ann", "password": "a-long-test-password"}
+ME = {"email": "Ann@Example.com", "first_name": "Ann", "last_name": "Peeters", "username": "Ann.P", "password": "a-long-test-password"}
 PATH = "/api/account"
 
 
@@ -56,12 +56,14 @@ def code(secret, clock):
 
 
 def sign_up(client, clock, **change):
-    start = client.post(f"{PATH}/signup", json={**ME, **change})
-    assert start.status_code == 200, start.text
-    secret = start.json()["secret"]
-    done = client.post(f"{PATH}/signup/confirm", json={"signup": start.json()["signup"], "code": code(secret, clock)})
+    """Makes an account and signs in for the first time, which is when the app is linked."""
+    me = {**ME, **change}
+    made = client.post(f"{PATH}/signup", json=me)
+    assert made.status_code == 200, made.text
+    start = client.post(f"{PATH}/signin", json={"login": me["email"], "password": me["password"]}).json()
+    done = client.post(f"{PATH}/signin/setup", json={"setup": start["setup"], "code": code(start["secret"], clock)})
     assert done.status_code == 200, done.text
-    return secret, done.json()["recovery_codes"]
+    return start["secret"], done.json()["recovery_codes"]
 
 
 @pytest.fixture
@@ -70,21 +72,78 @@ def ann(client, clock):
 
 
 def sign_in(client, **extra):
-    return client.post(f"{PATH}/signin", json={"email": ME["email"], "password": ME["password"], **extra})
+    return client.post(f"{PATH}/signin", json={"login": ME["email"], "password": ME["password"], **extra})
 
 
 def detail(r):
     return r.status_code, r.json()["detail"]
 
 
-def test_no_account_without_the_first_code(client):
-    start = client.post(f"{PATH}/signup", json=ME).json()
-    assert detail(client.post(f"{PATH}/signup/confirm", json={"signup": start["signup"], "code": "000000"})) == (403, "wrong_code")
+def test_nobody_gets_in_without_linking_an_app(client, clock):
+    assert client.post(f"{PATH}/signup", json=ME).json() == {"ok": True}
     assert client.get(f"{PATH}/me").json() == {"account": None}
+    start = sign_in(client).json()
+    assert "account" not in start and client.get(f"{PATH}/me").json() == {"account": None}
+    for _ in range(10):
+        assert detail(client.post(f"{PATH}/signin/setup", json={"setup": start["setup"], "code": "000000"})) == (403, "wrong_code")
+    assert detail(client.post(f"{PATH}/signin/setup", json={"setup": start["setup"], "code": code(start["secret"], clock)})) == (410, "expired")
+
+    # Two setups at the same time: the first one wins, the other cannot replace the app
+    one, two = sign_in(client).json(), sign_in(client).json()
+    assert client.post(f"{PATH}/signin/setup", json={"setup": one["setup"], "code": code(one["secret"], clock)}).status_code == 200
+    assert detail(client.post(f"{PATH}/signin/setup", json={"setup": two["setup"], "code": code(two["secret"], clock)})) == (410, "expired")
+    assert detail(sign_in(client)) == (403, "code_needed")
+
+
+def test_signing_up_again_before_the_first_sign_in(client, clock):
+    client.post(f"{PATH}/signup", json=ME)
+    old = sign_in(client).json()
+    assert client.post(f"{PATH}/signup", json={**ME, "username": "ann2", "password": "another-long-password"}).status_code == 200
     assert detail(sign_in(client)) == (403, "wrong_password")
-    for _ in range(9):
-        client.post(f"{PATH}/signup/confirm", json={"signup": start["signup"], "code": "000000"})
-    assert detail(client.post(f"{PATH}/signup/confirm", json={"signup": start["signup"], "code": pyotp.TOTP(start["secret"]).at(Clock.now)})) == (410, "expired")
+    assert detail(client.post(f"{PATH}/signin/setup", json={"setup": old["setup"], "code": code(old["secret"], clock)})) == (410, "expired")
+    sign_up(client, clock, email="bob@example.com")  # the first user name is free again
+    assert client.post(f"{PATH}/signup", json={**ME, "username": "ann.p"}).json() == {"detail": "username_taken"}
+    assert "setup" in sign_in(client, login="ann2", password="another-long-password").json()
+
+
+def test_an_unused_account_ends_after_a_week(client, clock, monkeypatch):
+    client.post(f"{PATH}/signup", json=ME)
+    later = accounts.now() + accounts.timedelta(days=8)
+    monkeypatch.setattr(accounts, "now", lambda: later)
+    assert detail(sign_in(client)) == (403, "wrong_password")
+    sign_up(client, clock, email="bob@example.com")
+    monkeypatch.setattr(accounts, "now", lambda: later + accounts.timedelta(days=8))
+    assert detail(sign_in(client, login="bob@example.com")) == (403, "code_needed")  # in use, so it stays
+
+
+@pytest.mark.parametrize("change", [
+    {"first_name": " "}, {"last_name": ""}, {"username": "ab"}, {"username": "ann@example.com"}, {"username": "ann p"},
+    {"email": "ann"}, {"password": "short"},
+])
+def test_sign_ups_that_are_refused(client, change):
+    assert client.post(f"{PATH}/signup", json={**ME, **change}).status_code == 422
+
+
+def test_user_names(client, ann, clock):
+    assert sign_in(client, login="ANN.p", code=code(ann[0], clock)).status_code == 200
+    client.cookies.clear()
+    assert detail(client.post(f"{PATH}/signup", json={**ME, "email": "bob@example.com"})) == (409, "username_taken")
+    sign_up(client, clock, email="bob@example.com", username="bob")
+    new = {"first_name": " Bob ", "last_name": "De  Smet", "username": "ann.P"}
+    assert detail(client.put(f"{PATH}/profile", json=new)) == (409, "username_taken")
+    assert client.put(f"{PATH}/profile", json={**new, "username": "Bobby"}).json()["name"] == "Bob De Smet"
+    assert detail(sign_in(client, login="bob")) == (403, "wrong_password")
+    assert detail(sign_in(client, login="bobby")) == (403, "code_needed")
+
+
+def test_an_account_from_before_user_names(client, ann, clock):
+    import asyncio
+    asyncio.run(server.db.accounts.update_one({"_id": "ann@example.com"}, {"$set": {"name": "Ann P"}, "$unset": {"username": "", "first_name": "", "last_name": ""}}))
+    asyncio.run(server.db.account_usernames.delete_many({}))
+    me = sign_in(client, code=code(ann[0], clock)).json()["account"]
+    assert me["name"] == "Ann P" and me["username"] is None
+    assert client.put(f"{PATH}/profile", json={k: ME[k] for k in ("first_name", "last_name", "username")}).json()["username"] == "Ann.P"
+    assert client.get(f"{PATH}/me").json()["account"]["name"] == "Ann Peeters"
 
 
 def test_signing_up_signs_in(client, ann):
@@ -137,7 +196,7 @@ def test_signing_out_ends_the_session(client, ann):
 
 
 def test_everything_needs_a_session(client):
-    open_paths = {"signup", "signup/confirm", "signin", "signout", "reset", "me"}
+    open_paths = {"signup", "signin", "signin/setup", "signout", "reset", "me"}
     for path, methods in server.app.openapi()["paths"].items():
         if not path.startswith(PATH + "/") or path[len(PATH) + 1:] in open_paths:
             continue
@@ -147,7 +206,7 @@ def test_everything_needs_a_session(client):
 
 def test_reset_needs_both_the_app_and_a_recovery_code(client, ann, clock):
     secret, recovery = ann
-    body = {"email": ME["email"], "password": "another-long-password"}
+    body = {"login": ME["email"], "password": "another-long-password"}
     assert detail(client.post(f"{PATH}/reset", json={**body, "recovery_code": recovery[0], "code": "000000"})) == (403, "wrong_reset")
     assert detail(client.post(f"{PATH}/reset", json={**body, "recovery_code": "aaaa-aaaa-aaaa-aaaa", "code": code(secret, clock)})) == (403, "wrong_reset")
     old = client.cookies.get(accounts.COOKIE)
@@ -155,7 +214,7 @@ def test_reset_needs_both_the_app_and_a_recovery_code(client, ann, clock):
     client.cookies.clear()
     assert client.get(f"{PATH}/export", headers={"Cookie": f"{accounts.COOKIE}={old}"}).status_code == 401
     assert detail(sign_in(client, code=code(secret, clock))) == (403, "wrong_password")
-    assert client.post(f"{PATH}/signin", json={"email": ME["email"], "password": "another-long-password", "code": code(secret, clock)}).status_code == 200
+    assert client.post(f"{PATH}/signin", json={"login": ME["email"], "password": "another-long-password", "code": code(secret, clock)}).status_code == 200
 
 
 def test_changing_the_password_and_the_app_ends_other_sessions(client, ann, clock):
@@ -172,7 +231,7 @@ def test_changing_the_password_and_the_app_ends_other_sessions(client, ann, cloc
     client.cookies.set(accounts.COOKIE, mine)
     new = client.post(f"{PATH}/app", json={"password": "another-long-password", "code": code(secret, clock)}).json()["secret"]
     assert client.post(f"{PATH}/app/confirm", json={"code": code(new, clock)}).status_code == 200
-    late = {"email": ME["email"], "password": "another-long-password"}
+    late = {"login": ME["email"], "password": "another-long-password"}
     assert client.post(f"{PATH}/signin", json={**late, "code": code(secret, clock)}).status_code == 403
     assert client.post(f"{PATH}/signin", json={**late, "code": code(new, clock)}).status_code == 200
 
@@ -226,7 +285,7 @@ def test_results(client, ann, clock):
 
     # Somebody else sees and changes nothing
     client.cookies.clear()
-    sign_up(client, clock, email="bob@example.com")
+    sign_up(client, clock, email="bob@example.com", username="bob")
     assert client.get(f"{PATH}/results").json() == {"results": []}
     for method, body in (("GET", None), ("PUT", {"title": "x"}), ("DELETE", None)):
         assert client.request(method, f"{PATH}/results/{saved['id']}", json=body).status_code == 404
@@ -294,5 +353,5 @@ def test_badges_stay_and_are_private(client, ann, clock):
     assert act(client, "a.b").status_code == act(client, "$x").status_code == act(client, "timer", "won").status_code == 422
     client.cookies.clear()
     assert act(client, "timer").status_code == client.get(f"{PATH}/badges").status_code == 401
-    sign_up(client, clock, email="bob@example.com")
+    sign_up(client, clock, email="bob@example.com", username="bob")
     assert badge(client, "uses")["value"] == 0
