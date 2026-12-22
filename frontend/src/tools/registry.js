@@ -244,7 +244,7 @@ export const TOOLS = [
     nl: { name: 'Poorten opzoeken', description: 'Zoek welke dienst bij een TCP- of UDP-poort hoort.' }, words: 'poortnummer firewall' },
 ];
 
-// Shown in the hero, and as related tools where a category has too few.
+// Shown as related tools where a category has too few.
 export const POPULAR = ['qr-code', 'website-test', 'speed-test', 'secret-santa', 'pdf-merge', 'decision-wheel'];
 
 export const getTool = (id) => TOOLS.find((t) => t.id === id);
