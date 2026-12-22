@@ -93,6 +93,7 @@ export const Privacy = () => (
         <li><strong>Internet Speed Test</strong> exchanges test data with Cloudflare (speed.cloudflare.com), but only after you start it. Cloudflare keeps the results of the measurement for its statistics on internet quality.</li>
         <li><strong>DNS Lookup</strong> sends the domain you look up to Cloudflare's public DNS service (cloudflare-dns.com).</li>
         <li><strong>Domain &amp; E-mail Check</strong> sends the domain you check to the same Cloudflare service, and your browser contacts the website on that domain to test its certificate.</li>
+        <li><strong>Website Test</strong> sends the address you fill in to our server, which fetches the page and its files. The website sees a visit from our server, not your IP address. We do not keep the address or the result.</li>
         <li><strong>WHOIS Lookup</strong> sends the domain you look up to our server, which asks the registry of that domain. The registry does not see your IP address. We keep the answer in memory for a day at most, without who asked. Your browser also asks the Cloudflare DNS service where the website and mail run.</li>
       </ul>
       <p>

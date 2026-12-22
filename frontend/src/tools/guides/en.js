@@ -543,6 +543,16 @@ export const EN = {
       ['Can I trust a user agent?', 'No, anyone can change it. Use it for statistics, not for security.'],
     ],
   },
+  'website-test': {
+    title: 'Website test: a score out of 100 and what to improve',
+    how: ['Type the address of a website, such as example.com.', 'Watch what is being tested: the response time, every file and every point we check.', 'Start with the first improvement. It wins you the most points.'],
+    faq: [
+      ['How is the score calculated?', 'Speed counts for 40 of the 100 points. Findability, security and mobile use count for 20 each. Every improvement shows how much it costs you.'],
+      ['Why does Google PageSpeed give another number?', 'Google opens the page in a real browser and imitates a slow phone. We measure from our server what your website sends. Use the numbers side by side.'],
+      ['Is my whole website tested?', 'No, only the page you fill in. Try a product or contact page as well.'],
+      ['What happens to the address I fill in?', 'Our server opens the page and forgets it afterwards. The website itself sees a visit from our server, not your IP address.'],
+    ],
+  },
   'whois-lookup': {
     title: 'WHOIS lookup for .be and every other extension',
     how: ['Type a domain, such as example.com.', 'Read since when it exists, when it expires and which registrar it is at.', 'Look at the bottom for the full answer of the registry.'],

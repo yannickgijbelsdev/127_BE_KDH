@@ -95,6 +95,7 @@ export const Privacy = () => (
         <li><strong>Speedtest</strong> wisselt testgegevens uit met Cloudflare (speed.cloudflare.com), maar pas nadat je hem start. Cloudflare bewaart de resultaten van de meting voor zijn statistieken over de kwaliteit van internet.</li>
         <li><strong>DNS opzoeken</strong> stuurt het domein dat je opzoekt naar de openbare DNS-dienst van Cloudflare (cloudflare-dns.com).</li>
         <li><strong>Domein en e-mail controleren</strong> stuurt het domein naar diezelfde dienst van Cloudflare. Je browser maakt ook verbinding met de website op dat domein om het certificaat te testen.</li>
+        <li><strong>Website testen</strong> stuurt het adres dat je invult naar onze server, die de pagina en haar bestanden ophaalt. De website ziet een bezoek van onze server, niet je IP-adres. Wij bewaren het adres en het resultaat niet.</li>
         <li><strong>WHOIS opzoeken</strong> stuurt het domein dat je opzoekt naar onze server, die het vraagt aan het register van dat domein. Het register ziet je IP-adres niet. Wij bewaren het antwoord hooguit een dag in het geheugen, zonder wie het vroeg. Je browser vraagt daarnaast bij de DNS-dienst van Cloudflare waar de website en mail draaien.</li>
       </ul>
       <p>

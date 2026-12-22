@@ -26,6 +26,7 @@ import io
 from urllib.parse import urlparse
 
 import domain_info
+import site_test
 from indexnow import submit_new_pages
 
 
@@ -701,6 +702,41 @@ async def look_up_domain(body: DomainLookup, request: Request):
         raise HTTPException(status_code=429, detail="busy")
     except domain_info.Unreachable:
         raise HTTPException(status_code=502, detail="unreachable")
+
+# ==================== WEBSITE TEST ====================
+
+# The address can be set by the client, so the limits per website and for everyone together matter most.
+test_limiter = domain_info.Limiter(6, 60)
+tested_site_limiter = domain_info.Limiter(10, 300)
+all_tests_limiter = domain_info.Limiter(40, 60)
+MAX_TESTS_AT_ONCE = 5
+tests_running = 0
+
+class SiteTestRequest(BaseModel):
+    url: str = Field(max_length=2000)
+    lang: Literal["nl", "en"] = "nl"
+
+@api_router.post("/site-test")
+async def test_site(body: SiteTestRequest, request: Request):
+    """Tests a website. Answers with one JSON event per line while it works; koodh.com uses this as well."""
+    test = site_test.Test(body.url, body.lang)
+    client_ip = (request.headers.get("x-forwarded-for") or "").split(",")[0].strip() or (request.client.host if request.client else "")
+    if test.url and (tests_running >= MAX_TESTS_AT_ONCE or not test_limiter.take(client_ip) or not all_tests_limiter.take("all") or not tested_site_limiter.take(urlparse(test.url).hostname)):
+        raise HTTPException(status_code=429, detail="busy")
+
+    async def lines():
+        global tests_running
+        tests_running += 1
+        events = test.events()
+        try:
+            async for event in events:
+                yield json.dumps(event, ensure_ascii=False) + "\n"
+        finally:
+            tests_running -= 1
+            await events.aclose()
+
+    # nginx keeps answers back until they are complete, unless told otherwise.
+    return StreamingResponse(lines(), media_type="application/x-ndjson", headers={"X-Accel-Buffering": "no", "Cache-Control": "no-store"})
 
 # ==================== AUTOSOFT ROUTES ====================
 @autosoft_router.post("/autosoft/scan")
