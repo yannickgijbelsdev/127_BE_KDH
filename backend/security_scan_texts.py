@@ -1,4 +1,4 @@
-"""What the security scan says, as (English, Dutch). Written like site_test_texts.py, where the checks of both come from."""
+"""What the security scan says, as (English, Dutch). 127.be, ascit.koodh.com and koodh.com all show these texts. Written like site_test_texts.py, where the checks of both come from."""
 from site_test_texts import CHECKS as TEST_CHECKS
 
 # (id, only in the full scan, name, what happens in it)
