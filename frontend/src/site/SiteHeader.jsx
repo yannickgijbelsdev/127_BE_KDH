@@ -6,6 +6,7 @@ import AccountButton from '../account/AccountButton';
 import { useLang, useT } from '../lib/i18n';
 import { basePath, localPath } from '../lib/lang';
 import { CATEGORIES, TOOLS, categoryName, getTool, toolHref, toolText } from '../tools/registry';
+import Logo from './Logo';
 
 // Shown straight in the bar on wide screens; everything is in the Tools menu.
 const QUICK = ['qr-code', 'password-generator', 'pdf-merge', 'image-compressor'];
@@ -39,7 +40,7 @@ const SiteHeader = ({ onSuggest }) => {
       <div className="k-hdr-in">
         <div className="k-hdr-part k-hdr-left">
           <Link href={localPath(lang, '/')} className="k-logo" aria-label="127, home">
-            <img src="/img/127-on-dark.svg" alt="" width="53" height="28" draggable="false" />
+            <Logo width="53" height="28" />
           </Link>
         </div>
         <div className="k-hdr-part k-hdr-right">
