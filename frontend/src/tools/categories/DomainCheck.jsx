@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Btn, CopyBtn, Input, Labeled, Note, Verdict } from '../ui';
+import { Btn, CopyBtn, Input, Labeled, LinkLife, Note, Verdict } from '../ui';
 import { useT } from '../../lib/i18n';
 import { linkWith, readLink } from '../../lib/shareState';
 import { cleanDomain, inspectDomain, tags } from '../logic/domain';
@@ -93,6 +93,7 @@ export const DomainCheck = () => {
               <p className="text-xl font-semibold text-white break-all">{state.r.domain}</p>
               <CopyBtn text={linkWith('check', state.r.domain)} label={t('Copy a link to this check', 'Kopieer een link naar deze controle')} testid="dom-link" />
             </div>
+            <LinkLife />
             <Report r={state.r} />
           </>
         )}

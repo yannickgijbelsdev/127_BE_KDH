@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
-import { Copy, Check } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Copy, Check, Clock, Infinity as Forever } from 'lucide-react';
 import { useLang, useT } from '../lib/i18n';
 import { word } from './labels';
+import { timeLeft } from './logic/timeLeft';
 
 export const card = {
   background: 'rgba(0, 0, 0, 0.5)',
@@ -169,6 +170,33 @@ export const Stat = ({ label, value, big, testid }) => (
 );
 
 export const Note = ({ children }) => <p className="text-sm text-white text-opacity-70">{children}</p>;
+
+/** Next to every link to share: how long it works. With `until` it counts down, without it the link never expires. */
+export const LinkLife = ({ until, children }) => {
+  const t = useT();
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    if (!until) return undefined;
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, [until]);
+  const Icon = until ? Clock : Forever;
+  const [d, h, m, s] = timeLeft(until ? new Date(until).getTime() - now : 0);
+  const two = (n) => String(n).padStart(2, '0');
+  return (
+    <div className="flex gap-2 text-sm text-white text-opacity-70" data-nosave data-testid="link-life">
+      <Icon className="flex-none w-4 h-4 mt-0.5" style={{ color: '#ffb224' }} aria-hidden="true" />
+      <div className="min-w-0 space-y-1">
+        {until ? (
+          <p>{t('This link works for another', 'Deze link werkt nog')}{' '}
+            <strong className="text-white" style={{ fontVariantNumeric: 'tabular-nums' }} role="timer" data-testid="link-life-left">{d} {d === 1 ? t('day', 'dag') : t('days', 'dagen')}, {two(h)}:{two(m)}:{two(s)}</strong>
+          </p>
+        ) : <p>{t('This link never expires, with or without an account.', 'Deze link vervalt nooit, met of zonder account.')}</p>}
+        {children}
+      </div>
+    </div>
+  );
+};
 
 /** The answer of a check: right, wrong or worth a look. */
 export const Verdict = ({ state, title, children, testid }) => {

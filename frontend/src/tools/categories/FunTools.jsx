@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Btn, Choice, CopyBtn, Input, Labeled, Note, Stat, TextArea, sub } from '../ui';
+import { Btn, Choice, CopyBtn, Input, Labeled, LinkLife, Note, Stat, TextArea, sub } from '../ui';
 import { useLang, useT } from '../../lib/i18n';
 import { randomInt, shuffle } from '../../lib/random';
 import { linkWith, readLink } from '../../lib/shareState';
@@ -87,6 +87,7 @@ export const DecisionWheel = () => {
           <CopyBtn text={linkWith('wheel', items)} label={t('Copy a link to this wheel', 'Kopieer een link naar dit rad')} testid="wheel-link" />
           <button type="button" className="text-sm text-white text-opacity-70 underline" onClick={() => setText((x) => shuffle(x.split('\n').filter((s) => s.trim())).join('\n'))}>{t('Shuffle', 'Schudden')}</button>
         </div>
+        <LinkLife />
         {n < 2 && <Note>{t('Add at least two choices.', 'Voeg minstens twee keuzes toe.')}</Note>}
       </div>
     </div>
@@ -365,6 +366,7 @@ export const SecretSanta = () => {
       ) : (
         <>
           <Note>{t('Done! Send everyone their own link. It shows only who that person drew. Close this page and the draw is gone, so copy the links first.', 'Klaar! Stuur iedereen zijn eigen link. Die toont alleen wie die persoon trok. Als je deze pagina sluit is de trekking weg, dus kopieer eerst de links.')}</Note>
+          <LinkLife />
           <ul className="space-y-2" data-testid="santa-links">
             {pairs.map((p) => (
               <li key={p[0]} className="rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3" style={sub}>

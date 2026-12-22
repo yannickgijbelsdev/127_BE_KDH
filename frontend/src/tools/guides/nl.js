@@ -52,7 +52,7 @@ export const NL = {
       ['Zie ik wat er al gekozen is?', 'Nee. Op je eigen lijst staat niets over wat iemand kiest, zo blijft het een verrassing. Alleen wie jouw link opent, ziet welke cadeaus al gekozen zijn.'],
       ['Heb ik een account nodig?', 'Nee. Je browser onthoudt welke lijst van jou is. Met een account of met je privélink pas je de lijst ook op een ander toestel aan. Je familie heeft nooit een account nodig.'],
       ['Wie kan mijn verlanglijstje zien?', 'Iedereen die de link heeft. De lijst staat niet in zoekmachines. Zet er dus geen adres of andere privégegevens op.'],
-      ['Hoelang blijft mijn lijst bestaan?', 'Tot je ze verwijdert, of tot een jaar nadat je ze laatst opende.'],
+      ['Hoelang blijft mijn lijst bestaan?', 'Tot je ze verwijdert, of tot een jaar nadat je ze laatst opende. Staat ze in je account, dan is dat twee jaar. Bij de link zie je hoelang hij nog werkt.'],
     ],
   },
   'secret-santa': {
