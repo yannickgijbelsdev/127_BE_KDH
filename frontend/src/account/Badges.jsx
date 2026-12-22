@@ -1,30 +1,25 @@
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Link from 'next/link';
-import { Bookmark, CalendarDays, Compass, Heart, Lock, Share2, Wrench, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { useLang, useT } from '../lib/i18n';
 import { localPath } from '../lib/lang';
 import { getTool, toolHref, toolText } from '../tools/registry';
 import { api, changeAccount, onNewBadges } from './store';
-import { LEVEL_NAMES, LevelLabel, Levels } from './Level';
+import { LEVEL_NAMES, Levels } from './Level';
 import { errorText } from './texts';
+import { Medal, Shield } from './Emblem';
 
-// The goals are in backend/badges.py. Here is how each kind is called and shown.
+// The goals are in backend/badges.py. Here is how each kind is called; Emblem.jsx draws them.
 const KINDS = {
-  uses: { icon: Wrench, name: ['Doer', 'Doener'], todo: (n) => [`Use tools ${n} times`, `Gebruik ${n} keer een tool`] },
-  fan: { icon: Heart, name: ['Fan', 'Fan'], todo: (n) => [`Use the same tool ${n} times`, `Gebruik ${n} keer dezelfde tool`] },
-  tools: { icon: Compass, name: ['Explorer', 'Ontdekker'], todo: (n) => [`Use ${n} different tools`, `Gebruik ${n} verschillende tools`] },
-  shares: { icon: Share2, name: ['Sharer', 'Deler'], todo: (n) => (n === 1 ? ['Share a tool', 'Deel een tool'] : [`Share tools ${n} times`, `Deel ${n} keer een tool`]) },
-  days: { icon: CalendarDays, name: ['Regular', 'Vaste gast'], todo: (n) => [`Use a tool on ${n} days`, `Gebruik op ${n} dagen een tool`] },
-  saved: { icon: Bookmark, name: ['Collector', 'Verzamelaar'], todo: (n) => (n === 1 ? ['Save a result', 'Bewaar een resultaat'] : [`Keep ${n} saved results`, `Bewaar ${n} resultaten`]) },
+  uses: { name: ['Doer', 'Doener'], todo: (n) => [`Use tools ${n} times`, `Gebruik ${n} keer een tool`] },
+  fan: { name: ['Fan', 'Fan'], todo: (n) => [`Use the same tool ${n} times`, `Gebruik ${n} keer dezelfde tool`] },
+  tools: { name: ['Explorer', 'Ontdekker'], todo: (n) => [`Use ${n} different tools`, `Gebruik ${n} verschillende tools`] },
+  shares: { name: ['Sharer', 'Deler'], todo: (n) => (n === 1 ? ['Share a tool', 'Deel een tool'] : [`Share tools ${n} times`, `Deel ${n} keer een tool`]) },
+  days: { name: ['Regular', 'Vaste gast'], todo: (n) => [`Use a tool on ${n} days`, `Gebruik op ${n} dagen een tool`] },
+  saved: { name: ['Collector', 'Verzamelaar'], todo: (n) => (n === 1 ? ['Save a result', 'Bewaar een resultaat'] : [`Keep ${n} saved results`, `Bewaar ${n} resultaten`]) },
 };
 const LEVELS = [['bronze', 'brons'], ['silver', 'zilver'], ['gold', 'goud']];
-
-/** A badge leans like the slash in the logo. level: 1 to 3, or 0 when it is not earned yet. */
-const Medal = ({ kind, level }) => {
-  const Icon = level ? KINDS[kind].icon : Lock;
-  return <span className={`k-medal k-medal-${level}`} aria-hidden="true"><Icon className="k-ico" /></span>;
-};
 
 const Kind = ({ kind, value, goals, earned }) => {
   const t = useT();
@@ -113,7 +108,7 @@ export const NewBadge = () => {
     <div className="k-newbadge-at" role="status">
       {known && (
         <div className="k-newbadge" key={queue[0]} data-testid="new-badge">
-          {kind === 'level' ? <LevelLabel level={Number(level)} /> : <Medal kind={kind} level={Number(level)} />}
+          {kind === 'level' ? <Shield level={Number(level)} size={60} /> : <Medal kind={kind} level={Number(level)} size={64} />}
           <p><b>{kind === 'level' ? t(`You are now ${known[0]}`, `Je bent nu ${known[1]}`) : <>{t('New badge', 'Nieuwe badge')}: {t(...known.name)}, {t(...LEVELS[level - 1])}</>}</b><Link href={localPath(lang, '/account')}>{t('See your badges', 'Bekijk je badges')}</Link></p>
           <button type="button" onClick={() => setQueue((q) => q.slice(1))} aria-label={t('Close', 'Sluiten')}><X size={18} /></button>
         </div>

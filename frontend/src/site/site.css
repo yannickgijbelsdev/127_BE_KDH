@@ -85,8 +85,8 @@
 .k-menu-foot { margin-top: 22px; padding-top: 16px; border-top: 1px solid rgba(247, 249, 253, .1); font-size: 14px; font-weight: 600; }
 .k-menu-foot a { color: var(--paper); text-decoration: none; }
 .k-menu-foot a:hover { color: var(--slash); }
-@media (max-width: 1460px) { .k-nav > a.k-quick:nth-of-type(n+5) { display: none; } }
-@media (max-width: 1330px) { .k-nav > a.k-quick:nth-of-type(n+3) { display: none; } }
+@media (max-width: 1480px) { .k-nav > a.k-quick:nth-of-type(n+5) { display: none; } }
+@media (max-width: 1345px) { .k-nav > a.k-quick:nth-of-type(n+3) { display: none; } }
 @media (max-width: 1000px) { .k-nav > a.k-quick { display: none; } }
 @media (max-width: 720px) {
   .k-hdr { inset: 18px 14px auto; --h: 56px; --gap: 5px; }
@@ -267,7 +267,7 @@
 .k-nav > a.k-nav-learn:focus-visible { outline-color: var(--ink); outline-offset: -5px; }
 @media (max-width: 720px) { .k-nav > a.k-nav-learn { height: 36px; padding: 0 18px; } }
 /* Room for that button: the suggest button is in the footer too, and on a phone the switch shows only the other language. */
-@media (max-width: 850px) { .k-hdr:not(.k-lhdr) .k-hdr-btn { display: none; } }
+@media (max-width: 865px) { .k-hdr:not(.k-lhdr) .k-hdr-btn { display: none; } }
 @media (max-width: 560px) { .k-hdr:not(.k-lhdr) .k-lang .k-ico { display: none; } }
 @media (max-width: 470px) {
   .k-hdr:not(.k-lhdr) .k-lang a[aria-current] { display: none; }
@@ -308,7 +308,7 @@
 .k-lmenu-top .k-search input:focus { box-shadow: 0 0 0 3px var(--amber); }
 .k-lmenu-top .k-lang, .k-lmenu-tools { display: none; }
 .k-lmenu-tools { align-items: center; gap: 8px; min-height: 44px; color: var(--ink); font-size: 14px; font-weight: 600; text-decoration: none; }
-@media (max-width: 860px) { .k-lhdr .k-hdr-btn { display: none; } .k-lmenu-tools { display: inline-flex; margin-right: auto; } }
+@media (max-width: 870px) { .k-lhdr .k-hdr-btn { display: none; } .k-lmenu-tools { display: inline-flex; margin-right: auto; } }
 @media (max-width: 580px) {
   .k-lhdr .k-hdr-right .k-lang { display: none; }
   .k-lmenu-top .k-lang { display: flex; }
