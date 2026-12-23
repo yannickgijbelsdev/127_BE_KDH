@@ -1,84 +1,78 @@
 import React, { useEffect, useRef, useState } from 'react';
-import Engine from '@cloudflare/speedtest';
 import { Activity, ArrowDown, ArrowUp, ShieldCheck, Smartphone } from 'lucide-react';
 import { Btn, CopyBtn, Verdict, sub } from '../ui';
 import { useLang, useT } from '../../lib/i18n';
 import { useFinished } from '../../account/finished';
-import { MARKS, place, recent, seconds, spell, uses } from '../logic/speed';
+import { MARKS, place, seconds, spell, uses } from '../logic/speed';
+import { runSpeedTest } from '../logic/speedRun';
 
 const locale = (lang) => (lang === 'nl' ? 'nl-BE' : 'en-GB');
 const DOWN = '#ffb224';
 const UP = '#8ab4f8';
 const IDLE = 'rgba(255,255,255,.45)';
 
-// The steps of Cloudflare's own test, without the largest files. A fast line goes on to larger files.
-// Download and upload each get their own time, so that a slow line still gets to the upload.
-const LIMIT = 25000;
-const PARTS = {
-  down: [
-    { type: 'latency', numPackets: 1 },
-    { type: 'download', bytes: 1e5, count: 1, bypassMinDuration: true },
-    { type: 'latency', numPackets: 20 },
-    { type: 'download', bytes: 1e5, count: 9 },
-    { type: 'download', bytes: 1e6, count: 8 },
-    { type: 'download', bytes: 1e7, count: 6 },
-    { type: 'download', bytes: 2.5e7, count: 4 },
-    { type: 'download', bytes: 1e8, count: 2 },
-  ],
-  up: [
-    { type: 'upload', bytes: 1e5, count: 8 },
-    { type: 'upload', bytes: 1e6, count: 6 },
-    { type: 'upload', bytes: 1e7, count: 4 },
-    { type: 'upload', bytes: 2.5e7, count: 4 },
-  ],
-};
-
-/** Moves a number to its new value in half a second, or at once for people who prefer less movement. */
-const useGlide = (target) => {
-  const [shown, setShown] = useState(target);
-  const now = useRef(target);
-  useEffect(() => {
-    const from = now.current;
-    const show = (v) => { now.current = v; setShown(v); };
-    if (from === target) return undefined;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { show(target); return undefined; }
-    const begin = performance.now();
-    let frame = requestAnimationFrame(function step(at) {
-      const part = Math.min(1, Math.max(0, at - begin) / 500);
-      show(from + (target - from) * (1 - (1 - part) ** 3));
-      if (part < 1) frame = requestAnimationFrame(step);
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [target]);
-  return shown;
-};
-
 // The dial runs from 120 degrees left of the top to 120 degrees right of it.
 const at = (part, r) => { const a = ((part * 240 - 120) * Math.PI) / 180; return [200 + r * Math.sin(a), 190 - r * Math.cos(a)]; };
 const arc = (part, r) => { const [x, y] = at(0, r); const [x2, y2] = at(part, r); return `M${x} ${y} A${r} ${r} 0 ${part * 240 > 180 ? 1 : 0} 1 ${x2} ${y2}`; };
 
-const Dial = ({ mbps, color, value, unit, label, children }) => {
-  const speed = useGlide(mbps);
-  const part = place(speed);
+const LENGTH = (160 * 240 * Math.PI) / 180;
+
+/**
+ * The needle follows the speed on every frame and writes straight to the drawing. Going through React for each frame
+ * made a phone stutter, because it is busy enough with the data of the test.
+ */
+const Dial = ({ mbps, color, value, unit, label, part: done, children }) => {
+  const needle = useRef(null);
+  const bar = useRef(null);
+  const number = useRef(null);
+  const goal = useRef({});
+  goal.current = { mbps, value };
+  const running = !children;
+  useEffect(() => {
+    if (!running) return undefined;
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let part = 0;
+    let speed = 0;
+    let before = performance.now();
+    let frame = requestAnimationFrame(function step(now) {
+      if (!needle.current) return;
+      const pull = calm ? 1 : 1 - Math.exp(-Math.max(0, now - before) / 220);
+      before = now;
+      part += (place(goal.current.mbps) - part) * pull;
+      speed += (goal.current.mbps - speed) * pull;
+      needle.current.setAttribute('transform', `rotate(${(part * 240 - 120).toFixed(2)} 200 190)`);
+      bar.current.setAttribute('stroke-dasharray', `${(part * LENGTH).toFixed(1)} 9999`);
+      bar.current.setAttribute('visibility', part > 0.002 ? 'visible' : 'hidden');
+      const text = goal.current.value(speed);
+      if (number.current.textContent !== text) number.current.textContent = text;
+      frame = requestAnimationFrame(step);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [running]);
   return (
     <div className="relative mx-auto w-full" style={{ maxWidth: 440 }}>
       <svg viewBox="0 0 400 320" className="block w-full h-auto" aria-hidden="true">
         <path d={arc(1, 160)} fill="none" stroke="rgba(255,255,255,.1)" strokeWidth="22" />
-        {part > 0.002 && <path d={arc(part, 160)} fill="none" stroke={color} strokeWidth="22" />}
+        {running && <path ref={bar} d={arc(1, 160)} fill="none" stroke={color} strokeWidth="22" visibility="hidden" />}
         {MARKS.map((m, i) => {
           const [x, y] = at(i / (MARKS.length - 1), 126);
-          return <text key={m} x={x} y={y + 5} textAnchor="middle" fontSize="14" fill={mbps > 0 && speed >= m ? '#fff' : 'rgba(255,255,255,.6)'}>{m}</text>;
+          return <text key={m} x={x} y={y + 5} textAnchor="middle" fontSize="14" fill={mbps > 0 && mbps >= m ? '#fff' : 'rgba(255,255,255,.6)'}>{m}</text>;
         })}
-        {!children && (
+        {running && (
           <>
-            <polygon points="196,166 204,166 201.5,88 198.5,88" fill="#fff" transform={`rotate(${part * 240 - 120} 200 190)`} />
+            <polygon ref={needle} points="196,166 204,166 201.5,88 198.5,88" fill="#fff" transform="rotate(-120 200 190)" />
             <circle cx="200" cy="190" r="9" fill="#fff" />
-            <text x="200" y="272" textAnchor="middle" fontSize="46" fontWeight="700" fill="#fff" style={{ fontVariantNumeric: 'tabular-nums' }}>{value(speed)}</text>
+            <text ref={number} x="200" y="272" textAnchor="middle" fontSize="46" fontWeight="700" fill="#fff" style={{ fontVariantNumeric: 'tabular-nums' }} />
             <text x="200" y="294" textAnchor="middle" fontSize="15" fill="rgba(255,255,255,.7)">{unit}</text>
             <text x="200" y="316" textAnchor="middle" fontSize="15" fontWeight="600" fill="#fff">{label}</text>
           </>
         )}
       </svg>
+      {running && (
+        <div className="mx-auto mt-4 overflow-hidden" style={{ width: '60%', height: 4, borderRadius: 2, background: 'rgba(255,255,255,.12)' }} data-testid="speed-progress">
+          <div className="h-full w-full" style={{ background: color, transform: `scaleX(${done})`, transformOrigin: 'left', transition: 'transform .3s linear' }} />
+        </div>
+      )}
       {children && <div className="absolute inset-x-0 flex justify-center" style={{ top: '59.4%', transform: 'translateY(-50%)' }}>{children}</div>}
     </div>
   );
@@ -195,7 +189,7 @@ const GoodToKnow = () => {
   const t = useT();
   const points = [
     [Smartphone, t('Use Wi-Fi, not mobile data', 'Test liever op wifi dan op mobiele data'), t('On fast internet, one test uses up to about 500 MB.', 'Op snel internet verbruikt één test tot ongeveer 500 MB.')],
-    [ShieldCheck, t('Cloudflare does the measuring', 'Cloudflare voert de meting uit'), t('This company sees your IP address and keeps the result for its statistics on internet speed.', 'Dat bedrijf ziet je IP-adres en bewaart het resultaat voor zijn statistieken over internetsnelheid.')],
+    [ShieldCheck, t('The measuring server is run by Cloudflare', 'De meetserver is van Cloudflare'), t('Your browser exchanges test data with this company, so it sees your IP address.', 'Je browser wisselt testgegevens uit met dat bedrijf. Het ziet dus je IP-adres.')],
   ];
   return (
     <section className="rounded-xl p-4" style={sub} data-testid="speed-note">
@@ -212,55 +206,36 @@ const GoodToKnow = () => {
   );
 };
 
-const EMPTY = { downs: [], ups: [] };
+const EMPTY = { downs: [], ups: [], phase: null, live: 0, part: 0 };
 
 const SpeedTest = () => {
   const t = useT();
   const lang = useLang();
-  const engine = useRef(null);
+  const run = useRef(null);
   const [state, setState] = useState('ready');
-  const [phase, setPhase] = useState(null); // ping, down or up
   const [r, setR] = useState(EMPTY);
+  const [why, setWhy] = useState(null); // refused or offline
   const [earlier, setEarlier] = useState([]);
   useFinished(state === 'done' && earlier[0]);
-  useEffect(() => () => { engine.current?.pause(); engine.current = null; }, []);
+  useEffect(() => () => { run.current?.abort(); }, []);
 
-  const measure = (part, got) => {
-    const e = new Engine({ autoStart: false, measurements: PARTS[part], abortTestDuration: LIMIT });
-    engine.current = e;
-    const down = part === 'down';
-    const read = () => {
-      const x = e.results;
-      const points = ((down ? x.getDownloadBandwidthPoints() : x.getUploadBandwidthPoints()) || []).map((p) => p.bps / 1e6);
-      const next = down
-        ? { ...got, downs: points, down: (x.getDownloadBandwidth() || 0) / 1e6, ping: x.getUnloadedLatency(), jitter: x.getUnloadedJitter(), busyDown: x.getDownLoadedLatency() }
-        : { ...got, ups: points, up: (x.getUploadBandwidth() || 0) / 1e6, busyUp: x.getUpLoadedLatency() };
-      setR(next);
-      if (down && points.length > 1) setPhase('down');
-      return next;
-    };
-    e.onResultsChange = () => { if (engine.current === e) read(); };
-    e.onFinish = () => {
-      if (engine.current !== e) return;
-      const next = read();
-      if (down && next.down) { setPhase('up'); measure('up', next); return; }
-      engine.current = null;
-      setPhase(null);
-      if (!next.down) { setState('failed'); return; }
-      setState('done');
-      setEarlier((list) => [{ at: new Date(), down: next.down, up: next.up, ping: next.ping }, ...list].slice(0, 6));
-    };
-    // One failed request is no problem, but without an answer at the start there is no connection to measure.
-    let errors = 0;
-    e.onError = () => { errors += 1; if (down && errors === 5 && !e.results.getDownloadBandwidth() && engine.current === e) { engine.current = null; e.pause(); setPhase(null); setState('failed'); } };
-    e.play();
+  const start = async () => {
+    run.current?.abort();
+    const mine = new AbortController();
+    run.current = mine;
+    setR(EMPTY); setWhy(null); setState('running');
+    const got = await runSpeedTest(setR, mine.signal);
+    if (mine.signal.aborted) return;
+    if (got.why) { setR(EMPTY); setWhy(got.why); setState('failed'); return; }
+    setR({ ...got, phase: null, live: 0, part: 1 });
+    setState('done');
+    setEarlier((list) => [{ at: new Date(), down: got.down, up: got.up, ping: got.ping }, ...list].slice(0, 6));
   };
-  const start = () => { engine.current?.pause(); setR(EMPTY); setState('running'); setPhase('ping'); measure('down', EMPTY); };
-  const stop = () => { engine.current?.pause(); engine.current = null; setR(EMPTY); setPhase(null); setState('ready'); };
+  const stop = () => { run.current?.abort(); setR(EMPTY); setState('ready'); };
+  const { phase } = r;
 
   const round = (x) => x.toLocaleString(locale(lang), { minimumFractionDigits: 0, maximumFractionDigits: x < 10 ? 1 : 0 });
   const steps = { ping: t('Measuring response time', 'Reactietijd meten'), down: t('Measuring download', 'Download meten'), up: t('Measuring upload', 'Upload meten') };
-  const live = phase === 'down' ? recent(r.downs) : phase === 'up' ? recent(r.ups) : 0;
   const down = r.down || 0;
   const fit = down >= 100 ? t('Fast: plenty for a whole household', 'Snel: ruim genoeg voor een heel gezin')
     : down >= 25 ? t('Good: fine for 4K films and a few people online', 'Goed: prima voor 4K-films en een paar mensen tegelijk')
@@ -271,9 +246,10 @@ const SpeedTest = () => {
   return (
     <div className="space-y-5">
       {(state === 'ready' || state === 'running') && <Dial
-        mbps={live}
+        mbps={r.live}
+        part={r.part}
         color={phase === 'up' ? UP : DOWN}
-        value={(x) => (phase === 'ping' ? (r.ping === undefined ? '…' : Math.round(r.ping)) : round(x))}
+        value={(x) => (phase === 'ping' ? (r.ping === undefined ? '…' : Math.round(r.ping)) : x < 100 ? x.toLocaleString(locale(lang), { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : round(x))}
         unit={phase === 'ping' ? 'ms' : 'Mbps'}
         label={steps[phase]}
       >
@@ -291,7 +267,7 @@ const SpeedTest = () => {
           <button type="button" onClick={start} data-testid="speed-again" className="k-speed-go">{t('Again', 'Opnieuw')}</button>
         </div>
       )}
-      {state === 'failed' && <Verdict state="bad" title={t('The test could not reach the measuring server.', 'De test kon de meetserver niet bereiken.')} testid="speed-verdict"><p>{t('Check your connection, or switch off your ad blocker or VPN for this page.', 'Controleer je verbinding of zet je adblocker of VPN uit voor deze pagina.')}</p></Verdict>}
+      {state === 'failed' && <Verdict state="bad" title={why === 'refused' ? t('The measuring server does not allow a new test right now.', 'De meetserver laat nu even geen nieuwe test toe.') : t('The test could not reach the measuring server.', 'De test kon de meetserver niet bereiken.')} testid="speed-verdict"><p>{why === 'refused' ? t('That happens after several tests in a row from the same network. Try again later, for example in an hour.', 'Dat gebeurt na meerdere tests na elkaar op hetzelfde netwerk. Probeer het later opnieuw, bijvoorbeeld over een uur.') : t('Check your connection, or switch off your ad blocker or VPN for this page.', 'Controleer je verbinding of zet je adblocker of VPN uit voor deze pagina.')}</p></Verdict>}
 
       {(state === 'running' || state === 'done') && (
         <div className="grid sm:grid-cols-3 gap-3">
@@ -308,6 +284,7 @@ const SpeedTest = () => {
       {state === 'done' && (
         <>
           <Verdict state={down >= 25 ? 'ok' : 'warn'} title={fit} testid="speed-verdict" />
+          {!r.up && <Verdict state="info" title={t('The upload could not be measured', 'De upload kon niet gemeten worden')} testid="speed-no-up"><p>{t('The measuring server did not take the data. Try again later.', 'De meetserver nam de gegevens niet aan. Probeer het later opnieuw.')}</p></Verdict>}
           <Uses result={{ down: r.down, up: r.up, ping: r.ping, busy: Math.max(r.ping || 0, r.busyDown || 0, r.busyUp || 0) }} />
           <div className="grid md:grid-cols-2 gap-3">
             <Responses r={r} />

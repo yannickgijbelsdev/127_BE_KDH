@@ -114,7 +114,7 @@ export const Privacy = () => (
     <Section n={5} title="Diensten van derden in sommige tools">
       <p>Een paar tools hebben een dienst van buitenaf nodig. Gebruik je ze, dan maakt je browser rechtstreeks verbinding met die dienst:</p>
       <ul>
-        <li><strong>Speedtest</strong> wisselt testgegevens uit met Cloudflare (speed.cloudflare.com), maar pas nadat je hem start. Cloudflare bewaart de resultaten van de meting voor zijn statistieken over de kwaliteit van internet.</li>
+        <li><strong>Speedtest</strong> wisselt testgegevens uit met Cloudflare (speed.cloudflare.com), maar pas nadat je hem start. Cloudflare ziet daarbij je IP-adres. Het resultaat sturen we niet door.</li>
         <li><strong>DNS opzoeken</strong> stuurt het domein dat je opzoekt naar de openbare DNS-dienst van Cloudflare (cloudflare-dns.com).</li>
         <li><strong>Domein en e-mail controleren</strong> stuurt het domein naar diezelfde dienst van Cloudflare. Je browser maakt ook verbinding met de website op dat domein om het certificaat te testen.</li>
         <li><strong>Microsoft 365: tenant en DNS</strong> vraagt aan de aanmelddienst van Microsoft (login.microsoftonline.com) of de tenantnaam en het domein die je invult bestaan, en aan dezelfde dienst van Cloudflare welke DNS-records er zijn. Het adres voor DMARC-rapporten verlaat je browser niet.</li>

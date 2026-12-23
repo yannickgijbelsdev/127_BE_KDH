@@ -24,7 +24,7 @@ import { CLOUD_IMAGES, dockerInstall, homeAssistantVm, isIpWithMask, isSshKey, i
 import { CHECKS, isTenantId, officeConfig, officeInstall, officeRemove, oneDriveInstall, oneDriveRemove, ps, windowsCheck } from './windows.js';
 import { PROJECTS, arePlayerNames, composeFile, isMinecraftVersion, minecraftFile, portProblems } from './compose.js';
 import { age, inUse, mailProvider, nameProvider, ownerPage, readDate, reverseName, statusText } from './whois.js';
-import { MARKS, place, recent, seconds, spell, uses } from './speed.js';
+import { MARKS, addSpan, amount, jitterOf, median, place, recent, seconds, spell, steady, uses } from './speed.js';
 import { EMPTY, addEvent, grade, parts, readEvents } from './siteTest.js';
 import { timeLeft } from './timeLeft.js';
 import { codeOf, hostOf } from './securityScan.js';
@@ -286,8 +286,21 @@ test('speed test', () => {
   MARKS.forEach((m, i) => assert.equal(place(m), i / (MARKS.length - 1)));
   assert.equal(place(5000), 1);
   assert.ok(place(75) > place(50) && place(75) < place(100));
-  assert.equal(recent([]), 0);
-  assert.equal(recent([1, 90, 5, 100]), 90);
+  assert.deepEqual([median([]), median([3, 1, 2]), median([4, 1, 2, 3])], [undefined, 2, 2.5]);
+  assert.deepEqual([jitterOf([5]), jitterOf([10, 12, 9])], [undefined, 2.5]);
+  // 10 Mbps is 1250 bytes per ms. One file over the whole time and many small ones give the same.
+  const one = [];
+  addSpan(one, 0, 10000, 1.25e7);
+  assert.ok(Math.abs(steady(one, 10000) - 10) < 0.01 && Math.abs(amount(one, 250, 750) - 625000) < 1);
+  assert.ok(Math.abs(recent(one.slice(0, 50), 5000) - 10) < 0.01);
+  const many = [];
+  for (let i = 0; i < 10000; i += 7) addSpan(many, i, i + 7, 1250 * 7);
+  assert.ok(Math.abs(steady(many, 10000) - 10) < 0.2);
+  // Two seconds without data do not pull the result down.
+  const hiccup = [];
+  for (let i = 0; i < 10000; i += 100) if (i < 4000 || i >= 6000) addSpan(hiccup, i, i + 100, 125000);
+  assert.ok(steady(hiccup, 10000) > 9.5);
+  assert.equal(steady([], 0), 0);
   const fast = uses({ down: 500, up: 50, ping: 10, busy: 30 });
   assert.ok(Object.values(fast).every((x) => x === 2));
   assert.ok(Object.values(uses({})).every((x) => x === 0));
