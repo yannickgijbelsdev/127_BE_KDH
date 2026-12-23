@@ -9,10 +9,55 @@ export const place = (mbps) => {
   return (i - 1 + (mbps - MARKS[i - 1]) / (MARKS[i] - MARKS[i - 1])) / (MARKS.length - 1);
 };
 
-/** The middle of the last three measurements, so that one odd value does not swing the needle. */
-export const recent = (values) => {
-  const last = values.slice(-3).sort((a, b) => a - b);
-  return last.length ? last[Math.floor(last.length / 2)] : 0;
+/** The middle value. Undefined without values. */
+export const median = (values) => {
+  const list = [...values].sort((a, b) => a - b);
+  const half = list.length / 2;
+  return list.length ? (list[Math.floor(half)] + list[Math.ceil(half) - 1]) / 2 : undefined;
+};
+
+/** How much the response time changes from one message to the next. */
+export const jitterOf = (values) => (values.length > 1 ? values.slice(1).reduce((sum, v, i) => sum + Math.abs(v - values[i]), 0) / (values.length - 1) : undefined);
+
+const SLOT = 100; // ms
+
+/** Counts bytes that moved between two moments (in ms), spread over slots of a tenth of a second. */
+export const addSpan = (slots, from, to, bytes) => {
+  const a = Math.max(0, from);
+  const b = Math.max(a, to);
+  const first = Math.floor(a / SLOT);
+  const last = Math.floor(b / SLOT);
+  while (slots.length <= last) slots.push(0);
+  if (first === last) { slots[first] += bytes; return; }
+  for (let i = first; i <= last; i += 1) slots[i] += (bytes * (Math.min(b, (i + 1) * SLOT) - Math.max(a, i * SLOT))) / (b - a);
+};
+
+/** Bytes that moved between two moments. */
+export const amount = (slots, from, to) => {
+  let sum = 0;
+  for (let i = Math.max(0, Math.floor(from / SLOT)); i < slots.length && i * SLOT < to; i += 1) sum += (slots[i] * (Math.min(to, (i + 1) * SLOT) - Math.max(from, i * SLOT))) / SLOT;
+  return sum;
+};
+
+/** The speed in Mbps over the last second. Starts at a whole slot, since the bytes of the last slot all came before now. */
+export const recent = (slots, now) => {
+  const first = Math.max(0, Math.floor(now / SLOT) - 9);
+  return (slots.slice(first).reduce((a, b) => a + b, 0) * 8) / 1e3 / Math.max(SLOT, now - first * SLOT);
+};
+
+/**
+ * The speed in Mbps out of what moved in ms. Leaves out the start, where a connection is still picking up speed,
+ * then the slowest quarter and the fastest tenth, so that one hiccup or one burst does not decide the result.
+ */
+export const steady = (slots, ms) => {
+  if (!(ms > 0)) return 0;
+  const from = ms > 3000 ? 1500 : ms * 0.3;
+  const step = Math.min(500, ms - from);
+  const speeds = [];
+  for (let t = from; t + step <= ms + 1; t += step) speeds.push((amount(slots, t, t + step) * 8) / 1e3 / step);
+  speeds.sort((a, b) => a - b);
+  const kept = speeds.slice(Math.floor(speeds.length * 0.25), speeds.length - Math.floor(speeds.length * 0.1));
+  return kept.length ? kept.reduce((a, b) => a + b, 0) / kept.length : 0;
 };
 
 /** What the line is good for. down and up in Mbps, response times in ms. 2 = smooth, 1 = just works, 0 = too slow. */

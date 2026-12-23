@@ -769,7 +769,7 @@ export const EN = {
   },
   'speed-test': {
     title: 'Internet speed test: how fast is your connection?',
-    how: ['Stop downloads and films on other devices.', 'Click Start. The dial shows your download first and then your upload, together at most a minute.', 'Test with a cable or close to your router as well. The page lists your tests below each other.'],
+    how: ['Stop downloads and films on other devices.', 'Click Start. The dial shows your download first and then your upload, about twenty seconds in total.', 'Test with a cable or close to your router as well. The page lists your tests below each other.'],
     faq: [
       ['Why do I not get the speed I pay for?', 'Usually it is the Wi-Fi: walls, distance and an old device cost a lot. Test with a network cable. If it is still slow, contact your provider.'],
       ['What is a good speed?', 'One 4K film needs about 25 Mbps. For a family 100 Mbps is comfortable. For calls and sending large files, upload counts too.'],

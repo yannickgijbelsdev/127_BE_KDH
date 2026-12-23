@@ -111,7 +111,7 @@ export const Privacy = () => (
     <Section n={5} title="Third-party services in some tools">
       <p>A few tools need an outside service to work. When you use them, your browser contacts that service directly:</p>
       <ul>
-        <li><strong>Internet Speed Test</strong> exchanges test data with Cloudflare (speed.cloudflare.com), but only after you start it. Cloudflare keeps the results of the measurement for its statistics on internet quality.</li>
+        <li><strong>Internet Speed Test</strong> exchanges test data with Cloudflare (speed.cloudflare.com), but only after you start it. Cloudflare then sees your IP address. We do not send it the result.</li>
         <li><strong>DNS Lookup</strong> sends the domain you look up to Cloudflare's public DNS service (cloudflare-dns.com).</li>
         <li><strong>Domain &amp; E-mail Check</strong> sends the domain you check to the same Cloudflare service, and your browser contacts the website on that domain to test its certificate.</li>
         <li><strong>Microsoft 365 Tenant &amp; DNS</strong> asks the sign-in service of Microsoft (login.microsoftonline.com) if the tenant name and domain you fill in exist, and the same Cloudflare service which DNS records there are. The address for DMARC reports does not leave your browser.</li>

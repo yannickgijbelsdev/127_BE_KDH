@@ -769,7 +769,7 @@ export const NL = {
   },
   'speed-test': {
     title: 'Speedtest: hoe snel is je internet?',
-    how: ['Stop downloads en films op andere toestellen.', 'Klik op Start. De meter toont eerst je download en daarna je upload, samen hooguit een minuut.', 'Test ook eens met een kabel of vlak bij je router. De pagina zet je tests onder elkaar.'],
+    how: ['Stop downloads en films op andere toestellen.', 'Klik op Start. De meter toont eerst je download en daarna je upload, samen ongeveer twintig seconden.', 'Test ook eens met een kabel of vlak bij je router. De pagina zet je tests onder elkaar.'],
     faq: [
       ['Waarom haal ik niet de snelheid van mijn abonnement?', 'Meestal ligt het aan de wifi: muren, afstand en een oud toestel kosten veel. Test met een netwerkkabel. Is het dan nog traag, neem dan contact op met je provider.'],
       ['Wat is een goede snelheid?', 'Voor één 4K-film is ongeveer 25 Mbps genoeg. Met een gezin is 100 Mbps comfortabel. Voor videobellen en grote bestanden versturen telt ook de upload.'],

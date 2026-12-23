@@ -3,7 +3,6 @@
   "version": "0.1.0",
   "private": true,
   "dependencies": {
-    "@cloudflare/speedtest": "1.17.0",
     "@ffmpeg/core": "0.12.10",
     "@ffmpeg/util": "0.12.2",
     "@fontsource/poppins": "^5.3.1",
