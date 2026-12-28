@@ -360,7 +360,7 @@ export const EN = {
   },
   'audio-converter': {
     title: 'Audio converter: MP3, WAV, FLAC, OGG and M4A',
-    how: ['Choose an audio file or a video.', 'Choose the format.', 'Convert it and download the result.'],
+    how: ['Choose an audio file or a video.', 'Choose the format. Under Settings you can cut the sound and change the codec, bitrate, channels, frequency and volume.', 'Convert it and download the result.'],
     faq: [
       ['Which format should I choose?', 'MP3 works everywhere. WAV and FLAC keep everything but are large. M4A often sounds slightly better than MP3 at the same size.'],
       ['Does an MP3 sound better as a WAV?', 'No. What was left out when the MP3 was made does not come back.'],

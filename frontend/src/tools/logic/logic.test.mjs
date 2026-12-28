@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { cleanTenant, findTenant, m365Records, spfWithMicrosoft } from './m365.js';
+import { NO_CHANGES, audioArgs, cutProblem, readTime } from './audio.js';
 import { checkIban, formatIban, makeOgm, paymentQrText, readOgm } from './banking.js';
 import { csvCell, parseCsv } from './csv.js';
 import { checkCompany } from './company.js';
@@ -33,6 +34,21 @@ import { energyCost, loan, loanLeft, settle } from './household.js';
 test('numbers as people type them', () => {
   for (const [s, n] of [['1234.5', 1234.5], ['1234,5', 1234.5], ['1.234,50', 1234.5], ['1,234.50', 1234.5], ['€ 12', 12], ['-3', -3], ['1.234.567,8', 1234567.8]]) assert.equal(parseNumber(s), n, s);
   for (const s of ['', 'abc', '.', '1,2,3', '--1']) assert.ok(Number.isNaN(parseNumber(s)), s);
+});
+
+test('audio settings', () => {
+  for (const [s, n] of [['', null], ['90', 90], ['1:30', 90], ['0:01:30', 90], ['1:02:03,5', 3723.5]]) assert.equal(readTime(s), n, s);
+  for (const s of ['abc', '1:', '1:75', '1:2:3:4', '-5']) assert.ok(Number.isNaN(readTime(s)), s);
+  assert.equal(cutProblem({ start: '1:00', end: '0:30' }), 'order');
+  assert.equal(cutProblem({ start: '', end: '0' }), 'order');
+  assert.equal(cutProblem({ start: 'x', end: '' }), 'time');
+  assert.equal(cutProblem({ start: '0:30', end: '' }), null);
+  const args = (format, s) => audioArgs('in', 'out', format, { ...NO_CHANGES, ...s }).join(' ');
+  assert.equal(args('mp3', {}), '-i in -vn -c:a libmp3lame out');
+  assert.equal(args('wav', { start: '1', end: '1:00', codec: 'pcm_s24le', channels: '1', rate: '44100', volume: '150' }), '-i in -vn -ss 1 -to 60 -c:a pcm_s24le -ar 44100 -af aresample=ochl=mono:rematrix_maxval=1,volume=1.5 out');
+  assert.equal(args('mp3', { codec: 'pcm_s24le', rate: '96000' }), '-i in -vn -c:a libmp3lame out');
+  assert.equal(args('flac', { bitrate: '128k' }), '-i in -vn -c:a flac out');
+  assert.equal(args('ogg', { bitrate: '128k' }), '-i in -vn -c:a libvorbis -q:a 4 out');
 });
 
 test('IBAN', () => {
