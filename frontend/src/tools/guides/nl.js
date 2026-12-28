@@ -360,7 +360,7 @@ export const NL = {
   },
   'audio-converter': {
     title: 'Audio omzetten naar MP3, WAV, FLAC of M4A',
-    how: ['Kies een geluidsbestand of een video.', 'Kies het formaat.', 'Zet het om en download het resultaat.'],
+    how: ['Kies een geluidsbestand of een video.', 'Kies het formaat. Onder Instellingen kun je knippen en de codec, bitrate, kanalen, frequentie en het volume aanpassen.', 'Zet het om en download het resultaat.'],
     faq: [
       ['Welk formaat kies ik?', 'MP3 werkt overal. WAV en FLAC bewaren alles, maar zijn groot. M4A klinkt bij dezelfde grootte vaak iets beter dan MP3.'],
       ['Klinkt MP3 beter als ik het naar WAV omzet?', 'Nee. Wat bij het maken van de MP3 is weggelaten, komt niet terug.'],
