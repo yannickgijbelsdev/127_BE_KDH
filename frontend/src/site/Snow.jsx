@@ -1,5 +1,6 @@
 'use client';
 import React, { useEffect, useRef } from 'react';
+import { inSnowSeason } from './snowSeason';
 
 const SNOW = '#ffffff';
 const SHADE = '#a9bbdc'; // underside of the snow, so it stands out on the off-white letters
@@ -85,6 +86,7 @@ const boxSurface = (el, ox, oy) => {
 const Snow = () => {
   const ref = useRef(null);
   useEffect(() => {
+    if (!inSnowSeason()) return undefined;
     const canvas = ref.current;
     const host = canvas.parentElement;
     const ctx = canvas.getContext('2d');
