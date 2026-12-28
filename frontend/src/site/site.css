@@ -107,6 +107,9 @@
 .k-shape .amber { fill: var(--slash); animation: k-in 1.2s var(--ease) .2s backwards; }
 @keyframes k-in { from { opacity: 0; transform: translateY(-24px); } }
 
+/* Snow over a banner: drifts past, piles up on the title, never in the way of a click */
+.k-snow { position: absolute; inset: 0 0 auto; z-index: 3; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity .8s; }
+
 /* Hero */
 .k-hero { min-height: max(560px, 72svh); display: grid; align-items: end; padding: 120px clamp(22px, 4vw, 56px) clamp(26px, 4vw, 52px); }
 .k-hero-copy { display: grid; gap: 24px; justify-items: start; max-width: 940px; }

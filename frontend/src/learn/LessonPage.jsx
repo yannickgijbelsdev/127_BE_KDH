@@ -7,6 +7,7 @@ import { NL } from './nl';
 import LearnShell from './LearnShell';
 import LessonSteps from './LessonSteps';
 import Rich from './Rich';
+import Snow from '../site/Snow';
 import { groupName, learnHref, lessonHref, lessonText, relatedLessons } from './registry';
 
 const host = (url) => new URL(url).host.replace(/^www\./, '');
@@ -20,6 +21,7 @@ const LessonPage = ({ lesson, lang }) => {
   return (
     <LearnShell>
       <section className="k-frame k-toolview k-learntop" aria-labelledby="lesson-title">
+        <Snow />
         <div className="k-toolview-in">
           <Link href={learnHref(lang)} className="k-back" data-testid="back-to-learn"><ArrowLeft className="k-ico" aria-hidden="true" /> {t('All tutorials', 'Alle tutorials')}</Link>
           <div>
