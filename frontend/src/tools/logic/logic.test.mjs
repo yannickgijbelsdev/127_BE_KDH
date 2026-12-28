@@ -437,3 +437,14 @@ test('127 Learn: searching', () => {
   assert.equal(searchLessons('printer', 'en')[0].id, 'windows-printer');
   assert.equal(searchLessons('xyzzy', 'nl').length, 0);
 });
+
+test('it snows from 7 December up to and including 4 January, Belgian time', async () => {
+  const { inSnowSeason } = await import('../../site/snowSeason.js');
+  const at = (iso) => inSnowSeason(new Date(iso));
+  assert.equal(at('2026-12-06T23:59:00+01:00'), false);
+  assert.equal(at('2026-12-07T00:00:00+01:00'), true);
+  assert.equal(at('2027-01-04T23:59:00+01:00'), true);
+  assert.equal(at('2027-01-05T00:00:00+01:00'), false);
+  assert.equal(at('2027-07-01T12:00:00+02:00'), false);
+  assert.equal(at('2027-12-31T12:00:00+01:00'), true);
+});
