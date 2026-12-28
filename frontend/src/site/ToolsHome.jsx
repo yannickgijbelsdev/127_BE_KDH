@@ -20,6 +20,7 @@ import SiteHeader from './SiteHeader';
 import SiteFooter from './SiteFooter';
 import SiteAbout from './SiteAbout';
 import HeroShape from './HeroShape';
+import Snow from './Snow';
 import LearnBand, { LearnFound } from '../learn/LearnBand';
 
 const ICONS = {
@@ -272,6 +273,7 @@ const ToolsHome = ({ children }) => {
       <main>
         {tool ? (
           <section className="k-frame k-toolview" aria-labelledby="tool-title">
+            <Snow />
             <div className="k-toolview-in">
               <div className="k-toolbar">
                 <Link href={localPath(lang, '/')} className="k-back" data-testid="back-to-toolbox"><ArrowLeft className="k-ico" aria-hidden="true" /> {t('All tools', 'Alle tools')}</Link>
@@ -290,6 +292,7 @@ const ToolsHome = ({ children }) => {
           </section>
         ) : missing ? (
           <section className="k-frame k-toolview">
+            <Snow />
             <div className="k-toolview-in k-notfound">
               <h1>{missing === 'tool' ? t('This tool does not exist', 'Deze tool bestaat niet') : t('This page does not exist', 'Deze pagina bestaat niet')}</h1>
               <p className="k-desc">{t('It may have moved. Search below, or go back to all tools.', 'Misschien is ze verhuisd. Zoek hieronder of ga terug naar alle tools.')}</p>
@@ -298,6 +301,7 @@ const ToolsHome = ({ children }) => {
           </section>
         ) : (
           <section className="k-frame k-hero" aria-labelledby="hero-title">
+            <Snow />
             <HeroShape />
             <div className="k-hero-copy">
               <h1 id="hero-title" className="k-rise d1">{t('Every tool you need.', 'Elke tool die je nodig hebt.')} <em>{t('On one page.', 'Op één pagina.')}</em></h1>

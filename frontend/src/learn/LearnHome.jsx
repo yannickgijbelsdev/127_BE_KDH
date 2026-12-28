@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { Search } from 'lucide-react';
 import { useLang, useT } from '../lib/i18n';
 import HeroShape from '../site/HeroShape';
+import Snow from '../site/Snow';
 import { GroupIcon } from './GroupIcon';
 import { GROUPS, groupName, lessonHref, lessonText, searchLessons } from './registry';
 import { logAction, logPageVisit } from '../utils/analytics';
@@ -50,6 +51,7 @@ const LearnHome = () => {
   return (
     <>
       <section className="k-frame k-hero k-lhero" aria-labelledby="learn-title">
+        <Snow />
         <HeroShape />
         <div className="k-hero-copy">
           <h1 id="learn-title">{t('Set it up yourself. Step by step.', 'Stel het zelf in. Stap voor stap.')}</h1>

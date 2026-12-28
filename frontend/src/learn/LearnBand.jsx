@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { useLang, useT } from '../lib/i18n';
 import Logo from '../site/Logo';
+import Snow from '../site/Snow';
 import { LESSONS, learnHref, searchLessons } from './registry';
 
 /** On the homepage of the tools, right above all tools: the way to 127 Learn. */
@@ -12,6 +13,7 @@ const LearnBand = () => {
   const t = useT();
   return (
     <section className="k-frame k-learnband" aria-label="127 Learn">
+      <Snow />
       <Logo learn ink="#0b0f19" slash="#f7f9fd" />
       <div className="k-learnband-text">
         <h2>{t('Set it up yourself, step by step.', 'Stel het zelf in, stap voor stap.')}</h2>
