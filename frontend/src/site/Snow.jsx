@@ -1,6 +1,8 @@
 'use client';
 import React, { useEffect, useRef } from 'react';
-import { inSnowSeason } from './snowSeason';
+import { Snowflake } from 'lucide-react';
+import { useT } from '../lib/i18n';
+import { setSnow, useSnow } from './snowSwitch';
 
 const SNOW = '#ffffff';
 const SHADE = '#a9bbdc'; // underside of the snow, so it stands out on the off-white letters
@@ -82,11 +84,10 @@ const boxSurface = (el, ox, oy) => {
   return surface(b.left - ox, tops, { em: 60, rise: 11, cover: 5, seed: 5 });
 };
 
-/** Snow that drifts over a banner and piles up on its title, its search field and its floor. */
-const Snow = () => {
+/** The snow itself: drifts past and piles up on the title, the search field and the floor. */
+const Snowfall = ({ wait }) => {
   const ref = useRef(null);
   useEffect(() => {
-    if (!inSnowSeason()) return undefined;
     const canvas = ref.current;
     const host = canvas.parentElement;
     const ctx = canvas.getContext('2d');
@@ -262,7 +263,7 @@ const Snow = () => {
       host.querySelectorAll('h1, h2, .k-hero-copy, .k-desc').forEach((el) => { if (!el.closest('.k-toolbox')) sizes.observe(el); });
       canvas.style.opacity = 1;
       run();
-    }), 1300);
+    }), wait);
     seen.observe(host);
     return () => {
       gone = true;
@@ -271,8 +272,27 @@ const Snow = () => {
       sizes.disconnect();
       seen.disconnect();
     };
-  }, []);
+  }, [wait]);
   return <canvas ref={ref} className="k-snow" aria-hidden="true" />;
+};
+
+/** Snow over a banner, with the button to turn it off. A second banner on a page goes without (`button={false}`). */
+const Snow = ({ button = true }) => {
+  const t = useT();
+  const snows = useSnow();
+  const opened = useRef(false); // the title only rises into place when the page opens
+  useEffect(() => { if (snows !== null) opened.current = true; }, [snows]);
+  if (snows === null) return null;
+  return (
+    <>
+      {snows && <Snowfall wait={opened.current ? 0 : 1300} />}
+      {button && (
+        <button type="button" className="k-snowbtn" onClick={() => setSnow(!snows)} data-testid="snow-switch">
+          <Snowflake className="k-ico" aria-hidden="true" /> {snows ? t('Snow off', 'Sneeuw uit') : t('Snow on', 'Sneeuw aan')}
+        </button>
+      )}
+    </>
+  );
 };
 
 export default Snow;
