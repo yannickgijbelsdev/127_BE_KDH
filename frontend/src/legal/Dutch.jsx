@@ -100,7 +100,7 @@ export const Privacy = () => (
     <Section n={4} title="Cookies en lokale opslag">
       <p>We bewaren alleen iets in je browser voor de categorieën die je toestaat:</p>
       <ul>
-        <li><strong>Strikt noodzakelijk.</strong> Eén cookie die je cookiekeuze onthoudt. Die staat altijd aan, want anders moeten we het bij elk bezoek opnieuw vragen. Meld je je aan, dan komen er twee cookies bij die je hoogstens 30 dagen aangemeld houden. Wil je een tool of resultaat bewaren voor je aangemeld bent, dan wacht dat in je tabblad tot je dat bent. Maak je een verlanglijstje of kies je er een cadeau uit, dan onthoudt je browser een sleutel, zodat alleen jij dat kunt wijzigen.</li>
+        <li><strong>Strikt noodzakelijk.</strong> Eén cookie die je cookiekeuze onthoudt. Die staat altijd aan, want anders moeten we het bij elk bezoek opnieuw vragen. Meld je je aan, dan komen er twee cookies bij die je hoogstens 30 dagen aangemeld houden. Wil je een tool of resultaat bewaren voor je aangemeld bent, dan wacht dat in je tabblad tot je dat bent. Maak je een verlanglijstje of kies je er een cadeau uit, dan onthoudt je browser een sleutel, zodat alleen jij dat kunt wijzigen. Zet je in de winter de sneeuw uit, dan onthoudt je browser dat ook.</li>
         <li><strong>Toolbox.</strong> Bewaart bestanden die je verwerkte in je browser (IndexedDB), zodat je ze opnieuw kunt downloaden. Die bestanden verlaten je toestel nooit en worden na 24 uur automatisch gewist. Tools die je vroeger zonder account als favoriet bewaarde, blijven in een cookie staan tot je ze weghaalt of je aanmeldt.</li>
         <li><strong>Gebruiksstatistieken.</strong> Staat de statistieken uit punt 3 toe.</li>
       </ul>
