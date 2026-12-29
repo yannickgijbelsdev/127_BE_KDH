@@ -13,7 +13,7 @@ const LearnBand = () => {
   const t = useT();
   return (
     <section className="k-frame k-learnband" aria-label="127 Learn">
-      <Snow button={false} />
+      <Snow />
       <Logo learn ink="#0b0f19" slash="#f7f9fd" />
       <div className="k-learnband-text">
         <h2>{t('Set it up yourself, step by step.', 'Stel het zelf in, stap voor stap.')}</h2>

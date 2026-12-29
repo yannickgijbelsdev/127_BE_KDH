@@ -97,7 +97,7 @@ export const Privacy = () => (
     <Section n={4} title="Cookies and local storage">
       <p>We only store something in your browser for the categories you allow:</p>
       <ul>
-        <li><strong>Strictly necessary.</strong> One cookie that remembers your cookie choice. This is always on, because without it we would have to ask again on every visit. If you sign in, two more cookies keep you signed in for at most 30 days. If you want to save a tool or result before you are signed in, it waits in your tab until you are. If you make a wishlist or choose a gift from one, your browser remembers a key, so only you can change it. If you turn off the snow in winter, your browser remembers that too.</li>
+        <li><strong>Strictly necessary.</strong> One cookie that remembers your cookie choice. This is always on, because without it we would have to ask again on every visit. If you sign in, two more cookies keep you signed in for at most 30 days. If you want to save a tool or result before you are signed in, it waits in your tab until you are. If you make a wishlist or choose a gift from one, your browser remembers a key, so only you can change it.</li>
         <li><strong>Toolbox.</strong> Keeps files you processed in your browser (IndexedDB) so you can download them again. Those files never leave your device and are deleted automatically after 24 hours. Tools you starred earlier without an account stay in a cookie until you remove them or sign in.</li>
         <li><strong>Usage statistics.</strong> Allows the usage statistics described in section 3.</li>
       </ul>
