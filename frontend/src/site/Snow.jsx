@@ -82,6 +82,19 @@ const boxSurface = (el, ox, oy) => {
   return surface(b.left - ox, tops, { em: 60, rise: 11, cover: 5, seed: 5 });
 };
 
+const TITLES = 'h1, h2';
+const FIELDS = '.k-search input';
+/** What the snow lies on. A tool stays free of snow, apart from the top of its box. */
+const placesIn = (host) => [...host.querySelectorAll(`${TITLES}, ${FIELDS}, .k-toolbox`)].filter((el) => !el.parentElement.closest('.k-toolbox'));
+
+/** Done once everything the snow lies on has come to rest. In a tab opened in the background that takes until someone looks. */
+const atRest = (host) => {
+  const places = placesIn(host);
+  return Promise.all(host.getAnimations({ subtree: true })
+    .filter((a) => a.effect.getComputedTiming().endTime !== Infinity && places.some((el) => a.effect.target.contains(el)))
+    .map((a) => a.finished.catch(() => {})));
+};
+
 /** The snow itself: drifts past and piles up on the title, the search field and the floor. */
 const Snowfall = () => {
   const ref = useRef(null);
@@ -111,7 +124,16 @@ const Snowfall = () => {
       return { x: Math.random() * W, y: anywhere ? Math.random() * H : -8, r: 1.1 + size * size * 3.6, v: 20 + size * 38, sway: 8 + Math.random() * 18, phase: Math.random() * 7, turn: (Math.random() - 0.5) * 1.2, lands: Math.random() < 0.6 };
     };
 
+    // Where everything stands inside the banner, to notice when it moved since the snow was laid.
+    const layout = () => {
+      const h = host.getBoundingClientRect();
+      return [h, ...placesIn(host).map((el) => el.getBoundingClientRect())]
+        .map((b) => [b.left - h.left, b.top - h.top, b.width, b.height].map(Math.round).join()).join(' ');
+    };
+    let laidOn = '';
+
     const measure = () => {
+      laidOn = layout();
       const h = host.getBoundingClientRect();
       const tool = host.querySelector('.k-toolbox');
       dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -121,10 +143,11 @@ const Snowfall = () => {
       canvas.style.height = `${H}px`;
       [canvas, pile].forEach((c) => { c.width = W * dpr; c.height = H * dpr; });
       surfaces = [];
-      host.querySelectorAll('h1, h2').forEach((el) => { if (!el.closest('.k-toolbox')) surfaces.push(...letterSurfaces(el, h.left, h.top)); });
-      host.querySelectorAll('.k-search input').forEach((el) => { if (!el.closest('.k-toolbox')) surfaces.push(boxSurface(el, h.left, h.top)); });
-      if (tool) surfaces.push(boxSurface(tool, h.left, h.top));
-      else {
+      placesIn(host).forEach((el) => {
+        if (el.matches(TITLES)) surfaces.push(...letterSurfaces(el, h.left, h.top));
+        else surfaces.push(boxSurface(el, h.left, h.top));
+      });
+      if (!tool) {
         const floor = Math.min(44, parseFloat(getComputedStyle(host).paddingBottom) || 24);
         surfaces.push({ x0: 0, tops: Array(Math.ceil(W / STEP) + 1).fill(H), hold: Array(Math.ceil(W / STEP) + 1).fill(1), rise: floor * 1.08, cover: 2, seed: 3, floor: true });
       }
@@ -253,19 +276,22 @@ const Snowfall = () => {
     const seen = new IntersectionObserver(([e]) => { visible = e.isIntersecting; run(); });
     let gone = false;
     // The title rises into place first and needs its own font before it can be measured.
-    const timer = setTimeout(() => document.fonts.ready.then(() => {
+    Promise.all([document.fonts.ready, atRest(host)]).then(() => {
       if (gone) return;
       ready = true;
       settle();
       sizes.observe(host);
-      host.querySelectorAll('h1, h2, .k-hero-copy, .k-desc').forEach((el) => { if (!el.closest('.k-toolbox')) sizes.observe(el); });
       canvas.style.opacity = 1;
       run();
-    }), 1300);
+    });
+    // Whatever moves later on, such as when the account line changes, takes its snow along.
+    const check = setInterval(() => { if (ready && layout() !== laidOn) settle(); }, 400);
+    document.fonts.addEventListener('loadingdone', settle);
     seen.observe(host);
     return () => {
       gone = true;
-      clearTimeout(timer);
+      clearInterval(check);
+      document.fonts.removeEventListener('loadingdone', settle);
       cancelAnimationFrame(frame);
       sizes.disconnect();
       seen.disconnect();
